@@ -55,6 +55,8 @@ HCP = dict(fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=5, slice_t
 #: logical read -> physical y (A-P), phase -> physical -x (R-L): phase encoding L-R
 if os.environ.get("PROTOCOL") == "seg":
     HCP.update(n_slices=2, multiband=2, n_shots=3, partial_fourier_y=6 / 8, n_frames=2)
+if os.environ.get("RY"):                             # in-plane line step (RY=1: a fully encoded SBRef, maps fitted to it whole)
+    HCP.update(ry=int(os.environ["RY"]))
 NAV = os.environ.get("NAV", "1") != "0"
 ROTATION = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
 if os.environ.get("PE") == "AP":                     # unrotated: read along physical x (L-R), phase along y (A-P)
