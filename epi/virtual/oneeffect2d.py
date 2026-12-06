@@ -1,6 +1,6 @@
 """One-effect virtual scans of one HCP-style 2D SMS EPI band group, each reconstructed by the production EPI plugin.
 
-python oneeffect2d.py OUT            EFFECT=none|girf|fat|field|all (env), one per run
+python oneeffect2d.py OUT            EFFECT=none|girf|fat|field|physio|all (env), one per run; PROTOCOL=hcp|seg
 
 The chain (pypulseqpp ``epi2D_sequence``: FLEET calibration, short-TE field pair, SBRef, one imaging volume) is played
 on BrainWeb at 7 T by pulserver's virtual scanner (blochsim spin physics, bartorch transforms) with a 32-loop helmet
@@ -15,7 +15,14 @@ same chain and phantom; only its one effect differs:
   no fat).
 - field: BrainWeb's susceptibility field with synthetic air cavities (``shim.py``), shimmed; corrected by the plugin's
   field from the short-TE pair (PyHySCO where installed; logged as uncorrected otherwise).
-- all: every effect above together.
+- physio: a field offset common to the head, respiratory plus cardiac (``PHYSIO`` "a_resp,a_card" Hz, default 4,1,
+  periods 4 s and 1 s; pulserver ``virtual.PhysiologicalField``), which changes the phase from shot to shot; corrected by
+  each excitation's navigator (the sequence plays a 3-line navigator in every shot unless ``NAV=0``, which plays the
+  blip-free reference train instead).
+- all: every effect above together (physio included).
+
+PROTOCOL=seg: a segmented band group, in-plane R2 x MB2 in 3 shots, PF 6/8, 2 frames at a 1 s shot cycle (the
+2026-12 sign-off protocol class), same geometry otherwise.
 
 Slices: one band group of MB5 at 27.2 mm pitch (85 slices / 17 groups at 1.6 mm), centred on ``SLAB_Z`` mm of the head;
 phase encoding L-R (prescription turned 90 degrees about z). The in-plane FOV is centred on the head (A-P offset
@@ -46,6 +53,9 @@ HCP = dict(fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=5, slice_t
            slice_spacing=PITCH - 1.6e-3, multiband=5, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0,
            tr=1.0, n_frames=1, n_dummy=0, readout_bandwidth_hz=1.4e6)
 #: logical read -> physical y (A-P), phase -> physical -x (R-L): phase encoding L-R
+if os.environ.get("PROTOCOL") == "seg":
+    HCP.update(n_slices=2, multiband=2, n_shots=3, partial_fourier_y=6 / 8, n_frames=2)
+NAV = os.environ.get("NAV", "1") != "0"
 ROTATION = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
 if os.environ.get("PE") == "AP":                     # unrotated: read along physical x (L-R), phase along y (A-P)
     ROTATION = None
@@ -53,7 +63,7 @@ if os.environ.get("PE") == "AP":                     # unrotated: read along phy
 
 
 def chain(effect):
-    protocol = dict(HCP, fat_saturation=effect in ("fat", "all"))
+    protocol = dict(HCP, fat_saturation=effect in ("fat", "all"), phase_reference=not NAV, navigator_lines=None if NAV else 0)
     return sequences.epi2D_sequence(H.SYSTEM, **protocol)
 
 
@@ -98,7 +108,7 @@ def main(out):
     effect = os.environ.get("EFFECT", "none")
     logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
     seqs = chain(effect)
-    zs = [(i - 2) * PITCH for i in range(HCP["n_slices"])]
+    zs = [(i - (HCP["n_slices"] - 1) / 2) * PITCH for i in range(HCP["n_slices"])]
     t = tissue(effect, zs)
     print("atoms", len(t.positions), flush=True)
     fov_guard(t)
@@ -106,7 +116,11 @@ def main(out):
     seq, scan, did = H.design(seqs, work)
     girf = H.axis_girf(os.environ.get("GIRF", "2,3,4:8")) if effect in ("girf", "all") else None
     t0 = H.time.perf_counter()
-    readouts = virtual.simulate(seq, t, device=os.environ.get("DEVICE", "cpu"), girf=girf, rotation=ROTATION)
+    physiology = None
+    if effect in ("physio", "all"):
+        a_resp, a_card = (float(v) for v in os.environ.get("PHYSIO", "4,1").split(","))
+        physiology = virtual.PhysiologicalField([a_resp, a_card], [4.0, 1.0], seed=3)
+    readouts = virtual.simulate(seq, t, device=os.environ.get("DEVICE", "cpu"), girf=girf, rotation=ROTATION, physiology=physiology)
     print(f"simulated {len(readouts)} readouts in {H.time.perf_counter() - t0:.0f} s", flush=True)
     raw = work / "raw.h5"
     virtual.record(raw, scan, did, readouts, frequency_hz=H.SYSTEM.gamma * H.FIELD, rotation=ROTATION)
@@ -120,7 +134,7 @@ def main(out):
     print("images", sorted(stack), f"recon {seconds:.0f} s", flush=True)
     keys = sorted(stack)
     np.savez_compressed(out + ".npz", keys=np.array(keys), images=np.stack([stack[k] for k in keys]),
-                        effect=effect, zs=np.array(zs), head_ap=HEAD_AP, slab_z=SLAB_Z)
+                        effect=effect, protocol=os.environ.get("PROTOCOL", "hcp"), nav=NAV, zs=np.array(zs), head_ap=HEAD_AP, slab_z=SLAB_Z)
 
 
 if __name__ == "__main__":
