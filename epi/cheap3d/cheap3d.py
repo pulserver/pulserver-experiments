@@ -504,7 +504,7 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
     template = None
     for f in range(frames):
         rot, shift = played_poses(p, f, frames)
-        vol = encoding.posed(rot.to(torch.float32), shift.to(torch.float32))(obj.to(torch.complex64)) * mask[None]
+        vol = encoding.posed(rot, shift)(obj.to(torch.complex64)) * mask[None]
         if level > 0:
             g = torch.Generator().manual_seed(100 + f)
             vol = vol + (level / np.sqrt(2)) * torch.complex(torch.randn(vol.shape, generator=g), torch.randn(vol.shape, generator=g)) * mask[None]
