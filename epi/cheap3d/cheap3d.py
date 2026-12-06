@@ -151,6 +151,9 @@ def main(name, out):
     if os.environ.get("TRUEMAPS"):                         # the sensitivities that made the data, through the same compression
         true_maps = bt.fft(bt.tools.ccapply(bt.fft(sens, (1, 2, 3), unitary=True), mat, p=nvc, G=True), (1, 2, 3), inverse=True, unitary=True)
         true_maps = (true_maps / true_maps.abs().square().sum(0).sqrt().clamp_min(1e-6)).to(torch.complex64)   # unit RSS, as the fitted maps
+    sens_c = None
+    if os.environ.get("POSES"):                            # compressed sensitivities, not normalised: the posed data are made with them
+        sens_c = bt.fft(bt.tools.ccapply(bt.fft(sens, (1, 2, 3), unitary=True), mat, p=nvc, G=True), (1, 2, 3), inverse=True, unitary=True).to(torch.complex64)
     del sens
     print(f"{name}: object+coils+cc {time.time()-t:.0f} s, {nvc} virtual coils, matrix {p['matrix']}", flush=True)
     t = time.time()
@@ -211,6 +214,9 @@ def main(name, out):
     ctx = types.SimpleNamespace(device=device)
     if device and device.startswith("cuda"):
         torch.cuda.reset_peak_memory_stats()
+    if sens_c is not None:
+        motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise)
+        return
     t = time.time()
     img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, bands=False)
     if device and device.startswith("cuda"):
@@ -455,6 +461,105 @@ def render(name, p, obj, truth, recon, path, solve="production stop", textbook=N
     fig.suptitle(f"{name}: ideal object through its own encoding operator, Ry{p['ry']} x Rz{p['rz']} CAIPI, PF {p['pf']}, "
                  f"{p['shots']} shot(s), matrix {p['matrix']}, no B0/T2*/fat/motion\nsolve: {solve}", fontsize=10)
     fig.tight_layout(); fig.savefig(path, dpi=130); print("wrote", path)
+
+
+def shot_masks(p, mask):
+    """(shots, z, pe) lines of each shot: the sampled phase-encode lines dealt to the shots in turn (interleaved segments)."""
+    m = mask[:, :, 0]
+    lines = torch.nonzero(m.any(0))[:, 0]
+    out = torch.zeros((p["shots"],) + tuple(m.shape), dtype=torch.bool)
+    for i, y in enumerate(lines.tolist()):
+        out[i % p["shots"], :, y] = m[:, y]
+    return out
+
+
+def played_poses(p, frame, frames):
+    """(shots, 3, 3) rotations on (x, y, z) = (ro A-P, pe L-R, z) and (shots, 3) shifts in metres of a frame: frame 0 at rest,
+    then a nod about the L-R axis and an A-P plus S-I drift growing to POSES="deg,mm" at the last frame, moving on within each
+    frame from shot to shot (a quarter of a frame's step across its shots)."""
+    deg, mm = (float(v) for v in os.environ["POSES"].split(","))
+    rot, shift = np.zeros((p["shots"], 3, 3)), np.zeros((p["shots"], 3))
+    for s in range(p["shots"]):
+        f = 0.0 if frame == 0 else (frame + 0.25 * s / max(p["shots"] - 1, 1)) / (frames - 1 + 0.25)
+        a = np.radians(deg * f)
+        rot[s] = [[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]]
+        shift[s] = [mm * f * 1e-3, 0.0, 0.5 * mm * f * 1e-3]
+    return torch.from_numpy(rot), torch.from_numpy(shift)
+
+
+def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
+    """FRAMES volumes of a head moving inside fixed coils (bartorch tools.shot_sense: the object posed per shot by Fourier
+    shears, sensitivities at rest), solved by the production slab path: frame 0 with its poses fitted jointly with the image
+    (no template), every later frame against frame 0's image as the template (pulserver EpiRecon._slab_template), each cold.
+    The data are made by the encoding the solve poses with (same shear model; maps fitted, not the true ones). Renders the
+    images against the ideal at rest and the fitted poses against the played ones."""
+    from scipy.spatial.transform import Rotation
+    import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+    frames = int(os.environ.get("FRAMES", 4))
+    voxel = tuple(p["fov"][i] / p["matrix"][i] * 1e-3 for i in range(3))     # (z, y, x) metres
+    masks = shot_masks(p, mask)
+    encoding = bt.tools.shot_sense(sens_c, masks, voxel)
+    level = noise * float(torch.quantile(obj.abs().flatten()[::97], 0.99)) if noise > 0 else 0.0
+    images, played, fitted, rest = [], [], [], None
+    template = None
+    for f in range(frames):
+        rot, shift = played_poses(p, f, frames)
+        vol = encoding.posed(rot.to(torch.float32), shift.to(torch.float32))(obj.to(torch.complex64)) * mask[None]
+        if level > 0:
+            g = torch.Generator().manual_seed(100 + f)
+            vol = vol + (level / np.sqrt(2)) * torch.complex(torch.randn(vol.shape, generator=g), torch.randn(vol.shape, generator=g)) * mask[None]
+        t = time.time()
+        img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, bands=False, motion=(masks, voxel, template))
+        dt = time.time() - t
+        if template is None:
+            template = img
+        poses = r.shot_poses
+        played.append((rot.numpy(), shift.numpy()))
+        fitted.append(None if poses is None else (poses[0].numpy(), poses[1].numpy()))
+        images.append(img)
+        print(f"frame {f}: solve {dt:.1f} s, {'joint fit (no template)' if f == 0 else 'template = frame 0 image'}, cold", flush=True)
+        if f == frames - 1:
+            rest = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, bands=False)   # same data, solved at rest
+    # images
+    tr = truth.abs().numpy(); sc = np.quantile(tr, 0.995)
+    nz, ny, nx = tr.shape
+    iz, ipe, iro = nz // 2, ny // 2, nx // 2
+    rows = [("ideal at rest", tr)] + [(f"frame {f}{' (joint fit)' if f == 0 else ' (template fit)'}", images[f].abs().numpy()) for f in (0, frames - 1)]
+    rows += [(f"|frame {frames - 1} - ideal| x5", 5 * np.abs(images[-1].abs().numpy() - tr)),
+             (f"frame {frames - 1} solved at rest (poses ignored)", rest.abs().numpy())]
+    vz, vy, vx = (p["fov"][i] / p["matrix"][i] for i in range(3))
+    asp = [vx / vy, vz / vx, vz / vy]
+    fig, ax = plt.subplots(len(rows), 3, figsize=(13, 3.4 * len(rows)))
+    for i, (label, v) in enumerate(rows):
+        for c, (im, a) in enumerate(zip(_views(v / sc, p, iz, ipe, iro), asp)):
+            ax[i, c].imshow(im, cmap="gray", vmin=0, vmax=1, aspect=a, interpolation="nearest"); ax[i, c].set_xticks([]); ax[i, c].set_yticks([])
+            if c == 0: ax[i, c].set_ylabel(label, fontsize=9)
+            if i == 0: ax[i, c].set_title(["axial (centre partition)", "coronal (centre)", "sagittal (centre)"][c], fontsize=9)
+    fig.suptitle(f"{name}: head moving in fixed coils, {p['shots']} shots, Ry{p['ry']} x Rz{p['rz']}, PF {p['pf']}, noise {noise}; "
+                 f"played up to {os.environ['POSES']} (deg nod, mm A-P) at frame {frames - 1}\n"
+                 f"production slab path: template = frame 0's image (fixed), every frame cold", fontsize=10)
+    fig.tight_layout(); fig.savefig(out + "_motion.png", dpi=110); print("wrote", out + "_motion.png")
+    # pose traces
+    def params(rs):
+        R, d = rs
+        return np.concatenate([np.degrees(Rotation.from_matrix(R).as_rotvec()), d * 1e3], axis=1)   # (shots, 6)
+    P = np.concatenate([params(x) for x in played])
+    F = np.concatenate([params(x) if x is not None else np.full((p["shots"], 6), np.nan) for x in fitted])
+    fig, ax = plt.subplots(2, 3, figsize=(14, 6))
+    labels = ["turn about x (A-P) deg", "turn about y (L-R) deg", "turn about z (S-I) deg", "shift x (A-P) mm", "shift y (L-R) mm", "shift z (S-I) mm"]
+    for j in range(6):
+        a = ax.flat[j]
+        a.plot(P[:, j], "k-o", ms=3, label="played"); a.plot(F[:, j], "r--x", ms=4, label="fitted")
+        a.set_title(labels[j], fontsize=9); a.set_xlabel("shot (frames in turn)", fontsize=8)
+        for f in range(1, frames):
+            a.axvline(f * p["shots"] - 0.5, color="0.8", lw=0.5)
+    ax.flat[0].legend(fontsize=8)
+    fig.suptitle(f"{name}: shot poses, played vs fitted (frame 0: joint fit relative to its first shot; later frames: against frame 0's image)", fontsize=10)
+    fig.tight_layout(); fig.savefig(out + "_poses.png", dpi=110); print("wrote", out + "_poses.png")
+    for f in range(frames):
+        if fitted[f] is not None:
+            print(f"frame {f}: max |fitted - played| turn {np.abs(params(fitted[f])[:, :3] - params(played[f])[:, :3]).max():.3f} deg, "
+                  f"shift {np.abs(params(fitted[f])[:, 3:] - params(played[f])[:, 3:]).max():.3f} mm", flush=True)
 
 
 if __name__ == "__main__":

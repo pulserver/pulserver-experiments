@@ -1,4 +1,6 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Map source check: 32 replicas with independent noise per scan (NOISE 0.002: median tSNR about 47 with true maps; 0.004: about 23), object on a 2x grid.
-2d hcp n2_prod MAPS=sbref_prod NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp n4_prod MAPS=sbref_prod NOISE=0.004 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+# Fixed first-image pose template under motion: head moving in fixed coils, production slab path, every frame cold.
+3d caipi2mm m_still SHOTS=4 POSES=0,0 FRAMES=4 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+3d caipi2mm m_nod SHOTS=4 POSES=2,2 FRAMES=4 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+3d caipi2mm m_nod_noisy SHOTS=4 POSES=2,2 FRAMES=4 NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+3d col32 m_col32_nod POSES=1,1 FRAMES=3 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
