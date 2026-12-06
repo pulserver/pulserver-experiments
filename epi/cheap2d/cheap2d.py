@@ -42,11 +42,12 @@ from pulserver.recon.handlers import epi
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # fov (pe = A-P, ro = L-R) mm, matrix (pe, ro), centre (pe, ro) mm of the FOV; z0 the slab centre (mm, physical,
-# BrainWeb frame); slices, thickness mm. The FOV holds the BrainWeb head (A-P -90..123 mm, L-R -90..90 mm) with
-# FOV_MARGIN to spare on every side, whatever a published protocol prescribes; the resolution is the protocol's.
+# BrainWeb frame); slices, thickness mm. The rectangular FOV holds the BrainWeb head over the whole slab (A-P -90..124 mm,
+# L-R -90..90 mm) with FOV_MARGIN to spare on every side, whatever a published protocol prescribes; the resolution is the
+# protocol's.
 PROTOCOLS = {
-    "hcp": dict(fov=(243.2, 243.2), matrix=(152, 152), centre=(16.5, 0.0), slices=85, thickness=1.6, mb=5, ry=2,
-                te=0.0267, tr=1.0, flip=45.0, z0=10.0),
+    "hcp": dict(fov=(249.6, 217.6), matrix=(156, 136), centre=(17.0, 0.0), slices=85, thickness=1.6, mb=5, ry=2,
+                te=0.0260, tr=1.0, flip=45.0, z0=10.0),
 }
 #: Least distance (mm) from any signal of the object to the FOV edge; a run with less is refused.
 FOV_MARGIN = 15.0
@@ -64,6 +65,21 @@ def fov_guard(obj, pos, p):
         if min(low, high) < FOV_MARGIN:
             raise SystemExit(f"FOV guard: the object comes within {min(low, high):.1f} mm of the {name} FOV edge "
                              f"(margin {FOV_MARGIN} mm); widen or recentre the FOV")
+
+
+def slab_guard(p):
+    """Refuse a protocol whose FOV leaves less than ``FOV_MARGIN`` to the object on any slice of its slab."""
+    img, first = tissue_image(p)
+    z = np.arange(img.shape[0]) + first[0]
+    half = p["slices"] * p["thickness"] / 2
+    signal = img[(z >= p["z0"] - half) & (z <= p["z0"] + half)] > 0.02 * img.max()
+    for axis, name in ((1, "A-P"), (2, "L-R")):
+        held = np.where(signal.any(axis=tuple(i for i in (0, 1, 2) if i != axis)))[0] + first[axis]
+        low = held.min() - (p["centre"][axis - 1] - p["fov"][axis - 1] / 2)
+        high = p["centre"][axis - 1] + p["fov"][axis - 1] / 2 - held.max()
+        if min(low, high) < FOV_MARGIN:
+            raise SystemExit(f"FOV guard: over the slab the object comes within {min(low, high):.1f} mm of the {name} "
+                             f"FOV edge (margin {FOV_MARGIN} mm); widen or recentre the FOV")
 
 
 def tissue_image(p):
@@ -178,6 +194,7 @@ def main(name, pattern, out):
     zs = [p["z0"] + (s - (p["slices"] - 1) / 2) * p["thickness"] for s in slices]
     t = time.time()
     obj, pos = band_slices(p, zs)
+    slab_guard(p)
     fov_guard(obj, pos, p)
     sens = coil_sensitivities(pos, os.environ.get("HELMET", os.path.join(HERE, "..", "..", "coils", "helmet32.npz")))
     single = bt.fft(sens * obj[None], (2, 3), unitary=True)          # (coils, bands, pe, ro): each band alone
