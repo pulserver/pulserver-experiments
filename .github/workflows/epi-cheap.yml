@@ -6,6 +6,7 @@ name: EPI cheap ideal check
 #   3d PROTOCOL OUT [VAR=value ...]     cheap3d.py
 #   v2d EFFECT OUT [VAR=value ...]      epi/virtual/oneeffect2d.py: one-effect virtual scan of one HCP band group (EFFECT none|girf|fat|field|all)
 # EPI_REF=<pulserver git ref> runs a line with recon/handlers/epi.py from that ref laid over the installed release.
+# BARTORCH_REF=<bartorch git ref> lays that ref's Python sources over the installed bartorch release.
 # PYPULSEQPP_REF=<pypulseqpp git ref> (2d) regenerates the lattice with pattern.py from that ref before the run.
 # Every line runs as its own job, in parallel; renders and npz come back as one artifact per line.
 on:
@@ -65,6 +66,13 @@ jobs:
               rm -rf "$RUNNER_TEMP/src-$ref"
               git -C "$RUNNER_TEMP" clone -q --depth 1 --branch "$ref" https://github.com/pulserver/pulserver "src-$ref"
               cp "$RUNNER_TEMP/src-$ref/src/pulserver/recon/handlers/epi.py" "$path/pulserver/recon/handlers/epi.py"
+            fi
+            btref=$(printf '%s\n' $overrides | sed -n 's/^BARTORCH_REF=//p')
+            if [ -n "$btref" ]; then
+              # the Python sources of a bartorch ref laid over the installed release (its compiled library kept)
+              btsite=$(python -c "import bartorch, os; print(os.path.dirname(bartorch.__file__))")
+              rm -rf "$RUNNER_TEMP/bt-$btref" && git -C "$RUNNER_TEMP" clone -q --depth 1 --branch "$btref" https://github.com/pulserver/bartorch "bt-$btref"
+              (cd "$RUNNER_TEMP/bt-$btref/src/bartorch" && find . -name '*.py' -exec cp --parents {} "$btsite/" \;)
             fi
             if [ "$kind" = v2d ]; then
               pip install -q "bartorch[pyhysco]==0.0.45" psutil ismrmrd

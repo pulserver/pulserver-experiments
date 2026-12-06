@@ -208,6 +208,9 @@ def main(name, out):
         options["l2"] = float(os.environ["L2"])
     if os.environ.get("START"):
         options["start_iterations"] = int(os.environ["START"])
+    for item in filter(None, os.environ.get("EPICONST", "").split(",")):   # NAME=value: an epi module constant
+        name, value = item.split("=")
+        setattr(epi, name, type(getattr(epi, name))(value))
     if os.environ.get("PFFILL"):                           # margosian (two wavelet solves for PF), pocs, constrained (one)
         epi.PARTIAL_FOURIER_FILL = os.environ["PFFILL"]
     if os.environ.get("RANDSHIFT") == "0":                 # wavelet cycle-spin off (bartorch priors.Wavelet randshift)
