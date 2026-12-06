@@ -1,0 +1,71 @@
+name: EPI cheap ideal check
+
+# Ideal EPI objects through their own encoding operator and the production and textbook solves
+# (epi/cheap2d/cheap2d.py, epi/cheap3d/cheap3d.py). Runs when a push changes epi/cheap-request.txt: one line per run,
+#   2d PROTOCOL OUT [VAR=value ...]     cheap2d.py on epi/cheap2d/patterns/PROTOCOL.npz
+#   3d PROTOCOL OUT [VAR=value ...]     cheap3d.py
+# EPI_REF=<pulserver git ref> runs a line with recon/handlers/epi.py from that ref laid over the installed release.
+# PYPULSEQPP_REF=<pypulseqpp git ref> (2d) regenerates the lattice with pattern.py from that ref before the run.
+# Renders and npz come back as the run's artifact.
+on:
+  push:
+    paths:
+      - epi/cheap-request.txt
+  workflow_dispatch:
+
+jobs:
+  cheap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/brainweb
+            coils/helmet32.npz
+          key: epi-cheap-data-v1
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "bartorch==0.0.44" blochsim "pulserver==0.4.60" "pypulseq==1.5.0.post1" brainweb-dl matplotlib scipy
+      - name: Helmet maps
+        run: test -f coils/helmet32.npz || python coils/helmet.py 32 coils/helmet32.npz
+      - name: Run
+        env:
+          HELMET: ${{ github.workspace }}/coils/helmet32.npz
+        run: |
+          mkdir -p out
+          grep -v '^#' epi/cheap-request.txt | while read -r kind protocol name overrides; do
+            [ -n "$kind" ] || continue
+            path=""
+            ref=$(printf '%s\n' $overrides | sed -n 's/^EPI_REF=//p')
+            if [ -n "$ref" ]; then
+              path="$RUNNER_TEMP/overlay-$ref"
+              site=$(python -c "import pulserver, os; print(os.path.dirname(pulserver.__file__))")
+              rm -rf "$path" && mkdir -p "$path" && cp -r "$site" "$path/"
+              rm -rf "$RUNNER_TEMP/src-$ref"
+              git -C "$RUNNER_TEMP" clone -q --depth 1 --branch "$ref" https://github.com/pulserver/pulserver "src-$ref"
+              cp "$RUNNER_TEMP/src-$ref/src/pulserver/recon/handlers/epi.py" "$path/pulserver/recon/handlers/epi.py"
+            fi
+            if [ "$kind" = 2d ]; then
+              pattern="epi/cheap2d/patterns/$protocol.npz"
+              seqref=$(printf '%s\n' $overrides | sed -n 's/^PYPULSEQPP_REF=//p')
+              if [ -n "$seqref" ]; then
+                python -m venv "$RUNNER_TEMP/seq" && "$RUNNER_TEMP/seq/bin/pip" install -q "git+https://github.com/pulserver/pypulseqpp@$seqref"
+                pattern="out/$name-pattern.npz"
+                "$RUNNER_TEMP/seq/bin/python" epi/cheap2d/pattern.py "$protocol" "$pattern" < /dev/null
+              fi
+              env PYTHONPATH="$path" $overrides python -W ignore epi/cheap2d/cheap2d.py "$protocol" "$pattern" "out/$name" < /dev/null
+            else
+              env PYTHONPATH="$path" $overrides python -W ignore epi/cheap3d/cheap3d.py "$protocol" "out/$name" < /dev/null
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: epi-cheap-${{ github.run_id }}
+          path: out/

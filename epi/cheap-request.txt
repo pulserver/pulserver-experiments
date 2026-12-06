@@ -1,0 +1,1 @@
+# One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs them (.github/workflows/epi-cheap.yml).

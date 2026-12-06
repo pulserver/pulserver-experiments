@@ -1,0 +1,215 @@
+"""Ideal check of a 2D SMS EPI protocol: one band group through its own encoding operator, solved by the production
+solve and by the textbook chain.
+
+The object is BrainWeb's RF-spoiled gradient echo at the protocol's TE, TR and flip (blochsim ``spgr_sim``, T2* at TE,
+water only), each band's slice the mean of three planes across its thickness, resampled in plane in k-space
+(``bartorch.resize``). It is received by the 32-loop helmet (``coils/helmet.py``), Fourier encoded
+(``bartorch.fft``), compressed first (``bartorch.tools.cc`` / ``ccapply``, geometric, to the virtual coils
+``EpiRecon`` takes at the protocol's acceleration), and sampled on the lattice the sequence plays (``pattern.py``):
+each line reads one partition of the band axis, which encodes the blipped-CAIPI phase.
+
+Three inputs, as the simplified scheme plays them:
+  calibration  FLEET: the central ``CAL`` lines of each band, single band, fully sampled;
+  SBRef        each band alone on the scan's lattice (same lines, partial Fourier);
+  scan         the collapsed multiband lines.
+
+Rows:
+  ideal       every line of every band, combined with the calibration maps (``sense_combined``);
+  production  ``pulserver EpiRecon._solved(bands=True)`` with ``bartorch.apps.nlinv_maps`` of the calibration, the
+              partial-Fourier phase from the unit's own centre (no full-k reference), wavelet ``WAV``;
+  textbook    split-slice GRAPPA kernels from the SBRef (``bartorch.tools.slice_grappa_kernel`` / ``slice_grappa``),
+              in-plane SPIRiT by POCS from the calibration (``bartorch.tools.spirit_kernel``,
+              ``bartorch.linop.spirit_consistency``, ``bartorch.optim.pocs``), per-coil POCS partial Fourier
+              (``bartorch.apps.partial_fourier_phase`` / ``partial_fourier_pocs``), root sum of squares (``bartorch.rss``).
+
+No B0, no T2* along the train, no ramp, no odd/even phase, no motion, no fat.
+
+python cheap2d.py PROTOCOL PATTERN.npz OUT_PREFIX
+env: GROUP (band group, default the one through the deep grey nuclei), WAV (production wavelet weight, 0.003),
+     CAL (calibration lines, 24), NOISE (complex std relative to the 99th percentile magnitude per sample, 0),
+     HELMET (coils/helmet32.npz, written by coils/helmet.py), SPIRIT (POCS sweeps, 50), THREADS.
+"""
+import json, os, sys, time, types
+import numpy as np, torch
+from scipy import ndimage
+import bartorch as bt, blochsim as bs
+from pulserver import virtual
+from pulserver.recon.handlers import epi
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# fov (pe = A-P, ro = L-R) mm, matrix (pe, ro); z0 the slab centre (mm, physical, BrainWeb frame); slices, thickness mm.
+PROTOCOLS = {
+    "hcp": dict(fov=(208, 208), matrix=(130, 130), slices=85, thickness=1.6, mb=5, ry=2, te=0.0222, tr=1.0,
+                flip=45.0, z0=10.0),
+}
+
+
+def tissue_image(p):
+    """(z, y, x) 1 mm signal volume, physical ascending axes (z up, y anterior, x left), and the mm of its index 0."""
+    bw = virtual.BrainWeb()
+    frac = bw.fractions
+    relax = bw.relaxation(7.0)
+    from pulserver.virtual._brainweb import TISSUES
+    names = list(TISSUES)
+    get = lambda i: torch.tensor([relax.get(n, (1.0, 0.05, 0.05))[i] for n in names])
+    t1, t2, t2p = get(0), get(1), get(2)
+    t2s = 1.0 / (1.0 / t2.clamp_min(1e-4) + 1.0 / t2p.clamp_min(1e-4))
+    pd = torch.tensor([TISSUES[n][3] for n in names])
+    sig = bs.spgr_sim(np.deg2rad(p["flip"]), p["te"], p["tr"], t1.clamp_min(1e-3), t2s).abs().reshape(-1) * pd
+    for n in ("background", "skull", "fat"):
+        sig[names.index(n)] = 0.0
+    img = np.tensordot(frac, sig.numpy().astype(np.float32), axes=([3], [0]))[:, ::-1, ::-1]
+    first = np.array([-72.0, -(217 - 1 - 126.0), -(181 - 1 - 90.0)])
+    return np.ascontiguousarray(img), first
+
+
+def band_slices(p, zs):
+    """(bands, pe, ro) complex images on the protocol grid, pe = A-P (anterior first), ro = L-R; and the 1 mm sample points."""
+    img, first = tissue_image(p)
+    npe, nro = int(round(p["fov"][0])), int(round(p["fov"][1]))
+    y = np.arange(npe) - npe // 2 + 0.0          # mm about the isocentre; negative y is anterior (BrainWeb frame)
+    x = np.arange(nro) - nro // 2 + 0.0
+    out = []
+    for z in zs:
+        planes = []
+        for dz in (-p["thickness"] / 3, 0.0, p["thickness"] / 3):
+            Z, Y, X = np.meshgrid([z + dz], y, x, indexing="ij")
+            coords = np.stack([Z - first[0], Y - first[1], X - first[2]])
+            planes.append(ndimage.map_coordinates(img, coords, order=1)[0])
+        out.append(np.mean(planes, 0))
+    grid = torch.from_numpy(np.stack(out).astype(np.float32)).to(torch.complex64)
+    k = bt.fft(grid, (1, 2), unitary=True)
+    k = bt.resize(k, (len(zs),) + tuple(p["matrix"]))
+    scale = np.sqrt(np.prod(p["matrix"]) / (npe * nro))
+    images = bt.fft(k, (1, 2), inverse=True, unitary=True) * scale
+    pos = dict(z=np.asarray(zs, float),
+               y=(np.arange(p["matrix"][0]) - p["matrix"][0] // 2) * p["fov"][0] / p["matrix"][0],
+               x=(np.arange(p["matrix"][1]) - p["matrix"][1] // 2) * p["fov"][1] / p["matrix"][1])
+    return images, pos
+
+
+def coil_sensitivities(pos, path):
+    """(coils, bands, pe, ro) helmet sensitivities at the grid's physical points (linear interpolation)."""
+    f = np.load(path)
+    meta = json.loads(str(f["metadata"]))
+    step, origin = meta["resolution"], np.array(meta["origin"])
+    minus = f["minus"]                                    # (coils, x, y, z), metres
+    Z, Y, X = np.meshgrid(pos["z"] * 1e-3, pos["y"] * 1e-3, pos["x"] * 1e-3, indexing="ij")
+    coords = np.stack([(X - origin[0]) / step, (Y - origin[1]) / step, (Z - origin[2]) / step])
+    out = np.empty((minus.shape[0],) + Z.shape, np.complex64)
+    for c in range(minus.shape[0]):
+        out[c] = ndimage.map_coordinates(minus[c].real, coords, order=1) + 1j * ndimage.map_coordinates(minus[c].imag, coords, order=1)
+    return torch.from_numpy(out / np.abs(out).max())
+
+
+def textbook(collapsed_lines, lines, parts, sbref, calibration, ny, mb):
+    """Split-slice GRAPPA, in-plane SPIRiT by POCS, per-coil POCS partial Fourier, root sum of squares: (bands, pe, ro)."""
+    eye = torch.eye(mb, dtype=torch.complex64)
+    F = bt.fft(eye, (0,), unitary=True)                   # F[partition, band]: the weight band b takes in that partition
+    weights = F[torch.as_tensor(parts)].T.contiguous()    # (bands, lines)
+    kernels = bt.tools.slice_grappa_kernel(sbref, weights)
+    separated = bt.tools.slice_grappa(collapsed_lines, kernels) / weights[:, None, :, None]
+    nc, nx = collapsed_lines.shape[0], collapsed_lines.shape[-1]
+    acquired = torch.zeros(ny, dtype=torch.bool)
+    acquired[torch.as_tensor(lines)] = True
+    first = int(min(lines))
+    sweeps = int(os.environ.get("SPIRIT", 50))
+    out = []
+    for b in range(mb):
+        y = torch.zeros(nc, ny, nx, dtype=torch.complex64)
+        y[:, torch.as_tensor(lines)] = separated[b]
+        kernel = bt.tools.spirit_kernel(calibration[b], 5)
+        consistency = bt.linop.spirit_consistency(kernel, (ny, nx))
+        mask = acquired[None, :, None].expand_as(y)
+        k = bt.optim.pocs(y, [lambda k: k + consistency(k), lambda k: torch.where(mask, y, k)], x0=y, maxiter=sweeps)
+        k[:, :first] = 0                                  # SPIRiT fills the lattice gaps, not the partial-Fourier side
+        coils = bt.fft(k, (1, 2), inverse=True, unitary=True)
+        sampled = torch.zeros(ny, nx, dtype=torch.bool)
+        sampled[first:] = True
+        filled = torch.stack([bt.apps.partial_fourier_pocs(c, torch.exp(1j * torch.angle(bt.apps.partial_fourier_phase(c, sampled))).to(torch.complex64), sampled) for c in coils])
+        out.append(bt.rss(filled, (0,)))
+    return torch.stack(out)
+
+
+def main(name, pattern, out):
+    p = dict(PROTOCOLS[name])
+    torch.set_num_threads(int(os.environ.get("THREADS", os.cpu_count())))
+    lattice = np.load(pattern)
+    parts, lines = lattice["scan"][:, 0], lattice["scan"][:, 1]
+    mb, ny, nx = p["mb"], p["matrix"][0], p["matrix"][1]
+    groups = p["slices"] // mb
+    group = int(os.environ.get("GROUP", int(round((0.0 - p["z0"]) / p["thickness"] + (p["slices"] - 1) / 2)) % groups))
+    slices = [group + b * groups for b in range(mb)]
+    zs = [p["z0"] + (s - (p["slices"] - 1) / 2) * p["thickness"] for s in slices]
+    t = time.time()
+    obj, pos = band_slices(p, zs)
+    sens = coil_sensitivities(pos, os.environ.get("HELMET", os.path.join(HERE, "..", "..", "coils", "helmet32.npz")))
+    single = bt.fft(sens * obj[None], (2, 3), unitary=True)          # (coils, bands, pe, ro): each band alone
+    noise = float(os.environ.get("NOISE", 0))
+    if noise > 0:
+        level = noise * float(torch.quantile(obj.abs().flatten(), 0.99))
+        g = torch.Generator().manual_seed(1)
+        single = single + (level / np.sqrt(2)) * torch.complex(torch.randn(single.shape, generator=g), torch.randn(single.shape, generator=g))
+    nvc = epi.virtual_coils_for(epi.VIRTUAL_COILS, p["ry"] * mb)
+    matrix = bt.tools.cc(single, p=nvc, M=True, G=True)
+    single = bt.tools.ccapply(single, matrix, p=nvc, G=True)
+    del sens
+    print(f"{name}: group {group} slices {slices} (z {', '.join(f'{z:.1f}' for z in zs)} mm), {nvc} virtual coils, {time.time()-t:.0f} s", flush=True)
+    cal_lines = int(os.environ.get("CAL", 24))
+    cal = slice(ny // 2 - cal_lines // 2, ny // 2 - cal_lines // 2 + cal_lines)
+    calibration = single[:, :, cal].permute(1, 0, 2, 3).contiguous()   # (bands, coils, cal, ro)
+    t = time.time()
+    maps = []
+    for b in range(mb):
+        k = torch.zeros(nvc, ny, nx, dtype=torch.complex64)
+        k[:, cal] = calibration[b]
+        maps.append(bt.apps.nlinv_maps(k, size=cal_lines))
+    maps = torch.stack(maps, 1).to(torch.complex64)                     # (coils, bands, pe, ro)
+    print(f"maps {time.time()-t:.0f} s", flush=True)
+    full = bt.fft(single, (1,), unitary=True)                           # band axis encoded: partitions
+    truth = epi.sense_combined(full, maps)
+    mask = torch.zeros(mb, ny, nx, dtype=torch.bool)
+    mask[torch.as_tensor(parts), torch.as_tensor(lines)] = True
+    volume = full * mask[None]
+    weight = float(os.environ.get("WAV", 0.003))
+    r = epi.EpiRecon(wavelet=weight)
+    t = time.time()
+    production = r._solved(volume, maps, types.SimpleNamespace(device=None), reference=None, bands=True)
+    t_prod = time.time() - t
+    print(f"production solve {t_prod:.1f} s", flush=True)
+    collapsed = full[:, torch.as_tensor(parts), torch.as_tensor(lines)]          # (coils, lines, ro)
+    sbref = single[:, :, torch.as_tensor(lines)].permute(1, 0, 2, 3).contiguous()  # (bands, coils, lines, ro)
+    t = time.time()
+    book = textbook(collapsed, lines, parts, sbref, calibration, ny, mb)
+    t_book = time.time() - t
+    print(f"textbook {t_book:.1f} s", flush=True)
+    np.savez_compressed(out + ".npz", truth=truth.numpy(), production=production.numpy(), textbook=book.numpy(), slices=slices, zs=zs)
+    render(name, p, group, slices, truth.abs().numpy(), production.abs().numpy(), book.abs().numpy(), out + ".png",
+           f"production: EpiRecon._solved(bands=True), wavelet {weight}, PF phase from its own centre, "
+           f"PF fill {epi.PARTIAL_FOURIER_FILL}; textbook: split-slice GRAPPA (SBRef) + SPIRiT (calibration) + POCS PF + RSS")
+
+
+def render(name, p, group, slices, truth, production, book, path, solve):
+    import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+    s = np.quantile(truth, 0.995)
+    rows = [("ideal (every line, every band apart)", truth / s), ("production", production / s),
+            ("|production - ideal| x5", np.abs(production - truth) / s * 5), ("textbook", book / s),
+            ("|textbook - ideal| x5", np.abs(book - truth) / s * 5)]
+    mb = truth.shape[0]
+    fig, ax = plt.subplots(len(rows), mb, figsize=(2.9 * mb, 3.0 * len(rows)))
+    for r, (label, vol) in enumerate(rows):
+        for b in range(mb):
+            ax[r, b].imshow(vol[b], cmap="gray", vmin=0, vmax=1, interpolation="nearest")
+            ax[r, b].set_xticks([]); ax[r, b].set_yticks([])
+            if r == 0: ax[r, b].set_title(f"band {b}: slice {slices[b]}", fontsize=9)
+            if b == 0: ax[r, b].set_ylabel(label, fontsize=9)
+    ax[0, 0].text(2, 8, "R", color="w"); ax[0, 0].text(truth.shape[2] - 8, 8, "L", color="w")
+    fig.suptitle(f"{name}: band group {group}, MB{p['mb']} x R{p['ry']}, PF from the sequence lattice, "
+                 f"{p['matrix'][0]}x{p['matrix'][1]} at {p['fov'][0] / p['matrix'][0]:.1f} mm, no B0/T2*/fat/motion, noise "
+                 f"{os.environ.get('NOISE', '0')}\n{solve}", fontsize=9)
+    fig.tight_layout(); fig.savefig(path, dpi=120); print("wrote", path)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])
