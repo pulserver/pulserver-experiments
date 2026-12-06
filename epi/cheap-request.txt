@@ -1,5 +1,10 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# HCP MB5xR2 with the production default (linear Tikhonov SENSE, l2 from EpiRecon): noisy band response and anatomy; wavelet 0.003 beside it.
-2d hcp T_hcp MAPS=sbref_prod NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-2d hcp T_hcp_clean MAPS=sbref_prod CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-2d hcp W_hcp MAPS=sbref_prod NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 WAV=0.003 EPI_REF=claude/epi-linear-solve-179658544414194
+# Tikhonov l2 1e-3 leaves anatomy (shrinkage) in the col32/lam3d error; 1e-4 removes it. Noise cost of 1e-4 and 3e-4 per protocol.
+3d col32 N_col32_l2e4 L2=1e-4 NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d col32 N_col32_l23e4 L2=3e-4 NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d lam3d N_lam3d_l2e4 L2=1e-4 NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d lam3d N_lam3d_l23e4 L2=3e-4 NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d caipi2mm N_2mm_l2e4 L2=1e-4 NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d caipi2mm C_2mm_l2e4 L2=1e-4 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+2d hcp T_hcp_l2e4 MAPS=sbref_prod NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 L2=1e-4 EPI_REF=claude/epi-linear-solve-179658544414194
+2d hcp T_hcp_l23e4 MAPS=sbref_prod NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 L2=3e-4 EPI_REF=claude/epi-linear-solve-179658544414194
