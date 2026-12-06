@@ -57,6 +57,8 @@ if os.environ.get("PROTOCOL") == "seg":
     HCP.update(n_slices=2, multiband=2, n_shots=3, partial_fourier_y=6 / 8, n_frames=2)
 if os.environ.get("RY"):                             # in-plane line step (RY=1: a fully encoded SBRef, maps fitted to it whole)
     HCP.update(ry=int(os.environ["RY"]))
+if os.environ.get("PF"):                             # partial Fourier fraction (PF=1 with RY=1: every line of the SBRef read)
+    HCP.update(partial_fourier_y=float(os.environ["PF"]))
 NAV = os.environ.get("NAV", "1") != "0"
 ROTATION = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
 if os.environ.get("PE") == "AP":                     # unrotated: read along physical x (L-R), phase along y (A-P)
