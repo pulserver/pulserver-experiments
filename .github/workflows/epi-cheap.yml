@@ -7,7 +7,7 @@ name: EPI cheap ideal check
 #   v2d EFFECT OUT [VAR=value ...]      epi/virtual/oneeffect2d.py: one-effect virtual scan of one HCP band group (EFFECT none|girf|fat|field|physio|all; PROTOCOL=hcp|seg, NAV=0|1)
 # EPI_REF=<pulserver git ref> runs a line with recon/handlers/epi.py from that ref laid over the installed release.
 # BARTORCH_REF=<bartorch git ref> lays that ref's Python sources over the installed bartorch release.
-# PYPULSEQPP_REF=<pypulseqpp git ref> (2d) regenerates the lattice with pattern.py from that ref before the run.
+# PYPULSEQPP_REF=<pypulseqpp git ref> (2d) regenerates the lattice with pattern.py from that ref before the run; (v2d) lays that ref's EPI sequence scripts over the installed release.
 # Every line runs as its own job, in parallel; renders and npz come back as one artifact per line.
 on:
   push:
@@ -76,6 +76,13 @@ jobs:
             fi
             if [ "$kind" = v2d ]; then
               pip install -q "bartorch[pyhysco]==0.0.45" psutil ismrmrd
+              seqref=$(printf '%s\n' $overrides | sed -n 's/^PYPULSEQPP_REF=//p')
+              if [ -n "$seqref" ]; then
+                # that ref's EPI sequence scripts laid over the installed release
+                seqsite=$(python -c "import pypulseqpp, os; print(os.path.join(os.path.dirname(pypulseqpp.__file__), 'sequences', 'sequence'))")
+                rm -rf "$RUNNER_TEMP/pq-$seqref" && git -C "$RUNNER_TEMP" clone -q --depth 1 --branch "$seqref" https://github.com/pulserver/pypulseqpp "pq-$seqref"
+                cp "$RUNNER_TEMP/pq-$seqref/examples/sequence/"epi*_sequence.py "$seqsite/"
+              fi
               (cd out && env PYTHONPATH="$path" EFFECT="$protocol" $overrides python -W ignore ../epi/virtual/oneeffect2d.py "$name" < /dev/null)
             elif [ "$kind" = 2d ]; then
               pattern="epi/cheap2d/patterns/$protocol.npz"

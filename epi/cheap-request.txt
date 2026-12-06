@@ -1,4 +1,5 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Turn under-read of the joint pose fit: the data turn the object (its phase included) inside fixed coils; the fit moves coil 0's phase with the object (POSED_MOVING_PHASE coil0). Arms without it, fitted and raw maps.
-3d caipi2mm jj_nomove SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 PICSCONST=POSED_MOVING_PHASE=None EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d caipi2mm jj_raw_nomove SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 TRUEMAPS=raw PICSCONST=POSED_MOVING_PHASE=None EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+# Field pair: spin-echo (HCP-like) vs short-TE gradient-echo, HySCO field and unwarped HCP band group, field one-effect arm (pypulseqpp + pulserver claude/epi-se-field-pair).
+v2d field fp_se SEPAIR=1 PYPULSEQPP_REF=claude/epi-se-field-pair-1796595896 EPI_REF=claude/epi-se-field-pair-1796596034
+v2d field fp_gre SEPAIR=0 PYPULSEQPP_REF=claude/epi-se-field-pair-1796595896 EPI_REF=claude/epi-se-field-pair-1796596034
+v2d none fp_none SEPAIR=1 PYPULSEQPP_REF=claude/epi-se-field-pair-1796595896 EPI_REF=claude/epi-se-field-pair-1796596034

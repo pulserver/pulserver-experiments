@@ -68,6 +68,8 @@ if os.environ.get("PE") == "AP":                     # unrotated: read along phy
 
 def chain(effect):
     protocol = dict(HCP, fat_saturation=effect in ("fat", "all"), phase_reference=not NAV, navigator_lines=None if NAV else 0)
+    if os.environ.get("SEPAIR"):                         # spin-echo (1) or gradient-echo (0) field pair, where the sequence offers the choice
+        protocol["field_pair_spin_echo"] = os.environ["SEPAIR"] == "1"
     return sequences.epi2D_sequence(H.SYSTEM, **protocol)
 
 
