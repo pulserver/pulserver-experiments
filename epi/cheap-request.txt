@@ -1,3 +1,7 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Fixed first-image pose template under motion: head moving in fixed coils, production slab path, every frame cold.
-3d col32 m_col32_nod POSES=1,1 FRAMES=3 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+# Band leak, noise-free with true maps: exact model (object on the protocol grid) vs 2x grid, linear solve vs production.
+2d hcp l_o1_lin TRUEMAPS=1 OVERSAMPLE=1 WAV=0 PFFULL=1 REPS=2 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp l_o1_prod TRUEMAPS=1 OVERSAMPLE=1 REPS=2 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp l_o1_pf TRUEMAPS=1 OVERSAMPLE=1 WAV=0 REPS=2 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp l_o1_wav TRUEMAPS=1 OVERSAMPLE=1 PFFULL=1 REPS=2 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp l_o2_lin TRUEMAPS=1 OVERSAMPLE=2 WAV=0 PFFULL=1 REPS=2 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
