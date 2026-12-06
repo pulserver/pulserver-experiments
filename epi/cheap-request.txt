@@ -1,7 +1,17 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-2d hcp hcp_lr_chg_calmaps MAPS=epi CHANGE=0.02 TEXTBOOK=0
-2d hcp hcp_lr_chg_sbref_drawn MAPS=sbref_drawn CHANGE=0.02 TEXTBOOK=0
-2d hcp hcp_lr_chg_sbref_nlinv MAPS=sbref_nlinv CHANGE=0.02 TEXTBOOK=0
-2d hcp hcp_lr_chg_truemaps TRUEMAPS=1 CHANGE=0.02 TEXTBOOK=0
-2d hcp hcp_lr_chg_sbref_drawn_g4 MAPS=sbref_drawn CHANGE=0.02 TEXTBOOK=0 GROUP=10
-2d hcp hcp_lr_chg_truemaps_g4 TRUEMAPS=1 CHANGE=0.02 TEXTBOOK=0 GROUP=10
+# Map source check: noisy replicas (independent noise per scan), object on a 2x grid; then noise-free controls.
+2d hcp n_drawn MAPS=sbref_drawn NOISE=0.02 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp n_nlinv48 MAPS=sbref_nlinv NOISE=0.02 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp n_nlinvfull MAPS=sbref_nlinv MAPOPT=size=full NOISE=0.02 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp n_nlinv48_bartsob MAPS=sbref_nlinv MAPOPT=size=48,sobolev=none NOISE=0.02 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp n_nlinvfull_sob03 MAPS=sbref_nlinv MAPOPT=size=full,sobolev=0.3 NOISE=0.02 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp n_newton8 MAPS=sbref_nlinv MAPOPT=newton=8 NOISE=0.02 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp n_newton16 MAPS=sbref_nlinv MAPOPT=newton=16 NOISE=0.02 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp n_true TRUEMAPS=1 NOISE=0.02 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp n_calib MAPS=epi NOISE=0.02 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp n01_drawn MAPS=sbref_drawn NOISE=0.01 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp n01_nlinv48 MAPS=sbref_nlinv NOISE=0.01 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp c_drawn_x2 MAPS=sbref_drawn OVERSAMPLE=2 NOISE=0 REPS=1 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp c_nlinv48_x2 MAPS=sbref_nlinv OVERSAMPLE=2 NOISE=0 REPS=1 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp c_drawn_x1 MAPS=sbref_drawn OVERSAMPLE=1 NOISE=0 REPS=1 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp c_nlinv48_x1 MAPS=sbref_nlinv OVERSAMPLE=1 NOISE=0 REPS=1 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm

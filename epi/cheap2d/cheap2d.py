@@ -29,7 +29,10 @@ env: MAPS (nlinv: bartorch.apps.nlinv_maps of the calibration; epi: pulserver ep
      every line of each band over its RSS; sbref: epi_nlinv_estimate on the SBRef lines; sbref_nlinv / sbref_drawn: the SBRef's lattice gaps
      filled by SPIRiT from the calibration, then nlinv / coil images over their RSS), TRUEMAPS=1 (solve with the sensitivities that made the data, inside the object), PFFULL=1 (lattice continued over
      the partial-Fourier lines), ITER / START (solve and start-image steps), GROUP (band group, default the one through the deep grey nuclei), WAV (production wavelet weight, 0.003),
-     CAL (calibration lines, 24), NOISE (complex std relative to the 99th percentile magnitude per sample, 0),
+     CAL (calibration lines, 24), NOISE (complex std per sample and physical coil, relative to the 99th percentile object
+     magnitude, 0; calibration, SBRef and every scan replica draw their own), REPS (scan replicas, unchanged and changed, 1;
+     above 2 the change render adds tSNR and Welch-t maps), OVERSAMPLE (object and coils on a grid that many times finer, the
+     k-space cropped to the protocol's, 1), MAPOPT (nlinv variant of the sbref arms: size=N|full, sobolev=W|none, newton=N),
      TEXTBOOK=0 (skip the textbook row), HELMET (coils/helmet32.npz, written by coils/helmet.py), SPIRIT (POCS sweeps, 50), THREADS.
 """
 import json, os, sys, time, types
@@ -178,6 +181,58 @@ def textbook(collapsed_lines, lines, parts, sbref, calibration, ny, mb):
     return torch.stack(out)
 
 
+def nlinv_variant(k):
+    """nlinv maps of SBRef k-space ``(coils, pe, ro)`` as ``MAPOPT`` sets them, unit root sum of squares.
+
+    MAPOPT: comma-separated ``size=N`` (central lines fitted, ``bartorch.apps.nlinv_maps``; ``full`` for every line),
+    ``sobolev=W`` (``none`` for BART's), ``newton=N`` (Gauss-Newton steps, ``bartorch.tools.nlinv`` on every line);
+    unset: the production fit, pulserver ``epi_nlinv_estimate``.
+    """
+    spec = os.environ.get("MAPOPT", "")
+    if not spec:
+        return torch.as_tensor(epi.epi_nlinv_estimate(k)).reshape(k.shape)
+    opt = dict(item.split("=") for item in spec.split(","))
+    sobolev = None if opt.get("sobolev", "1.0") == "none" else float(opt.get("sobolev", 1.0))
+    if "newton" in opt:
+        extra = {} if sobolev is None else {"alpha": sobolev}
+        _, m = bt.tools.nlinv(k[:, None], maps=1, maxiter=int(opt["newton"]), return_sensitivities=True, **extra)
+        m = m.reshape(k.shape)
+        return m / bt.rss(m, (0,)).abs().clamp_min(1e-6)
+    size = max(k.shape[1:]) if opt.get("size") == "full" else int(opt.get("size", 48))
+    return bt.apps.nlinv_maps(k, size=size, sobolev=sobolev)
+
+
+def disc_coarse(disc, over):
+    """The disc mask of the fine grid on the protocol grid."""
+    if over == 1:
+        return disc
+    return torch.nn.functional.avg_pool2d(disc[None, None].float(), over)[0, 0] > 0.5
+
+
+def maps_render(name, p, slices, drawn, fitted, kspace, path, label):
+    """Per band: |RSS over coils of (drawn - fitted e^{i phi})|, phi the common phase between them, beside the band image."""
+    import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+    phase = torch.exp(1j * torch.angle((drawn * fitted.conj()).sum(0)))
+    diff = bt.rss(drawn - fitted * phase[None], (0,)).abs().numpy()
+    image = bt.rss(bt.fft(kspace, (2, 3), inverse=True, unitary=True), (0,)).abs().numpy()
+    diff = np.where(image > 0.05 * image.max(), diff, np.nan)           # maps are only defined where there is signal
+    if p.get("pe", "AP") == "LR":
+        diff, image = np.swapaxes(diff, -1, -2), np.swapaxes(image, -1, -2)
+    mb = diff.shape[0]
+    fig, ax = plt.subplots(2, mb, figsize=(2.9 * mb, 6.2), squeeze=False)
+    for b in range(mb):
+        ax[0, b].imshow(image[b] / np.quantile(image, 0.995), cmap="gray", vmin=0, vmax=1)
+        im = ax[1, b].imshow(diff[b], cmap="magma", vmin=0, vmax=0.5)
+        ax[0, b].set_title(f"band {b}: slice {slices[b]}", fontsize=9)
+        for a_ in ax[:, b]:
+            a_.set_xticks([]); a_.set_yticks([])
+    ax[0, 0].set_ylabel("band image", fontsize=9); ax[1, 0].set_ylabel("|drawn - nlinv| (RSS)", fontsize=9)
+    fig.colorbar(im, ax=ax[1, :].tolist(), shrink=0.8)
+    fig.suptitle(f"{name}: SBRef maps drawn (coil images over RSS) against nlinv ({label}), common phase removed; "
+                 f"0 = identical, 1 = unit map", fontsize=9)
+    fig.savefig(path, dpi=110); print("wrote", path)
+
+
 def main(name, pattern, out):
     p = dict(PROTOCOLS[name])
     torch.set_num_threads(int(os.environ.get("THREADS", os.cpu_count())))
@@ -195,9 +250,11 @@ def main(name, pattern, out):
     slices = [group + b * groups for b in range(mb)]
     zs = [p["z0"] + (s - (p["slices"] - 1) / 2) * p["thickness"] for s in slices]
     t = time.time()
-    obj, pos = band_slices(p, zs)
+    over = int(os.environ.get("OVERSAMPLE", 1))           # object and coils on a grid OVERSAMPLE times finer, k-space cropped
+    fine = dict(p, matrix=tuple(m * over for m in p["matrix"]))
+    obj, pos = band_slices(fine, zs)
     slab_guard(p)
-    fov_guard(obj, pos, p)
+    fov_guard(obj, pos, fine)
     sens = coil_sensitivities(pos, os.environ.get("HELMET", os.path.join(HERE, "..", "..", "coils", "helmet32.npz")))
     change = float(os.environ.get("CHANGE", 0))         # signal change of the scan alone in a disc (SBRef, calibration unchanged)
     disc = torch.zeros(obj.shape[1:], dtype=torch.bool)
@@ -207,30 +264,53 @@ def main(name, pattern, out):
     if lr:                                                            # (A-P, L-R) grid to (pe, ro) = (L-R, A-P)
         obj, sens = obj.transpose(-1, -2).contiguous(), sens.transpose(-1, -2).contiguous()
         disc = disc.T.contiguous()
-    changed = bt.fft(sens * (obj * (1 + change * disc))[None], (2, 3), unitary=True) if change else None
-    single = bt.fft(sens * obj[None], (2, 3), unitary=True)          # (coils, bands, pe, ro): each band alone
+
+    def received(image):
+        """Coil k-space of ``image`` on the protocol grid: (coils, bands, pe, ro)."""
+        k = bt.fft(sens * image[None], (2, 3), unitary=True)
+        return k if over == 1 else bt.resize(k, (k.shape[0], k.shape[1], ny, nx)) / over
+
+    single = received(obj)                                            # (coils, bands, pe, ro): each band alone, noise-free
+    changed = received(obj * (1 + change * disc)) if change else None
     noise = float(os.environ.get("NOISE", 0))
-    if noise > 0:
-        level = noise * float(torch.quantile(obj.abs().flatten(), 0.99))
-        g = torch.Generator().manual_seed(1)
-        single = single + (level / np.sqrt(2)) * torch.complex(torch.randn(single.shape, generator=g), torch.randn(single.shape, generator=g))
+    level = noise * float(torch.quantile(obj.abs().flatten(), 0.99))
+
+    def noisy(k, seed, std):
+        """``k`` plus white complex noise of ``std`` per sample in each physical coil, its own draw per ``seed``."""
+        if std <= 0:
+            return k
+        g = torch.Generator().manual_seed(seed)
+        return k + (std / np.sqrt(2)) * torch.complex(torch.randn(k.shape, generator=g), torch.randn(k.shape, generator=g))
+
+    reference = noisy(single, 2, level)                               # SBRef: each band alone, its own noise
+    calibration_k = noisy(single, 1, level)                           # FLEET calibration, its own noise
     nvc = epi.virtual_coils_for(epi.VIRTUAL_COILS, p["ry"] * mb)
-    matrix = bt.tools.cc(single, p=nvc, M=True, G=True)
-    single = bt.tools.ccapply(single, matrix, p=nvc, G=True)
-    if changed is not None:
-        changed = bt.tools.ccapply(changed, matrix, p=nvc, G=True)
+    matrix = bt.tools.cc(reference, p=nvc, M=True, G=True)
+    compress = lambda k: bt.tools.ccapply(k, matrix, p=nvc, G=True)
     true_sens = None
     if os.environ.get("TRUEMAPS") == "1":
-        k_sens = bt.tools.ccapply(bt.fft(sens, (2, 3), unitary=True), matrix, p=nvc, G=True)
-        true_sens = bt.fft(k_sens, (2, 3), inverse=True, unitary=True)
-    del sens
+        k_sens = bt.fft(sens, (2, 3), unitary=True)
+        if over > 1:
+            k_sens = bt.resize(k_sens, (k_sens.shape[0], k_sens.shape[1], ny, nx)) / over
+        true_sens = bt.fft(compress(k_sens), (2, 3), inverse=True, unitary=True)
+    del sens, obj
+    reps = int(os.environ.get("REPS", 1))
+
+    def scans(source, offset):
+        """The collapsed scan of ``source`` per replica: noise of the SBRef's per sample, as a sum over the bands reads it."""
+        partitions = bt.fft(source, (1,), unitary=True)
+        for r in range(reps):
+            yield compress(noisy(partitions, 100 + offset + r, level / np.sqrt(mb)))
+
+    single_clean = single                                             # physical coils, for the scan replicas
+    reference, calibration_k, single = compress(reference), compress(calibration_k), compress(single)
     print(f"{name}: group {group} slices {slices} (z {', '.join(f'{z:.1f}' for z in zs)} mm), {nvc} virtual coils, {time.time()-t:.0f} s", flush=True)
     cal_lines = int(os.environ.get("CAL", 24))
     cal = slice(ny // 2 - cal_lines // 2, ny // 2 - cal_lines // 2 + cal_lines)
-    calibration = single[:, :, cal].permute(1, 0, 2, 3).contiguous()   # (bands, coils, cal, ro)
+    calibration = calibration_k[:, :, cal].permute(1, 0, 2, 3).contiguous()   # (bands, coils, cal, ro)
     t = time.time()
     source = os.environ.get("MAPS", "nlinv")
-    maps = []
+    maps, drawn = [], []
     for b in range(mb):
         k = torch.zeros(nvc, ny, nx, dtype=torch.complex64)
         k[:, cal] = calibration[b]
@@ -245,39 +325,51 @@ def main(name, pattern, out):
             maps.append(coils / bt.rss(coils, (0,)).abs().clamp_min(1e-6))
         elif source.startswith("sbref"):                 # the band's SBRef lines (scan lattice, partial Fourier) ...
             kb = torch.zeros(nvc, ny, nx, dtype=torch.complex64)
-            kb[:, torch.as_tensor(lines)] = single[:, b][:, torch.as_tensor(lines)]
+            kb[:, torch.as_tensor(lines)] = reference[:, b][:, torch.as_tensor(lines)]
             if source != "sbref":                        # ... gaps filled by SPIRiT from the calibration
                 acquired = torch.zeros(ny, dtype=torch.bool)
                 acquired[torch.as_tensor(lines)] = True
                 kb = spirit_filled(kb, acquired, calibration[b], int(os.environ.get("SPIRIT", 50)))
+            coils = bt.fft(kb, (1, 2), inverse=True, unitary=True)
+            drawn.append(coils / bt.rss(coils, (0,)).abs().clamp_min(1e-6))
             if source in ("sbref", "sbref_nlinv"):       # nlinv on them (pulserver epi_nlinv_estimate)
-                maps.append(torch.as_tensor(epi.epi_nlinv_estimate(kb)).reshape(kb.shape))
+                maps.append(nlinv_variant(kb))
             else:                                        # sbref_drawn: their coil images over their RSS
-                coils = bt.fft(kb, (1, 2), inverse=True, unitary=True)
-                maps.append(coils / bt.rss(coils, (0,)).abs().clamp_min(1e-6))
+                maps.append(drawn[-1])
     maps = torch.stack(maps, 1).to(torch.complex64)                     # (coils, bands, pe, ro)
+    if source in ("sbref", "sbref_nlinv"):
+        maps_render(name, p, slices, torch.stack(drawn, 1), maps, single, out + "_maps.png", os.environ.get("MAPOPT", "production"))
     if true_sens is not None:                           # the compressed sensitivities that made the data, unit RSS
         maps = (true_sens / true_sens.abs().square().sum(0).sqrt().clamp_min(1e-6)).to(torch.complex64)
     print(f"maps {time.time()-t:.0f} s", flush=True)
-    full = bt.fft(single, (1,), unitary=True)                           # band axis encoded: partitions
+    full = bt.fft(single, (1,), unitary=True)                           # band axis encoded: partitions, noise-free
     truth = epi.sense_combined(full, maps)
+    extra = f", noise {noise:g}, {reps} replica(s), object x{over}"
     mask = torch.zeros(mb, ny, nx, dtype=torch.bool)
     mask[torch.as_tensor(parts), torch.as_tensor(lines)] = True
     volume = full * mask[None]
     weight = float(os.environ.get("WAV", 0.003))
     r = epi.EpiRecon(wavelet=weight, iterations=int(os.environ["ITER"]) if os.environ.get("ITER") else None,
                      start_iterations=int(os.environ["START"]) if os.environ.get("START") else None)
+    solve = lambda k: r._solved(k * mask[None], maps, types.SimpleNamespace(device=None), reference=None, bands=True)
     t = time.time()
-    production = r._solved(volume, maps, types.SimpleNamespace(device=None), reference=None, bands=True)
-    t_prod = time.time() - t
-    print(f"production solve {t_prod:.1f} s", flush=True)
+    still = torch.stack([solve(k) for k in scans(single_clean, 0)])
+    production = still[0]
+    print(f"production solve {(time.time() - t) / reps:.1f} s x {reps}", flush=True)
     if changed is not None:
-        moved = r._solved(bt.fft(changed, (1,), unitary=True) * mask[None], maps, types.SimpleNamespace(device=None), reference=None, bands=True)
-        expected = epi.sense_combined(bt.fft(changed, (1,), unitary=True), maps) - truth
-        response_render(name, p, slices, expected.abs().numpy(), (moved - production).abs().numpy(), disc.numpy(), change,
-                        out + "_change.png", os.environ.get("MAPS", "nlinv") + (" (true maps)" if true_sens is not None else ""))
+        moved = torch.stack([solve(k) for k in scans(changed, 1000)])
+        expected = epi.sense_combined(bt.fft(compress(changed), (1,), unitary=True), maps) - truth
+        response = (moved.abs().mean(0) - still.abs().mean(0)).abs()
+        tsnr = still.abs().mean(0) / still.abs().std(0) if reps > 2 else None
+        tmap = None
+        if reps > 2:                                     # Welch t of the change, changed against unchanged replicas
+            spread = ((moved.abs().var(0) + still.abs().var(0)) / reps).sqrt().clamp_min(1e-12)
+            tmap = ((moved.abs().mean(0) - still.abs().mean(0)) / spread).numpy()
+        response_render(name, p, slices, expected.abs().numpy(), response.numpy(), disc_coarse(disc, over).numpy(), change,
+                        out + "_change.png", source + (" (true maps)" if true_sens is not None else "") + extra,
+                        None if tsnr is None else tsnr.numpy(), truth.abs().numpy(), tmap)
     collapsed = full[:, torch.as_tensor(parts), torch.as_tensor(lines)]          # (coils, lines, ro)
-    sbref = single[:, :, torch.as_tensor(lines)].permute(1, 0, 2, 3).contiguous()  # (bands, coils, lines, ro)
+    sbref = reference[:, :, torch.as_tensor(lines)].permute(1, 0, 2, 3).contiguous()  # (bands, coils, lines, ro)
     t = time.time()
     if os.environ.get("TEXTBOOK") == "0":
         book = torch.zeros_like(truth.abs())
@@ -291,17 +383,27 @@ def main(name, pattern, out):
            f"PF fill {epi.PARTIAL_FOURIER_FILL}; textbook: split-slice GRAPPA (SBRef) + SPIRiT (calibration) + POCS PF + RSS")
 
 
-def response_render(name, p, slices, expected, response, disc, change, path, source):
-    """Expected and recovered change per band on the expected change's peak, and their difference; a ring marks the disc."""
+def response_render(name, p, slices, expected, response, disc, change, path, source, tsnr=None, truth=None, tmap=None):
+    """Expected and recovered change per band on the expected change's peak, and their difference; a ring marks the disc.
+
+    With ``tsnr``, a fourth column holds the tSNR map over the unchanged replicas (whole FOV strip, 0 to its 99th
+    percentile inside the object)."""
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
     if p.get("pe", "AP") == "LR":
         expected, response, disc = np.swapaxes(expected, -1, -2), np.swapaxes(response, -1, -2), disc.T
+        if tsnr is not None:
+            tsnr, truth, tmap = (np.swapaxes(v, -1, -2) for v in (tsnr, truth, tmap))
     row = int(np.round(np.nonzero(disc)[0].mean()))          # strips of the rows around the disc: leakage runs along the PE
     band = slice(max(row - 24, 0), row + 24)
     expected, response, disc = expected[:, band], response[:, band], disc[band]
     s = expected.max()
     rows = [("expected change", expected / s), ("production response", response / s),
             ("|response - expected|", np.abs(response - expected) / s)]
+    if tsnr is not None:
+        inside = truth > 0.1 * truth.max()
+        top = np.quantile(tsnr[inside], 0.99)
+        rows.append((f"tSNR (0 to {top:.0f})", np.where(inside, tsnr, 0)[:, band] / top))
+        rows.append(("|t| of the change (0 to 6)", np.abs(tmap)[:, band] / 6))
     mb = expected.shape[0]
     fig, ax = plt.subplots(mb, len(rows), figsize=(5.0 * len(rows), 1.9 * mb), squeeze=False)
     for r, (label, vol) in enumerate(rows):
