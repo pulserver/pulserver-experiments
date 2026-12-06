@@ -517,8 +517,12 @@ def played_poses(p, frame, frames):
     frame from shot to shot (a quarter of a frame's step across its shots)."""
     deg, mm = (float(v) for v in os.environ["POSES"].split(","))
     rot, shift = np.zeros((p["shots"], 3, 3)), np.zeros((p["shots"], 3))
+    jerk = os.environ.get("POSEMODE") == "jerk"           # the whole frame-to-frame step played within each frame, shot by shot
     for s in range(p["shots"]):
-        f = 0.0 if frame == 0 else (frame + 0.25 * s / max(p["shots"] - 1, 1)) / (frames - 1 + 0.25)
+        if jerk:
+            f = 0.0 if frame == 0 else (frame - 1 + s / max(p["shots"] - 1, 1)) / (frames - 1)
+        else:
+            f = 0.0 if frame == 0 else (frame + 0.25 * s / max(p["shots"] - 1, 1)) / (frames - 1 + 0.25)
         a = np.radians(deg * f)
         rot[s] = [[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]]
         shift[s] = [mm * f * 1e-3, 0.0, 0.5 * mm * f * 1e-3]
@@ -540,6 +544,10 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
     level = noise * float(torch.quantile(obj.abs().flatten()[::97], 0.99)) if noise > 0 else 0.0
     images, played, fitted, rest = [], [], [], None
     template = None
+    joint = getattr(sys.modules[type(r).__module__], "SHOT_POSE_FIT", "template") == "joint"   # every frame fitted on its own, relative to its first shot
+    still = bt.tools.shot_sense(torch.ones((1,) + tuple(obj.shape), dtype=torch.complex64), torch.ones((1,) + tuple(masks.shape[1:]), dtype=torch.bool), voxel)
+    def posed_ideal(rot, shift):                           # the ideal posed as the frame's first shot: images of a joint fit sit there
+        return still.posed().H(still.posed(rot[:1], shift[:1])(truth.to(torch.complex64)))[0]
     for f in range(frames):
         rot, shift = played_poses(p, f, frames)
         if os.environ.get("POSEDATA") == "rigid":         # coils moving with the head (bartorch rigid_encoding), the pose fit's own model
@@ -558,15 +566,21 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
         played.append((rot.numpy(), shift.numpy()))
         fitted.append(None if poses is None else (poses[0].numpy(), poses[1].numpy()))
         images.append(img)
-        print(f"frame {f}: solve {dt:.1f} s, {'joint fit (no template)' if f == 0 else 'template = frame 0 image'}, cold", flush=True)
+        print(f"frame {f}: solve {dt:.1f} s, {'joint fit (no template)' if f == 0 or joint else 'template = frame 0 image'}, cold", flush=True)
         if f == frames - 1:
+            last_ideal = posed_ideal(rot, shift) if joint else None
             rest = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, bands=False)   # same data, solved at rest
     # images
     tr = truth.abs().numpy(); sc = np.quantile(tr, 0.995)
     nz, ny, nx = tr.shape
     iz, ipe, iro = nz // 2, ny // 2, nx // 2
-    rows = [("ideal at rest", tr)] + [(f"frame {f}{' (joint fit)' if f == 0 else ' (template fit)'}", images[f].abs().numpy()) for f in (0, frames - 1)]
-    rows += [(f"|frame {frames - 1} - ideal| x5", 5 * np.abs(images[-1].abs().numpy() - tr)),
+    rows = [("ideal at rest", tr)] + [(f"frame {f}{' (joint fit)' if f == 0 or joint else ' (template fit)'}", images[f].abs().numpy()) for f in (0, frames - 1)]
+    if joint and last_ideal is not None:
+        li = last_ideal.abs().numpy()
+        rows += [(f"ideal posed as frame {frames - 1}'s first shot", li), (f"|frame {frames - 1} - posed ideal| x5", 5 * np.abs(images[-1].abs().numpy() - li))]
+    else:
+        rows += [(f"|frame {frames - 1} - ideal| x5", 5 * np.abs(images[-1].abs().numpy() - tr))]
+    rows += [
              (f"frame {frames - 1} solved at rest (poses ignored)", rest.abs().numpy())]
     vz, vy, vx = (p["fov"][i] / p["matrix"][i] for i in range(3))
     asp = [vx / vy, vz / vx, vz / vy]
@@ -578,29 +592,39 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
             if i == 0: ax[i, c].set_title(["axial (centre partition)", "coronal (centre)", "sagittal (centre)"][c], fontsize=9)
     fig.suptitle(f"{name}: head moving in fixed coils, {p['shots']} shots, Ry{p['ry']} x Rz{p['rz']}, PF {p['pf']}, noise {noise}; "
                  f"played up to {os.environ['POSES']} (deg nod, mm A-P) at frame {frames - 1}, data: {'coils moving with the head' if os.environ.get('POSEDATA') == 'rigid' else 'fixed coils'}\n"
-                 f"production slab path: template = frame 0's image (fixed), every frame cold", fontsize=10)
+                 + ("pose fit: joint image + shot poses per frame (fixed coils, mcSENSE-type), relative to each frame's first shot, every frame cold" if joint
+                    else "production slab path: template = frame 0's image (fixed), every frame cold"), fontsize=10)
     fig.tight_layout(); fig.savefig(out + "_motion.png", dpi=110); print("wrote", out + "_motion.png")
     # pose traces
     def params(rs):
         R, d = rs
         return np.concatenate([np.degrees(Rotation.from_matrix(R).as_rotvec()), d * 1e3], axis=1)   # (shots, 6)
-    P = np.concatenate([params(x) for x in played])
+    def relative(rs):                                      # each shot's pose relative to the frame's first shot
+        R, d = rs
+        Rr = R @ R[:1].transpose(0, 2, 1)
+        return Rr, d - np.einsum("sij,j->si", Rr, d[0])
+    Pabs = np.concatenate([params(x) for x in played])
+    P = np.concatenate([params(relative(x)) for x in played]) if joint else Pabs
     F = np.concatenate([params(x) if x is not None else np.full((p["shots"], 6), np.nan) for x in fitted])
     fig, ax = plt.subplots(2, 3, figsize=(14, 6))
     labels = ["turn about x (A-P) deg", "turn about y (L-R) deg", "turn about z (S-I) deg", "shift x (A-P) mm", "shift y (L-R) mm", "shift z (S-I) mm"]
     for j in range(6):
         a = ax.flat[j]
-        a.plot(P[:, j], "k-o", ms=3, label="played"); a.plot(F[:, j], "r--x", ms=4, label="fitted")
+        if joint:
+            a.plot(Pabs[:, j], "-", color="0.75", lw=1, label="played (absolute)")
+        a.plot(P[:, j], "k-o", ms=3, label="played relative to frame's first shot" if joint else "played"); a.plot(F[:, j], "r--x", ms=4, label="fitted")
         a.set_title(labels[j], fontsize=9); a.set_xlabel("shot (frames in turn)", fontsize=8)
         for f in range(1, frames):
             a.axvline(f * p["shots"] - 0.5, color="0.8", lw=0.5)
     ax.flat[0].legend(fontsize=8)
-    fig.suptitle(f"{name}: shot poses, played vs fitted (frame 0: joint fit relative to its first shot; later frames: against frame 0's image)", fontsize=10)
+    fig.suptitle(f"{name}: shot poses, played vs fitted " + ("(joint fit per frame, relative to the frame's first shot; inter-frame motion is left to realignment)" if joint
+                 else "(frame 0: joint fit relative to its first shot; later frames: against frame 0's image)"), fontsize=10)
     fig.tight_layout(); fig.savefig(out + "_poses.png", dpi=110); print("wrote", out + "_poses.png")
     for f in range(frames):
         if fitted[f] is not None:
-            print(f"frame {f}: max |fitted - played| turn {np.abs(params(fitted[f])[:, :3] - params(played[f])[:, :3]).max():.3f} deg, "
-                  f"shift {np.abs(params(fitted[f])[:, 3:] - params(played[f])[:, 3:]).max():.3f} mm", flush=True)
+            ref = params(relative(played[f])) if joint else params(played[f])
+            print(f"frame {f}: max |fitted - played| turn {np.abs(params(fitted[f])[:, :3] - ref[:, :3]).max():.3f} deg, "
+                  f"shift {np.abs(params(fitted[f])[:, 3:] - ref[:, 3:]).max():.3f} mm", flush=True)
 
 
 if __name__ == "__main__":
