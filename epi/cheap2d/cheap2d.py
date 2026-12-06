@@ -361,6 +361,9 @@ def main(name, pattern, out):
         expected = epi.sense_combined(bt.fft(compress(changed), (1,), unitary=True), maps) - truth
         response = (moved.abs().mean(0) - still.abs().mean(0)).abs()
         tsnr = still.abs().mean(0) / still.abs().std(0) if reps > 2 else None
+        if tsnr is not None:
+            inside = truth.abs() > 0.2 * truth.abs().max()
+            print(f"median tSNR inside the object {float(tsnr[inside].median()):.1f}", flush=True)
         tmap = None
         if reps > 2:                                     # Welch t of the change, changed against unchanged replicas
             spread = ((moved.abs().var(0) + still.abs().var(0)) / reps).sqrt().clamp_min(1e-12)
