@@ -1,5 +1,7 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Laminar and columnar 3D on the new chain (PF phase from the slab's own centre), ideal and noisy.
-3d lam3d nc_lam3d TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-3d lam3d nc_lam3d_noisy NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-3d col32 nc_col32 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+# Linear fMRI solve: converged Tikhonov CG-SENSE (100 steps) at small weights vs the wavelet, true maps, noise.
+2d hcp lin_l2_0 WAV=0 L2=0 ITER=100 START=100 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp lin_l2_00003 WAV=0 L2=0.0003 ITER=100 START=100 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp lin_l2_0001 WAV=0 L2=0.001 ITER=100 START=100 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp lin_l2_0003 WAV=0 L2=0.003 ITER=100 START=100 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp lin_nlinv_l2_0001 MAPS=sbref_prod WAV=0 L2=0.001 ITER=100 START=100 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
