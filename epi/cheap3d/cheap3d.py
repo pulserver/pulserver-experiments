@@ -547,7 +547,8 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
     joint = getattr(sys.modules[type(r).__module__], "SHOT_POSE_FIT", "template") == "joint"   # every frame fitted on its own, relative to its first shot
     still = bt.tools.shot_sense(torch.ones((1,) + tuple(obj.shape), dtype=torch.complex64), torch.ones((1,) + tuple(masks.shape[1:]), dtype=torch.bool), voxel)
     def posed_ideal(rot, shift):                           # the ideal posed as the frame's first shot: images of a joint fit sit there
-        return still.posed().H(still.posed(rot[:1], shift[:1])(truth.to(torch.complex64)))[0]
+        v = still.posed().H(still.posed(rot[:1], shift[:1])(truth.to(torch.complex64)))
+        return v.reshape(truth.shape)
     for f in range(frames):
         rot, shift = played_poses(p, f, frames)
         if os.environ.get("POSEDATA") == "rigid":         # coils moving with the head (bartorch rigid_encoding), the pose fit's own model
@@ -570,6 +571,9 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
         if f == frames - 1:
             last_ideal = posed_ideal(rot, shift) if joint else None
             rest = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, bands=False)   # same data, solved at rest
+    np.savez(out + "_motion.npz", played=np.array([np.concatenate([a.reshape(len(a), -1), b], 1) for a, b in played]),
+             fitted=np.array([np.concatenate([a.reshape(len(a), -1), b], 1) if x is not None else np.full((p["shots"], 12), np.nan) for x in fitted for a, b in [x or (np.zeros((p["shots"], 3, 3)), np.zeros((p["shots"], 3)))]]),
+             images=np.stack([i.abs().numpy() for i in images]), truth=truth.abs().numpy())
     # images
     tr = truth.abs().numpy(); sc = np.quantile(tr, 0.995)
     nz, ny, nx = tr.shape

@@ -1,5 +1,5 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Joint per-frame pose fit (mcSENSE, fixed coils), 32-loop helmet: the whole frame-to-frame step played WITHIN each frame (POSEMODE=jerk), fit relative to each frame's first shot.
+# (rerun) Joint per-frame pose fit (mcSENSE, fixed coils), 32-loop helmet: the whole frame-to-frame step played WITHIN each frame (POSEMODE=jerk), fit relative to each frame's first shot.
 3d caipi2mm jj_nod SHOTS=4 POSES=2,2 FRAMES=3 POSEMODE=jerk TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
 3d caipi2mm jj_nod_noisy SHOTS=4 POSES=2,2 FRAMES=3 POSEMODE=jerk NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
 3d caipi2mm jj_nod_full SHOTS=4 POSES=2,2 FRAMES=3 POSEMODE=jerk TEXTBOOK=0 EPICONST=SHOT_MOTION_CENTRE=1.0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
