@@ -1,4 +1,3 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
 # Fixed first-image pose template under motion: head moving in fixed coils, production slab path, every frame cold.
-3d caipi2mm m_nod SHOTS=4 POSES=2,2 FRAMES=4 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-3d caipi2mm m_nod_noisy SHOTS=4 POSES=2,2 FRAMES=4 NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+3d col32 m_col32_nod POSES=1,1 FRAMES=3 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
