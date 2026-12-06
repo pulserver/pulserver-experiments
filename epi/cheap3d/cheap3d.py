@@ -33,6 +33,33 @@ PROTOCOLS = {
 }
 
 
+#: Least distance (mm) from any signal of the object to the in-plane FOV edge; a run with less is refused.
+FOV_MARGIN = 15.0
+
+
+def head_centre(img, first, cz, thickness):
+    """Physical (x L-R, y A-P) mm of the middle of the head's in-plane extent over the slab ``cz`` +- ``thickness``/2."""
+    z = first[0] + np.arange(img.shape[0])
+    signal = img[(z >= cz - thickness / 2) & (z <= cz + thickness / 2)] > 0.02 * img.max()
+    y = np.where(signal.any(axis=(0, 2)))[0] + first[1]
+    x = np.where(signal.any(axis=(0, 1)))[0] + first[2]
+    return float(round((x.min() + x.max()) / 2)), float(round((y.min() + y.max()) / 2))
+
+
+def fov_guard(obj, pos):
+    """Refuse a run whose object comes within ``FOV_MARGIN`` of an in-plane FOV edge (pe = x L-R, ro = y A-P)."""
+    a = obj.abs().numpy()
+    signal = a > 0.02 * a.max()
+    for axis, name, coords in ((1, "L-R (pe)", pos["x"]), (2, "A-P (ro)", pos["y"])):
+        held = np.where(signal.any(axis=tuple(i for i in (0, 1, 2) if i != axis)))[0]
+        pitch = abs(coords[1] - coords[0])
+        low, high = (held.min() + 0.5) * pitch, (len(coords) - held.max() - 0.5) * pitch
+        print(f"FOV margin {name}: {low:.1f} / {high:.1f} mm", flush=True)
+        if min(low, high) < FOV_MARGIN:
+            raise SystemExit(f"FOV guard: the object comes within {min(low, high):.1f} mm of the {name} FOV edge "
+                             f"(margin {FOV_MARGIN} mm); widen or recentre the FOV")
+
+
 def ideal_object(p):
     """Complex image (z, pe, ro) on the protocol grid; the slab is the cut of a whole-head volume resampled in k-space."""
     bw = virtual.BrainWeb()
@@ -54,6 +81,8 @@ def ideal_object(p):
     first = np.array([-72.0, -(217 - 1 - 126.0), -(181 - 1 - 90.0)])   # mm of index 0 along (z, y, x) after the flips
     # 1 mm physical grid of the FOV (z over zgrid mm, pe = x, ro = y), centred at the prescription centre
     cz, cx, cy = p["centre"][2], p["centre"][0], p["centre"][1]
+    if os.environ.get("AUTOCENTRE", "1") == "1":          # in-plane FOV centre on the head over the slab, as an operator prescribes it
+        cx, cy = head_centre(img, first, cz, p["fov"][0])
     n1 = (int(p["zgrid"]), int(round(p["fov"][1])), int(round(p["fov"][2])))
     zz = cz + np.arange(n1[0]) - n1[0] // 2
     xx = cx + np.arange(n1[1]) - n1[1] // 2
@@ -130,6 +159,7 @@ def main(name, out):
     torch.set_num_threads(int(os.environ.get("THREADS", os.cpu_count())))
     t = time.time()
     obj, pos = ideal_object(p)
+    fov_guard(obj, pos)
     sens = coil_sensitivities(pos, os.environ.get("HELMET", "helmet32.npz"))
     k32 = bt.fft(sens * obj[None], (1, 2, 3), unitary=True)
     noise = float(os.environ.get("NOISE", 0))
