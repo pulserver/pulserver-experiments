@@ -1,5 +1,7 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Field pair: spin-echo (HCP-like) vs short-TE gradient-echo, HySCO field and unwarped HCP band group, field one-effect arm (pypulseqpp + pulserver claude/epi-se-field-pair).
-v2d field fp_se SEPAIR=1 PYPULSEQPP_REF=claude/epi-se-field-pair-1796595896 EPI_REF=claude/epi-se-field-pair-1796596034
-v2d field fp_gre SEPAIR=0 PYPULSEQPP_REF=claude/epi-se-field-pair-1796595896 EPI_REF=claude/epi-se-field-pair-1796596034
-v2d none fp_none SEPAIR=1 PYPULSEQPP_REF=claude/epi-se-field-pair-1796595896 EPI_REF=claude/epi-se-field-pair-1796596034
+# Slice-axis (CAIPI blip) delay at realistic residuals after vendor delay tuning: z only, "dx,dy,dz:tau" us; z4:8 repeats the earlier arm.
+v2d none gz_none EPI_REF=claude/epi-linear-solve-179658544414194
+v2d girf gz_4t8 GIRF=0,0,4:8 EPI_REF=claude/epi-linear-solve-179658544414194
+v2d girf gz_2t2 GIRF=0,0,2:2 EPI_REF=claude/epi-linear-solve-179658544414194
+v2d girf gz_1t1 GIRF=0,0,1:1 EPI_REF=claude/epi-linear-solve-179658544414194
+v2d girf gz_0t8 GIRF=0,0,0:8 EPI_REF=claude/epi-linear-solve-179658544414194
