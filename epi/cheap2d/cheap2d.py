@@ -41,13 +41,14 @@ from pulserver.recon.handlers import epi
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# fov (pe = A-P, ro = L-R) mm, matrix (pe, ro), centre (pe, ro) mm of the FOV; z0 the slab centre (mm, physical,
+# fov (A-P, L-R) mm, matrix (A-P, L-R), centre (A-P, L-R) mm of the FOV; pe the phase-encode direction ("LR": L-R
+# lines, A-P readout, as the laminar and columnar protocols; "AP"); z0 the slab centre (mm, physical,
 # BrainWeb frame); slices, thickness mm. The rectangular FOV holds the BrainWeb head over the whole slab (A-P -90..124 mm,
 # L-R -90..90 mm) with FOV_MARGIN to spare on every side, whatever a published protocol prescribes; the resolution is the
 # protocol's.
 PROTOCOLS = {
-    "hcp": dict(fov=(249.6, 217.6), matrix=(156, 136), centre=(17.0, 0.0), slices=85, thickness=1.6, mb=5, ry=2,
-                te=0.0260, tr=1.0, flip=45.0, z0=10.0),
+    "hcp": dict(fov=(249.6, 217.6), matrix=(156, 136), centre=(17.0, 0.0), pe="LR", slices=85, thickness=1.6, mb=5, ry=2,
+                te=0.0245, tr=1.0, flip=45.0, z0=10.0),
 }
 #: Least distance (mm) from any signal of the object to the FOV edge; a run with less is refused.
 FOV_MARGIN = 15.0
@@ -182,7 +183,8 @@ def main(name, pattern, out):
     torch.set_num_threads(int(os.environ.get("THREADS", os.cpu_count())))
     lattice = np.load(pattern)
     parts, lines = lattice["scan"][:, 0], lattice["scan"][:, 1]
-    mb, ny, nx = p["mb"], p["matrix"][0], p["matrix"][1]
+    lr = p.get("pe", "AP") == "LR"
+    mb, ny, nx = p["mb"], p["matrix"][1 if lr else 0], p["matrix"][0 if lr else 1]
     if os.environ.get("PFFULL") == "1":                 # the lattice continued over the lines partial Fourier leaves out
         step = int(lines[1] - lines[0])
         shift = int((parts[1] - parts[0]) % mb)
@@ -197,6 +199,8 @@ def main(name, pattern, out):
     slab_guard(p)
     fov_guard(obj, pos, p)
     sens = coil_sensitivities(pos, os.environ.get("HELMET", os.path.join(HERE, "..", "..", "coils", "helmet32.npz")))
+    if lr:                                                            # (A-P, L-R) grid to (pe, ro) = (L-R, A-P)
+        obj, sens = obj.transpose(-1, -2).contiguous(), sens.transpose(-1, -2).contiguous()
     single = bt.fft(sens * obj[None], (2, 3), unitary=True)          # (coils, bands, pe, ro): each band alone
     noise = float(os.environ.get("NOISE", 0))
     if noise > 0:
@@ -275,6 +279,8 @@ def main(name, pattern, out):
 
 def render(name, p, group, slices, truth, production, book, path, solve):
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+    if p.get("pe", "AP") == "LR":                         # back to (A-P, L-R): anterior up, patient right on the left
+        truth, production, book = (np.swapaxes(v, -1, -2) for v in (truth, production, book))
     s = np.quantile(truth, 0.995)
     rows = [("ideal (every line, every band apart)", truth / s), ("production", production / s),
             ("|production - ideal| x5", np.abs(production - truth) / s * 5), ("textbook", book / s),
@@ -288,7 +294,7 @@ def render(name, p, group, slices, truth, production, book, path, solve):
             if r == 0: ax[r, b].set_title(f"band {b}: slice {slices[b]}", fontsize=9)
             if b == 0: ax[r, b].set_ylabel(label, fontsize=9)
     ax[0, 0].text(2, 8, "R", color="w"); ax[0, 0].text(truth.shape[2] - 8, 8, "L", color="w")
-    fig.suptitle(f"{name}: band group {group}, MB{p['mb']} x R{p['ry']}, PF from the sequence lattice, "
+    fig.suptitle(f"{name}: band group {group}, MB{p['mb']} x R{p['ry']}, PE {p.get('pe', 'AP')}, PF from the sequence lattice, "
                  f"{p['matrix'][0]}x{p['matrix'][1]} at {p['fov'][0] / p['matrix'][0]:.1f} mm, no B0/T2*/fat/motion, noise "
                  f"{os.environ.get('NOISE', '0')}\n{solve}", fontsize=9)
     fig.tight_layout(); fig.savefig(path, dpi=120); print("wrote", path)
