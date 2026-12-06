@@ -26,7 +26,7 @@ No B0, no T2* along the train, no ramp, no odd/even phase, no motion, no fat.
 
 python cheap2d.py PROTOCOL PATTERN.npz OUT_PREFIX
 env: MAPS (nlinv: bartorch.apps.nlinv_maps of the calibration; epi: pulserver epi_nlinv_estimate; ecalib; drawn:
-     every line of each band over its RSS; sbref: epi_nlinv_estimate on the SBRef lines; sbref_nlinv / sbref_drawn: the SBRef's lattice gaps
+     every line of each band over its RSS; sbref: epi_nlinv_estimate on the SBRef lines; sbref_prod: pulserver full_resolution_maps; sbref_nlinv / sbref_drawn: the SBRef's lattice gaps
      filled by SPIRiT from the calibration, then nlinv / coil images over their RSS), TRUEMAPS=1 (solve with the sensitivities that made the data, inside the object), PFFULL=1 (lattice continued over
      the partial-Fourier lines), ITER / START (solve and start-image steps), GROUP (band group, default the one through the deep grey nuclei), WAV (production wavelet weight, 0.003),
      CAL (calibration lines, 24), NOISE (complex std per sample and physical coil, relative to the 99th percentile object
@@ -332,12 +332,18 @@ def main(name, pattern, out):
                 kb = spirit_filled(kb, acquired, calibration[b], int(os.environ.get("SPIRIT", 50)))
             coils = bt.fft(kb, (1, 2), inverse=True, unitary=True)
             drawn.append(coils / bt.rss(coils, (0,)).abs().clamp_min(1e-6))
-            if source in ("sbref", "sbref_nlinv"):       # nlinv on them (pulserver epi_nlinv_estimate)
+            if source == "sbref_prod":                   # the production path: pulserver full_resolution_maps on the lattice lines
+                kl = torch.zeros(nvc, ny, nx, dtype=torch.complex64)
+                kl[:, torch.as_tensor(lines)] = reference[:, b][:, torch.as_tensor(lines)]
+                kc = torch.zeros(nvc, ny, nx, dtype=torch.complex64)
+                kc[:, cal] = calibration[b]
+                maps.append(torch.as_tensor(epi.full_resolution_maps(kl, kc, drawn[-1], "cpu")).reshape(kl.shape))
+            elif source in ("sbref", "sbref_nlinv"):     # nlinv on them (pulserver epi_nlinv_estimate)
                 maps.append(nlinv_variant(kb))
             else:                                        # sbref_drawn: their coil images over their RSS
                 maps.append(drawn[-1])
     maps = torch.stack(maps, 1).to(torch.complex64)                     # (coils, bands, pe, ro)
-    if source in ("sbref", "sbref_nlinv"):
+    if source in ("sbref", "sbref_nlinv", "sbref_prod"):
         maps_render(name, p, slices, torch.stack(drawn, 1), maps, single, out + "_maps.png", os.environ.get("MAPOPT", "production"))
     if true_sens is not None:                           # the compressed sensitivities that made the data, unit RSS
         maps = (true_sens / true_sens.abs().square().sum(0).sqrt().clamp_min(1e-6)).to(torch.complex64)
