@@ -28,7 +28,7 @@ python cheap2d.py PROTOCOL PATTERN.npz OUT_PREFIX
 env: MAPS (nlinv: bartorch.apps.nlinv_maps of the calibration; epi: pulserver epi_nlinv_estimate; ecalib; drawn:
      every line of each band over its RSS; sbref: epi_nlinv_estimate on the SBRef lines; sbref_prod: pulserver full_resolution_maps; sbref_nlinv / sbref_drawn: the SBRef's lattice gaps
      filled by SPIRiT from the calibration, then nlinv / coil images over their RSS), TRUEMAPS=1 (solve with the sensitivities that made the data, inside the object), PFFULL=1 (lattice continued over
-     the partial-Fourier lines), ITER / START (solve and start-image steps), GROUP (band group, default the one through the deep grey nuclei), WAV (production wavelet weight, 0.003),
+     the partial-Fourier lines), ITER / START (solve and start-image steps), GROUP (band group, default the one through the deep grey nuclei), WAV (production wavelet weight, 0.003), L2 (EpiRecon l2, Tikhonov weight of the linear solve, 0),
      CAL (calibration lines, 24), NOISE (complex std per sample and physical coil, relative to the 99th percentile object
      magnitude, 0; calibration, SBRef and every scan replica draw their own), REPS (scan replicas, unchanged and changed, 1;
      above 2 the change render adds tSNR and Welch-t maps), OVERSAMPLE (object and coils on a grid that many times finer, the
@@ -355,7 +355,7 @@ def main(name, pattern, out):
     mask[torch.as_tensor(parts), torch.as_tensor(lines)] = True
     volume = full * mask[None]
     weight = float(os.environ.get("WAV", 0.003))
-    r = epi.EpiRecon(wavelet=weight, iterations=int(os.environ["ITER"]) if os.environ.get("ITER") else None,
+    r = epi.EpiRecon(wavelet=weight, l2=float(os.environ.get("L2", 0)), iterations=int(os.environ["ITER"]) if os.environ.get("ITER") else None,
                      start_iterations=int(os.environ["START"]) if os.environ.get("START") else None)
     solve = lambda k: r._solved(k * mask[None], maps, types.SimpleNamespace(device=None), reference=None, bands=True)
     t = time.time()
