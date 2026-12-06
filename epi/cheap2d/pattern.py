@@ -10,8 +10,9 @@ import pypulseqpp as pp
 from pypulseqpp import sequences
 
 PROTOCOLS = {
-    # HCP 7T fMRI: 1.6 mm, MB5, iPAT 2, PF 7/8 (Vu et al., NeuroImage 2017). Ten slices (two band groups) suffice for the lattice.
-    "hcp": dict(fov_x=208e-3, fov_y=208e-3, n_x=130, n_y=130, n_slices=10, slice_thickness=1.6e-3,
+    # HCP 7T fMRI resolution and acceleration: 1.6 mm, MB5, iPAT 2, PF 7/8 (Vu et al., NeuroImage 2017), over a FOV that
+    # holds the simulated head with margin (cheap2d.FOV_MARGIN). Ten slices (two band groups) suffice for the lattice.
+    "hcp": dict(fov_x=243.2e-3, fov_y=243.2e-3, n_x=152, n_y=152, n_slices=10, slice_thickness=1.6e-3,
                 multiband=5, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0, n_dummy=0),
 }
 

@@ -154,7 +154,14 @@ def main(name, out):
     del sens
     print(f"{name}: object+coils+cc {time.time()-t:.0f} s, {nvc} virtual coils, matrix {p['matrix']}", flush=True)
     t = time.time()
-    maps = true_maps if true_maps is not None else torch.as_tensor(epi.epi_nlinv_estimate(k)).reshape(k.shape).to(torch.complex64)
+    cal = int(os.environ.get("CAL", 32))                  # maps from the central CAL x CAL (z, pe) lines, as the 32x32 calibration scan
+    kcal = k
+    if cal:
+        kcal = torch.zeros_like(k)
+        nz, ny = k.shape[1:3]
+        kcal[:, nz // 2 - cal // 2:nz // 2 + cal // 2, ny // 2 - cal // 2:ny // 2 + cal // 2] = k[:, nz // 2 - cal // 2:nz // 2 + cal // 2, ny // 2 - cal // 2:ny // 2 + cal // 2]
+    maps = true_maps if true_maps is not None else torch.as_tensor(epi.epi_nlinv_estimate(kcal)).reshape(k.shape).to(torch.complex64)
+    del kcal
     print(f"maps {time.time()-t:.0f} s", flush=True)
     truth = epi.sense_combined(k, maps)
     mask = sampling(p)
@@ -215,13 +222,19 @@ def main(name, out):
     frames = int(os.environ.get("FRAMES", 1))
     if frames > 1:
         series(name, p, out, r, ctx, obj, pos, img, k, sens_free=None, maps=maps, mask=mask, truth=truth, t_first=time.time() - t)
+    textbook = None
+    if os.environ.get("TEXTBOOK", "1") != "0" and p["pf"] == 1:   # textbook row: unregularised CG-SENSE (BART pics -i N) with the same maps
+        t = time.time()
+        textbook = bt.apps.pics(vol, maps, solver="cg", maxiter=int(os.environ.get("TBITER", 30)), pattern=mask.to(vol.real.dtype))
+        print(f"textbook CG-SENSE {time.time()-t:.1f} s", flush=True)
     np.savez_compressed(out + ".npz", truth=truth.numpy(), recon=img.numpy(), obj=obj.numpy(), mask=mask[:, :, 0].numpy(),
                         voxel=np.array([p["fov"][i] / p["matrix"][i] for i in range(3)]))
     steps, start = r._steps(True)
     solve = f"CG start {start} + FISTA {steps} iterations, PF fill {epi.PARTIAL_FOURIER_FILL}" + ("" if not (os.environ.get("ITER") or os.environ.get("START")) else " (not the production stop)")
     if os.environ.get("PHASE"):
         solve += f"; data phase c,a_z,a_pe = {os.environ['PHASE']} rad vs reference"
-    render(name, p, obj.abs().numpy(), truth.abs().numpy(), img.abs().numpy(), out + ".png", solve)
+    render(name, p, obj.abs().numpy(), truth.abs().numpy(), img.abs().numpy(), out + ".png", solve,
+           None if textbook is None else textbook.abs().numpy())
 
 
 def series(name, p, out, r, ctx, obj, pos, first, k, sens_free, maps, mask, truth, t_first):
@@ -411,16 +424,19 @@ def _views(v, p, iz, ipe, iro):
     return [v[iz].T, v[:, :, iro][::-1], v[:, ipe, :][::-1]]
 
 
-def render(name, p, obj, truth, recon, path, solve="production stop"):
+def render(name, p, obj, truth, recon, path, solve="production stop", textbook=None):
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
     nz, ny, nx = truth.shape
     iz, ipe, iro = nz // 2, ny // 2, nx // 2 + int(round(10 / (p["fov"][2] / nx)))
     s = np.quantile(truth, 0.995)
     rows = [("ideal (fully sampled, same coil chain)", truth / s, 1), ("EpiRecon solve (see title)", recon / s, 1),
             ("|solve - ideal| x5", np.abs(recon - truth) / s * 5, 1)]
+    if textbook is not None:
+        rows += [(f"textbook CG-SENSE ({os.environ.get('TBITER', 30)} CG, same maps)", textbook / s, 1),
+                 ("|textbook - ideal| x5", np.abs(textbook - truth) / s * 5, 1)]
     vz, vy, vx = (p["fov"][i] / p["matrix"][i] for i in range(3))
     asp = [vx / vy, vz / vx, vz / vy]
-    fig, ax = plt.subplots(3, 4, figsize=(17, 10), gridspec_kw=dict(width_ratios=[1, 1, 1, 1]))
+    fig, ax = plt.subplots(len(rows), 4, figsize=(17, 3.4 * len(rows)), gridspec_kw=dict(width_ratios=[1, 1, 1, 1]))
     ax_img = truth[iz].T                                   # axial, posterior at the bottom
     brain = np.where(ax_img[:, ny // 2] > 0.2 * np.quantile(truth, 0.995))[0]
     h = min(64, ny // 2, nx // 2)

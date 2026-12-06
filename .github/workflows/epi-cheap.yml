@@ -6,7 +6,7 @@ name: EPI cheap ideal check
 #   3d PROTOCOL OUT [VAR=value ...]     cheap3d.py
 # EPI_REF=<pulserver git ref> runs a line with recon/handlers/epi.py from that ref laid over the installed release.
 # PYPULSEQPP_REF=<pypulseqpp git ref> (2d) regenerates the lattice with pattern.py from that ref before the run.
-# Renders and npz come back as the run's artifact.
+# Every line runs as its own job, in parallel; renders and npz come back as one artifact per line.
 on:
   push:
     paths:
@@ -14,9 +14,23 @@ on:
   workflow_dispatch:
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      lines: ${{ steps.lines.outputs.lines }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: lines
+        run: echo "lines=$(grep -v '^#' epi/cheap-request.txt | grep -v '^[[:space:]]*$' | python -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin]))')" >> "$GITHUB_OUTPUT"
   cheap:
+    needs: plan
+    if: needs.plan.outputs.lines != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        line: ${{ fromJSON(needs.plan.outputs.lines) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,10 +51,10 @@ jobs:
       - name: Run
         env:
           HELMET: ${{ github.workspace }}/coils/helmet32.npz
+          LINE: ${{ matrix.line }}
         run: |
           mkdir -p out
-          grep -v '^#' epi/cheap-request.txt | while read -r kind protocol name overrides; do
-            [ -n "$kind" ] || continue
+          echo "$LINE" | while read -r kind protocol name overrides; do
             path=""
             ref=$(printf '%s\n' $overrides | sed -n 's/^EPI_REF=//p')
             if [ -n "$ref" ]; then
@@ -67,5 +81,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: epi-cheap-${{ github.run_id }}
+          name: epi-cheap-${{ strategy.job-index }}
           path: out/
