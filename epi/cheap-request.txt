@@ -1,10 +1,5 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# col32/lam3d linear solve leaves anatomy in the error (noise-free): which of l2 bias, CG steps, PF fill or R causes it.
-3d col32 C_lin TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d col32 C_l2e4 L2=1e-4 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d col32 C_l2e4_it300 L2=1e-4 ITER=300 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d col32 C_it300 ITER=300 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d col32 C_pf1 PF=1.0 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d col32 C_wav WAV=0.003 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d lam3d A_pf1 PF=1.0 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d lam3d A_l2e4 L2=1e-4 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+# HCP MB5xR2 with the production default (linear Tikhonov SENSE, l2 from EpiRecon): noisy band response and anatomy; wavelet 0.003 beside it.
+2d hcp T_hcp MAPS=sbref_prod NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+2d hcp T_hcp_clean MAPS=sbref_prod CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+2d hcp W_hcp MAPS=sbref_prod NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 WAV=0.003 EPI_REF=claude/epi-linear-solve-179658544414194
