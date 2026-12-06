@@ -1,6 +1,7 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Fixed first-image pose template under motion: head moving in fixed coils, production slab path, every frame cold.
-3d caipi2mm m_still SHOTS=4 POSES=0,0 FRAMES=4 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-3d caipi2mm m_nod SHOTS=4 POSES=2,2 FRAMES=4 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-3d caipi2mm m_nod_noisy SHOTS=4 POSES=2,2 FRAMES=4 NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-3d col32 m_col32_nod POSES=1,1 FRAMES=3 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+# Weak band 2-3 response with true maps: which part of the solve shrinks a 5 % change (wavelet, partial Fourier, noise)?
+2d hcp b_true_prod TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp b_true_wav0 TRUEMAPS=1 WAV=0 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp b_true_pffull TRUEMAPS=1 PFFULL=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp b_true_wav0_pffull TRUEMAPS=1 WAV=0 PFFULL=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+2d hcp b_true_clean TRUEMAPS=1 REPS=2 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
