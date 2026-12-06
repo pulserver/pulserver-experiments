@@ -1,6 +1,4 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Coil maps of a fully encoded SBRef (RY=1, PF=1): nlinv at full resolution (claude/epi-nlinv-reference-maps) vs pixel-wise drawn (#453).
-v2d none r1f_nlinv RY=1 PF=1 EPI_REF=claude/epi-nlinv-reference-maps-1796594889
-v2d none r1f_drawn RY=1 PF=1 EPI_REF=claude/epi-linear-solve-179658544414194
-v2d field r1f_field_nlinv RY=1 PF=1 EPI_REF=claude/epi-nlinv-reference-maps-1796594889
-v2d field r1f_field_drawn RY=1 PF=1 EPI_REF=claude/epi-linear-solve-179658544414194
+# Turn under-read of the joint pose fit: the data turn the object (its phase included) inside fixed coils; the fit moves coil 0's phase with the object (POSED_MOVING_PHASE coil0). Arms without it, fitted and raw maps.
+3d caipi2mm jj_nomove SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 PICSCONST=POSED_MOVING_PHASE=None EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+3d caipi2mm jj_raw_nomove SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 TRUEMAPS=raw PICSCONST=POSED_MOVING_PHASE=None EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522

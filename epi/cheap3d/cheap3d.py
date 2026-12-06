@@ -213,6 +213,10 @@ def main(name, out):
     for item in filter(None, os.environ.get("EPICONST", "").split(",")):   # NAME=value: an epi module constant
         name, value = item.split("=")
         setattr(epi, name, type(getattr(epi, name))(value))
+    from pulserver.recon.handlers import pics as _pics_module
+    for item in filter(None, os.environ.get("PICSCONST", "").split(",")):  # NAME=value: a pics module constant ("None" is None)
+        name, value = item.split("=")
+        setattr(_pics_module, name, None if value == "None" else type(getattr(_pics_module, name))(value))
     if os.environ.get("PFFILL"):                           # margosian (two wavelet solves for PF), pocs, constrained (one)
         epi.PARTIAL_FOURIER_FILL = os.environ["PFFILL"]
     if os.environ.get("RANDSHIFT") == "0":                 # wavelet cycle-spin off (bartorch priors.Wavelet randshift)
