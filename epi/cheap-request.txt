@@ -1,9 +1,10 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Linear default (Tikhonov SENSE, 100 CG steps) on every protocol: production maps, ideal and noisy.
-2d hcp L_hcp MAPS=sbref_prod NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d caipi2mm L_2mm TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d caipi2mm L_2mm_noisy NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d lam3d L_lam3d TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d lam3d L_lam3d_noisy NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d col32 L_col32 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
-3d col32 L_col32_noisy NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+# col32/lam3d linear solve leaves anatomy in the error (noise-free): which of l2 bias, CG steps, PF fill or R causes it.
+3d col32 C_lin TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d col32 C_l2e4 L2=1e-4 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d col32 C_l2e4_it300 L2=1e-4 ITER=300 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d col32 C_it300 ITER=300 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d col32 C_pf1 PF=1.0 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d col32 C_wav WAV=0.003 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d lam3d A_pf1 PF=1.0 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d lam3d A_l2e4 L2=1e-4 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194

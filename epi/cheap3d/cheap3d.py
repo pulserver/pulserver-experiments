@@ -174,6 +174,8 @@ def main(name, out):
     options = {"wavelet": float(os.environ["WAV"])} if os.environ.get("WAV") else {}
     if os.environ.get("ITER"):
         options["iterations"] = int(os.environ["ITER"])
+    if os.environ.get("L2"):                               # Tikhonov weight of the linear solve (EpiRecon l2)
+        options["l2"] = float(os.environ["L2"])
     if os.environ.get("START"):
         options["start_iterations"] = int(os.environ["START"])
     if os.environ.get("PFFILL"):                           # margosian (two wavelet solves for PF), pocs, constrained (one)
@@ -235,8 +237,9 @@ def main(name, out):
         print(f"textbook CG-SENSE {time.time()-t:.1f} s", flush=True)
     np.savez_compressed(out + ".npz", truth=truth.numpy(), recon=img.numpy(), obj=obj.numpy(), mask=mask[:, :, 0].numpy(),
                         voxel=np.array([p["fov"][i] / p["matrix"][i] for i in range(3)]))
-    steps, start = r._steps(True)
-    solve = f"CG start {start} + FISTA {steps} iterations, PF fill {epi.PARTIAL_FOURIER_FILL}" + ("" if not (os.environ.get("ITER") or os.environ.get("START")) else " (not the production stop)")
+    linear = r._wavelet(vol) <= 0
+    steps, start = r._steps(True, linear) if linear else r._steps(True)
+    solve = (f"linear Tikhonov SENSE l2 {r.l2:g}, {steps} CG steps from zero" if linear else f"CG start {start} + FISTA {steps} iterations") + f", PF fill {epi.PARTIAL_FOURIER_FILL}" + ("" if not (os.environ.get("ITER") or os.environ.get("START")) else " (not the production stop)")
     if os.environ.get("PHASE"):
         solve += f"; data phase c,a_z,a_pe = {os.environ['PHASE']} rad vs reference"
     render(name, p, obj.abs().numpy(), truth.abs().numpy(), img.abs().numpy(), out + ".png", solve,
