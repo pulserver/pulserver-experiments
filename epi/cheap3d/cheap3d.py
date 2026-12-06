@@ -504,7 +504,10 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
     template = None
     for f in range(frames):
         rot, shift = played_poses(p, f, frames)
-        vol = encoding.posed(rot, shift)(obj.to(torch.complex64)) * mask[None]
+        if os.environ.get("POSEDATA") == "rigid":         # coils moving with the head (bartorch rigid_encoding), the pose fit's own model
+            vol = bt.tools.rigid_encoding(sens_c, masks, voxel, rot, shift)(obj.to(torch.complex64)) * mask[None]
+        else:                                              # head moving in fixed coils
+            vol = encoding.posed(rot, shift)(obj.to(torch.complex64)) * mask[None]
         if level > 0:
             g = torch.Generator().manual_seed(100 + f)
             vol = vol + (level / np.sqrt(2)) * torch.complex(torch.randn(vol.shape, generator=g), torch.randn(vol.shape, generator=g)) * mask[None]
@@ -536,7 +539,7 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
             if c == 0: ax[i, c].set_ylabel(label, fontsize=9)
             if i == 0: ax[i, c].set_title(["axial (centre partition)", "coronal (centre)", "sagittal (centre)"][c], fontsize=9)
     fig.suptitle(f"{name}: head moving in fixed coils, {p['shots']} shots, Ry{p['ry']} x Rz{p['rz']}, PF {p['pf']}, noise {noise}; "
-                 f"played up to {os.environ['POSES']} (deg nod, mm A-P) at frame {frames - 1}\n"
+                 f"played up to {os.environ['POSES']} (deg nod, mm A-P) at frame {frames - 1}, data: {'coils moving with the head' if os.environ.get('POSEDATA') == 'rigid' else 'fixed coils'}\n"
                  f"production slab path: template = frame 0's image (fixed), every frame cold", fontsize=10)
     fig.tight_layout(); fig.savefig(out + "_motion.png", dpi=110); print("wrote", out + "_motion.png")
     # pose traces

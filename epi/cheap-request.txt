@@ -1,7 +1,3 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Band leak comes from the wavelet solve (exact model, noise-free, true maps, no PF): steps vs weight vs start.
-2d hcp w_iter100 ITER=100 TRUEMAPS=1 OVERSAMPLE=1 PFFULL=1 REPS=2 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp w_iter300 ITER=300 TRUEMAPS=1 OVERSAMPLE=1 PFFULL=1 REPS=2 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp w_start100 START=100 TRUEMAPS=1 OVERSAMPLE=1 PFFULL=1 REPS=2 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp w_wav001 WAV=0.001 TRUEMAPS=1 OVERSAMPLE=1 PFFULL=1 REPS=2 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp w_wav0003 WAV=0.0003 TRUEMAPS=1 OVERSAMPLE=1 PFFULL=1 REPS=2 CHANGE=0.05 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+# Pose under-read: data made with coils moving with the head (the pose fit's model) vs fixed coils.
+3d caipi2mm m_nod_rigiddata SHOTS=4 POSES=2,2 FRAMES=4 POSEDATA=rigid TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
