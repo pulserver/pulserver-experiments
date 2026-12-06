@@ -1,7 +1,9 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Linear fMRI solve: converged Tikhonov CG-SENSE (100 steps) at small weights vs the wavelet, true maps, noise.
-2d hcp lin_l2_0 WAV=0 L2=0 ITER=100 START=100 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp lin_l2_00003 WAV=0 L2=0.0003 ITER=100 START=100 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp lin_l2_0001 WAV=0 L2=0.001 ITER=100 START=100 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp lin_l2_0003 WAV=0 L2=0.003 ITER=100 START=100 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp lin_nlinv_l2_0001 MAPS=sbref_prod WAV=0 L2=0.001 ITER=100 START=100 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+# Linear default (Tikhonov SENSE, 100 CG steps) on every protocol: production maps, ideal and noisy.
+2d hcp L_hcp MAPS=sbref_prod NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d caipi2mm L_2mm TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d caipi2mm L_2mm_noisy NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d lam3d L_lam3d TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d lam3d L_lam3d_noisy NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d col32 L_col32 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
+3d col32 L_col32_noisy NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-linear-solve-179658544414194
