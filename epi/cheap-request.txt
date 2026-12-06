@@ -1,5 +1,5 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# 2D shot phase from each excitation's navigator (DORK, pulserver claude/epi-2d-navigator) vs the per-volume MUSE fit (NAV=0: reference train, no navigators), segmented R2 x MB2 3 shots, respiration + cardiac field.
-v2d physio seg_physio_dork PROTOCOL=seg EPI_REF=claude/epi-2d-navigator-1796593764
-v2d physio seg_physio_muse PROTOCOL=seg NAV=0 EPI_REF=claude/epi-2d-navigator-1796593764
-v2d none seg_none_dork PROTOCOL=seg EPI_REF=claude/epi-2d-navigator-1796593764
+# Joint per-frame pose fit: is the turn under-read a stopping effect? No relative-tolerance stop, more outer iterations / Gauss-Newton steps.
+3d caipi2mm jj_tol0 SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPICONST=SHOT_MOTION_TOLERANCE=0.0,SHOT_MOTION_ITERATIONS=120 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+3d caipi2mm jj_tol0_full SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPICONST=SHOT_MOTION_TOLERANCE=0.0,SHOT_MOTION_ITERATIONS=120,SHOT_MOTION_CENTRE=1.0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+3d caipi2mm jj_tol0_steps SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPICONST=SHOT_MOTION_TOLERANCE=0.0,SHOT_MOTION_ITERATIONS=120,SHOT_MOTION_STEPS=100 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
