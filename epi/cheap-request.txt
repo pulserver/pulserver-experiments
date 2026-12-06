@@ -1,7 +1,5 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# MB5 fMRI solve with noise: wavelet weight vs linear Tikhonov SENSE (leak of the change vs tSNR), true maps.
-2d hcp t_wav001 WAV=0.001 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp t_wav0003 WAV=0.0003 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp t_lin_l2_001 WAV=0 L2=0.01 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp t_lin_l2_003 WAV=0 L2=0.03 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
-2d hcp t_lin_l2_01 WAV=0 L2=0.1 TRUEMAPS=1 NOISE=0.002 REPS=32 CHANGE=0.05 OVERSAMPLE=2 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+# Laminar and columnar 3D on the new chain (PF phase from the slab's own centre), ideal and noisy.
+3d lam3d nc_lam3d TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+3d lam3d nc_lam3d_noisy NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
+3d col32 nc_col32 TEXTBOOK=0 EPI_REF=claude/project-thread-scougm
