@@ -4,3 +4,6 @@ v2d none r1_nlinv RY=1 EPI_REF=claude/epi-nlinv-reference-maps-1796594889
 v2d none r1_drawn RY=1 EPI_REF=claude/epi-linear-solve-179658544414194
 v2d field r1_field_nlinv RY=1 EPI_REF=claude/epi-nlinv-reference-maps-1796594889
 v2d field r1_field_drawn RY=1 EPI_REF=claude/epi-linear-solve-179658544414194
+# SBRef->nlinv band maps + linear SENSE (production) vs HCP-style split-slice GRAPPA kernels trained on the SBRef (textbook row), HCP MB5 x R2.
+2d hcp sg_hcp_clean MAPS=sbref_prod TEXTBOOK=1 EPI_REF=claude/epi-linear-solve-179658544414194
+2d hcp sg_hcp_noisy MAPS=sbref_prod TEXTBOOK=1 NOISE=0.002 EPI_REF=claude/epi-linear-solve-179658544414194
