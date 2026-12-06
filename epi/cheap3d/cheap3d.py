@@ -180,7 +180,9 @@ def main(name, out):
     true_maps = None
     if os.environ.get("TRUEMAPS"):                         # the sensitivities that made the data, through the same compression
         true_maps = bt.fft(bt.tools.ccapply(bt.fft(sens, (1, 2, 3), unitary=True), mat, p=nvc, G=True), (1, 2, 3), inverse=True, unitary=True)
-        true_maps = (true_maps / true_maps.abs().square().sum(0).sqrt().clamp_min(1e-6)).to(torch.complex64)   # unit RSS, as the fitted maps
+        if os.environ["TRUEMAPS"] != "raw":                # unit RSS, as the fitted maps; raw keeps the receive profile in the maps
+            true_maps = true_maps / true_maps.abs().square().sum(0).sqrt().clamp_min(1e-6)
+        true_maps = true_maps.to(torch.complex64)
     sens_c = None
     if os.environ.get("POSES"):                            # compressed sensitivities, not normalised: the posed data are made with them
         sens_c = bt.fft(bt.tools.ccapply(bt.fft(sens, (1, 2, 3), unitary=True), mat, p=nvc, G=True), (1, 2, 3), inverse=True, unitary=True).to(torch.complex64)

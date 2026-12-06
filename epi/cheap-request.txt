@@ -4,5 +4,5 @@
 3d caipi2mm j_nod SHOTS=4 POSES=2,2 FRAMES=4 TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
 3d caipi2mm j_nod_noisy SHOTS=4 POSES=2,2 FRAMES=4 NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
 3d caipi2mm j_nod_full SHOTS=4 POSES=2,2 FRAMES=4 TEXTBOOK=0 EPICONST=SHOT_MOTION_CENTRE=1.0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d caipi2mm j_nod_truemaps SHOTS=4 POSES=2,2 FRAMES=4 TEXTBOOK=0 TRUEMAPS=1 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+3d caipi2mm j_nod_rawmaps SHOTS=4 POSES=2,2 FRAMES=4 TEXTBOOK=0 TRUEMAPS=raw EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
 3d col32 j_col32_nod POSES=1,1 FRAMES=3 TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
