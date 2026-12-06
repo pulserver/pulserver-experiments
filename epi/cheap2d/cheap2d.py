@@ -199,8 +199,15 @@ def main(name, pattern, out):
     slab_guard(p)
     fov_guard(obj, pos, p)
     sens = coil_sensitivities(pos, os.environ.get("HELMET", os.path.join(HERE, "..", "..", "coils", "helmet32.npz")))
+    change = float(os.environ.get("CHANGE", 0))         # signal change of the scan alone in a disc (SBRef, calibration unchanged)
+    disc = torch.zeros(obj.shape[1:], dtype=torch.bool)
+    if change:
+        cy, cx, radius = (float(v) for v in os.environ.get("DISC", "60,30,4").split(","))   # mm: A-P (posterior +), L-R, radius
+        disc = torch.from_numpy((pos["y"][:, None] - cy) ** 2 + (pos["x"][None, :] - cx) ** 2 <= radius ** 2)
     if lr:                                                            # (A-P, L-R) grid to (pe, ro) = (L-R, A-P)
         obj, sens = obj.transpose(-1, -2).contiguous(), sens.transpose(-1, -2).contiguous()
+        disc = disc.T.contiguous()
+    changed = bt.fft(sens * (obj * (1 + change * disc))[None], (2, 3), unitary=True) if change else None
     single = bt.fft(sens * obj[None], (2, 3), unitary=True)          # (coils, bands, pe, ro): each band alone
     noise = float(os.environ.get("NOISE", 0))
     if noise > 0:
@@ -210,6 +217,8 @@ def main(name, pattern, out):
     nvc = epi.virtual_coils_for(epi.VIRTUAL_COILS, p["ry"] * mb)
     matrix = bt.tools.cc(single, p=nvc, M=True, G=True)
     single = bt.tools.ccapply(single, matrix, p=nvc, G=True)
+    if changed is not None:
+        changed = bt.tools.ccapply(changed, matrix, p=nvc, G=True)
     true_sens = None
     if os.environ.get("TRUEMAPS") == "1":
         k_sens = bt.tools.ccapply(bt.fft(sens, (2, 3), unitary=True), matrix, p=nvc, G=True)
@@ -262,6 +271,11 @@ def main(name, pattern, out):
     production = r._solved(volume, maps, types.SimpleNamespace(device=None), reference=None, bands=True)
     t_prod = time.time() - t
     print(f"production solve {t_prod:.1f} s", flush=True)
+    if changed is not None:
+        moved = r._solved(bt.fft(changed, (1,), unitary=True) * mask[None], maps, types.SimpleNamespace(device=None), reference=None, bands=True)
+        expected = epi.sense_combined(bt.fft(changed, (1,), unitary=True), maps) - truth
+        response_render(name, p, slices, expected.abs().numpy(), (moved - production).abs().numpy(), disc.numpy(), change,
+                        out + "_change.png", os.environ.get("MAPS", "nlinv") + (" (true maps)" if true_sens is not None else ""))
     collapsed = full[:, torch.as_tensor(parts), torch.as_tensor(lines)]          # (coils, lines, ro)
     sbref = single[:, :, torch.as_tensor(lines)].permute(1, 0, 2, 3).contiguous()  # (bands, coils, lines, ro)
     t = time.time()
@@ -275,6 +289,31 @@ def main(name, pattern, out):
     render(name, p, group, slices, truth.abs().numpy(), production.abs().numpy(), book.abs().numpy(), out + ".png",
            f"production: EpiRecon._solved(bands=True), wavelet {weight}, PF phase from its own centre, "
            f"PF fill {epi.PARTIAL_FOURIER_FILL}; textbook: split-slice GRAPPA (SBRef) + SPIRiT (calibration) + POCS PF + RSS")
+
+
+def response_render(name, p, slices, expected, response, disc, change, path, source):
+    """Expected and recovered change per band on the expected change's peak, and their difference; a ring marks the disc."""
+    import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+    if p.get("pe", "AP") == "LR":
+        expected, response, disc = np.swapaxes(expected, -1, -2), np.swapaxes(response, -1, -2), disc.T
+    row = int(np.round(np.nonzero(disc)[0].mean()))          # strips of the rows around the disc: leakage runs along the PE
+    band = slice(max(row - 24, 0), row + 24)
+    expected, response, disc = expected[:, band], response[:, band], disc[band]
+    s = expected.max()
+    rows = [("expected change", expected / s), ("production response", response / s),
+            ("|response - expected|", np.abs(response - expected) / s)]
+    mb = expected.shape[0]
+    fig, ax = plt.subplots(mb, len(rows), figsize=(5.0 * len(rows), 1.9 * mb), squeeze=False)
+    for r, (label, vol) in enumerate(rows):
+        for b in range(mb):
+            ax[b, r].imshow(vol[b], cmap="gray", vmin=0, vmax=1, interpolation="nearest")
+            ax[b, r].contour(disc, [0.5], colors="r", linewidths=0.4)
+            ax[b, r].set_xticks([]); ax[b, r].set_yticks([])
+            if b == 0: ax[b, r].set_title(label, fontsize=9)
+            if r == 0: ax[b, r].set_ylabel(f"band {b}\nslice {slices[b]}", fontsize=9)
+    fig.suptitle(f"{name}: {100 * change:g} % change in the scan alone (SBRef and calibration unchanged), maps {source}; "
+                 f"all panels on the expected change's peak (0 to 1);\n48-row strips across the whole FOV through the disc (anterior up, R left)", fontsize=9)
+    fig.tight_layout(); fig.savefig(path, dpi=120); print("wrote", path)
 
 
 def render(name, p, group, slices, truth, production, book, path, solve):

@@ -1,5 +1,7 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-2d hcp hcp_lr_calmaps MAPS=epi
-2d hcp hcp_lr_sbref_drawn MAPS=sbref_drawn
-2d hcp hcp_lr_sbref_nlinv MAPS=sbref_nlinv
-2d hcp hcp_lr_truemaps TRUEMAPS=1
+2d hcp hcp_lr_chg_calmaps MAPS=epi CHANGE=0.02 TEXTBOOK=0
+2d hcp hcp_lr_chg_sbref_drawn MAPS=sbref_drawn CHANGE=0.02 TEXTBOOK=0
+2d hcp hcp_lr_chg_sbref_nlinv MAPS=sbref_nlinv CHANGE=0.02 TEXTBOOK=0
+2d hcp hcp_lr_chg_truemaps TRUEMAPS=1 CHANGE=0.02 TEXTBOOK=0
+2d hcp hcp_lr_chg_sbref_drawn_g4 MAPS=sbref_drawn CHANGE=0.02 TEXTBOOK=0 GROUP=10
+2d hcp hcp_lr_chg_truemaps_g4 TRUEMAPS=1 CHANGE=0.02 TEXTBOOK=0 GROUP=10
