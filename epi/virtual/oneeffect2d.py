@@ -21,6 +21,10 @@ same chain and phantom; only its one effect differs:
   blip-free reference train instead).
 - all: every effect above together (physio included).
 
+REF=gre plays a fully sampled Cartesian 2D GRE of the same slices at the scan TE (``GRE_TE`` s, default 24.5 ms) through
+the same arm and reconstructs it with the Cartesian PICS plugin: with EFFECT=field it is the field arm's ideal, intravoxel
+dephasing kept and no EPI distortion.
+
 PROTOCOL=seg: a segmented band group, in-plane R2 x MB2 in 3 shots, PF 6/8, 2 frames at a 1 s shot cycle (the
 2026-12 sign-off protocol class), same geometry otherwise.
 
@@ -67,6 +71,12 @@ if os.environ.get("PE") == "AP":                     # unrotated: read along phy
 
 
 def chain(effect):
+    if os.environ.get("REF") == "gre":                   # fully sampled Cartesian GRE of the same slices at the scan TE: the field
+        return sequences.gre2D_sequence(               # arm's ideal (dephasing kept, no EPI distortion), read at high bandwidth
+            H.SYSTEM, fov_x=HCP["fov_x"], fov_y=HCP["fov_y"], n_x=HCP["n_x"], n_y=HCP["n_y"], n_slices=HCP["n_slices"],
+            slice_thickness=HCP["slice_thickness"], slice_spacing=HCP["slice_spacing"], flip_angle_deg=15.0,
+            te=float(os.environ.get("GRE_TE", 0.0245)), tr=float(os.environ.get("GRE_TR", 0.25)),
+            readout_bandwidth_hz=float(os.environ.get("GRE_BW", 5.0e5)), n_dummy=0)
     protocol = dict(HCP, fat_saturation=effect in ("fat", "all"), phase_reference=not NAV, navigator_lines=None if NAV else 0)
     if os.environ.get("SEPAIR"):                         # spin-echo (1) or gradient-echo (0) field pair, where the sequence offers the choice
         protocol["field_pair_spin_echo"] = os.environ["SEPAIR"] == "1"
@@ -130,8 +140,8 @@ def main(out):
     print(f"simulated {len(readouts)} readouts in {H.time.perf_counter() - t0:.0f} s", flush=True)
     raw = work / "raw.h5"
     virtual.record(raw, scan, did, readouts, frequency_hz=H.SYSTEM.gamma * H.FIELD, rotation=ROTATION)
-    from pulserver.recon.handlers import epi
-    images, seconds = H.recon(epi.EpiRecon(), raw, seq)
+    from pulserver.recon.handlers import epi, pics
+    images, seconds = H.recon(pics.PicsRecon() if os.environ.get("REF") == "gre" else epi.EpiRecon(), raw, seq)
     stack = {}
     for im in images:
         h = im.getHead()
@@ -140,7 +150,7 @@ def main(out):
     print("images", sorted(stack), f"recon {seconds:.0f} s", flush=True)
     keys = sorted(stack)
     np.savez_compressed(out + ".npz", keys=np.array(keys), images=np.stack([stack[k] for k in keys]),
-                        effect=effect, protocol=os.environ.get("PROTOCOL", "hcp"), nav=NAV, zs=np.array(zs), head_ap=HEAD_AP, slab_z=SLAB_Z)
+                        effect=effect, ref=os.environ.get("REF", "epi"), protocol=os.environ.get("PROTOCOL", "hcp"), nav=NAV, zs=np.array(zs), head_ap=HEAD_AP, slab_z=SLAB_Z)
 
 
 if __name__ == "__main__":
