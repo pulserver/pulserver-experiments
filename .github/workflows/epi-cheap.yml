@@ -5,7 +5,7 @@ name: EPI cheap ideal check
 #   2d PROTOCOL OUT [VAR=value ...]     cheap2d.py on epi/cheap2d/patterns/PROTOCOL.npz
 #   3d PROTOCOL OUT [VAR=value ...]     cheap3d.py
 #   v2d EFFECT OUT [VAR=value ...]      epi/virtual/oneeffect2d.py: one-effect virtual scan of one HCP band group (EFFECT none|girf|fat|field|physio|all; PROTOCOL=hcp|seg, NAV=0|1)
-# EPI_REF=<pulserver git ref> runs a line with recon/handlers/epi.py from that ref laid over the installed release.
+# EPI_REF=<pulserver git ref> runs a line with recon/handlers/epi.py and pics.py from that ref laid over the installed release.
 # BARTORCH_REF=<bartorch git ref> lays that ref's Python sources over the installed bartorch release.
 # PYPULSEQPP_REF=<pypulseqpp git ref> (2d) regenerates the lattice with pattern.py from that ref before the run; (v2d) lays that ref's EPI sequence scripts over the installed release.
 # Every line runs as its own job, in parallel; renders and npz come back as one artifact per line.
@@ -66,6 +66,7 @@ jobs:
               rm -rf "$RUNNER_TEMP/src-$ref"
               git -C "$RUNNER_TEMP" clone -q --depth 1 --branch "$ref" https://github.com/pulserver/pulserver "src-$ref"
               cp "$RUNNER_TEMP/src-$ref/src/pulserver/recon/handlers/epi.py" "$path/pulserver/recon/handlers/epi.py"
+              cp "$RUNNER_TEMP/src-$ref/src/pulserver/recon/handlers/pics.py" "$path/pulserver/recon/handlers/pics.py"
             fi
             btref=$(printf '%s\n' $overrides | sed -n 's/^BARTORCH_REF=//p')
             if [ -n "$btref" ]; then

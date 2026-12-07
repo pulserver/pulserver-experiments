@@ -1,9 +1,8 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Joint fixed-coil pose fit at its defaults (maps at rest), and the remaining turn under-read with fitted maps: all of k-space, more CG per step, noise, columnar.
-3d caipi2mm jd_def SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d caipi2mm jd_fullk SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPICONST=SHOT_MOTION_CENTRE=1.0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d caipi2mm jd_cg120 SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPICONST=SHOT_MOTION_ITERATIONS=120 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d caipi2mm jd_raw SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 TRUEMAPS=raw EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d caipi2mm jd_noisy SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d col32 jd_col32 POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-# rerun after the joint-only motion tuple fix
+# Joint pose fit with the branch's pics.py too (maps at rest, POSED_MOVING_PHASE None): defaults, all-k, raw maps, noise, columnar.
+3d caipi2mm je_def SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+3d caipi2mm je_fullk SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPICONST=SHOT_MOTION_CENTRE=1.0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+3d caipi2mm je_raw SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 TRUEMAPS=raw EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+3d caipi2mm je_rawfullk SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 TRUEMAPS=raw EPICONST=SHOT_MOTION_CENTRE=1.0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+3d caipi2mm je_noisy SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+3d col32 je_col32 POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
