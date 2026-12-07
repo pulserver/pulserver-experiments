@@ -1,4 +1,7 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Final figure, 2D HCP with the production map source (SBRef, SPIRiT-filled, nlinv at full resolution).
-2d hcp final_hcp_prod MAPS=sbref_prod NOISE=0.002
-2d hcp final_hcp_prod_clean MAPS=sbref_prod NOISE=0
+# Residual checks after the final figure: 2D posterior background with true maps; columnar and laminar noise-free at a lower Tikhonov weight.
+2d hcp chk_hcp_true MAPS=sbref_prod TRUEMAPS=1 NOISE=0
+3d col32 chk_col32_l2e4 TEXTBOOK=0 NOISE=0 L2=0.0001
+3d col32 chk_col32_true TEXTBOOK=0 NOISE=0 TRUEMAPS=1
+3d lam3d chk_lam3d_clean TEXTBOOK=0 NOISE=0
+3d lam3d chk_lam3d_l2e4 TEXTBOOK=0 NOISE=0 L2=0.0001
