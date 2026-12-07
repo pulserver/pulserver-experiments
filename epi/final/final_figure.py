@@ -33,7 +33,7 @@ def main(out, hcp, caipi, lam, col):
     import matplotlib.pyplot as plt
 
     columns = [("2D SMS, 1.6 mm\nMB5 x R2, PF", axial_2d(hcp)),
-               ("3D EPI, 2 mm\nRy2 x Rz3 CAIPI", axial_3d(caipi)),
+               ("3D EPI, 2 mm\nRy2 x Rz4 CAIPI", axial_3d(caipi)),
                ("laminar 3D, 0.8 mm\nRy3 x Rz2, PF 6/8", axial_3d(lam)),
                ("columnar 3D, 0.5 x 0.5 x 0.8 mm\nR4 x 2, 3 shots, PF 6/8", axial_3d(col))]
     rows = ["ideal", "released chain", "|difference| x5"]
