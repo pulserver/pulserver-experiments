@@ -32,7 +32,7 @@ env: DEVICE (cuda: solve on the GPU, reports peak VRAM), MAPS (nlinv: bartorch.a
      CAL (calibration lines, 24), NOISE (complex std per sample and physical coil, relative to the 99th percentile object
      magnitude, 0; calibration, SBRef and every scan replica draw their own), REPS (scan replicas, unchanged and changed, 1;
      above 2 the change render adds tSNR and Welch-t maps), OVERSAMPLE (object and coils on a grid that many times finer, the
-     k-space cropped to the protocol's, 1), MAPOPT (nlinv variant of the sbref arms: size=N|full, sobolev=W|none, newton=N;
+     k-space cropped to the protocol's, 1), MAPOPT (nlinv variant of the sbref arms: size=N|full, sobolev=W|none, crop=C, margin=V, newton=N;
      MAPS=sbref_ecal: bartorch.tools.ecalib on the filled SBRef, crop=C, soft=1, calib=N), MAPCROP (maps set to zero where the
      ESPIRiT eigenvalue of the band's SBRef, bartorch.tools.ecalib return_eigenvalues, is below it; sbref sources),
      TEXTBOOK=0 (skip the textbook row), HELMET (coils/helmet32.npz, written by coils/helmet.py), SPIRIT (POCS sweeps, 50), THREADS.
@@ -187,7 +187,7 @@ def nlinv_variant(k):
     """nlinv maps of SBRef k-space ``(coils, pe, ro)`` as ``MAPOPT`` sets them, unit root sum of squares.
 
     MAPOPT: comma-separated ``size=N`` (central lines fitted, ``bartorch.apps.nlinv_maps``; ``full`` for every line),
-    ``sobolev=W`` (``none`` for BART's), ``newton=N`` (Gauss-Newton steps, ``bartorch.tools.nlinv`` on every line);
+    ``sobolev=W`` (``none`` for BART's), ``crop=C``, ``margin=V`` (support crop of ``nlinv_maps``), ``newton=N`` (Gauss-Newton steps, ``bartorch.tools.nlinv`` on every line);
     unset: the production fit, pulserver ``epi_nlinv_estimate``.
     """
     spec = os.environ.get("MAPOPT", "")
@@ -201,7 +201,8 @@ def nlinv_variant(k):
         m = m.reshape(k.shape)
         return m / bt.rss(m, (0,)).abs().clamp_min(1e-6)
     size = max(k.shape[1:]) if opt.get("size") == "full" else int(opt.get("size", 48))
-    return bt.apps.nlinv_maps(k, size=size, sobolev=sobolev)
+    crop = {"crop": float(opt["crop"]), "margin": int(opt.get("margin", 0))} if "crop" in opt else {}
+    return bt.apps.nlinv_maps(k, size=size, sobolev=sobolev, **crop)
 
 
 def disc_coarse(disc, over):
