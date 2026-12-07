@@ -13,7 +13,7 @@ Each reduction is safe for that question because every removed effect enters thr
 solve this run exercises; the grid, coils, acceleration and solver are those of the full protocol.
 
 python cheap3d.py PROTOCOL OUT_PREFIX     PROTOCOL in caipi2mm, lam3d, col32
-env: FRAMES, ACT, ACTX, ACTY (activation series, see series()), PFFILL (pulserver PARTIAL_FOURIER_FILL), DEVICE (cuda: solve on the GPU, reports peak VRAM), TRUEMAPS (solve with the compressed sensitivities that made the data instead of fitted maps), SLABCOV (share of FOVz excited, sharp edges; 0.9 as epi3D_sequence; 1 puts signal in the edge partitions), RY, RZ, PF, SHOTS override the protocol; WAV fixes the wavelet lambda (0: no wavelet solve); ITER the solve's iterations; START the conjugate-gradient start image's;
+env: FRAMES, ACT, ACTX, ACTY (activation series, see series()), PFFILL (pulserver PARTIAL_FOURIER_FILL), DEVICE (cuda: solve on the GPU, reports peak VRAM), TRUEMAPS (solve with the compressed sensitivities that made the data instead of fitted maps), MAPCROP / MAPMARGIN (bartorch nlinv_maps crop and margin of the fitted maps), SLABCOV (share of FOVz excited, sharp edges; 0.9 as epi3D_sequence; 1 puts signal in the edge partitions), RY, RZ, PF, SHOTS override the protocol; WAV fixes the wavelet lambda (0: no wavelet solve); ITER the solve's iterations; START the conjugate-gradient start image's;
      NOISE (complex std relative to the 99th percentile coil-combined magnitude per k-space sample, 0),
      HELMET (helmet32.npz), THREADS, CGL2 (l2 floor of the CG start and PF fill), FIXSCALE=1 (every series frame solved with the first frame's data scalings, bartorch optim.data_scaling).
 """
@@ -22,7 +22,7 @@ import numpy as np, torch
 from scipy import ndimage
 import bartorch as bt, blochsim as bs
 from pulserver import virtual
-from pulserver.recon.handlers import epi
+from pulserver.recon.handlers import epi, pics
 from pypulseqpp.sequences.sequence.epi3D_sequence import caipi_shift
 
 # fov_mm: (z, pe = physical x L-R, ro = physical y A-P); centre_mm: physical (x, y, z) of the FOV centre
@@ -197,7 +197,13 @@ def main(name, out):
         kcal = torch.zeros_like(k)
         nz, ny = k.shape[1:3]
         kcal[:, nz // 2 - cal // 2:nz // 2 + cal // 2, ny // 2 - cal // 2:ny // 2 + cal // 2] = k[:, nz // 2 - cal // 2:nz // 2 + cal // 2, ny // 2 - cal // 2:ny // 2 + cal // 2]
-    maps = true_maps if true_maps is not None else torch.as_tensor(epi.epi_nlinv_estimate(kcal)).reshape(k.shape).to(torch.complex64)
+    if true_maps is not None:
+        maps = true_maps
+    elif os.environ.get("MAPCROP"):                       # the production fit (pics.CALIBRATION_LINES, EPI_SOBOLEV) cropped to its support, grown by MAPMARGIN voxels
+        maps = bt.apps.nlinv_maps(kcal, size=pics.CALIBRATION_LINES, sobolev=epi.EPI_SOBOLEV, crop=float(os.environ["MAPCROP"]),
+                                  margin=int(os.environ.get("MAPMARGIN", 0))).to(torch.complex64)
+    else:
+        maps = torch.as_tensor(epi.epi_nlinv_estimate(kcal)).reshape(k.shape).to(torch.complex64)
     del kcal
     print(f"maps {time.time()-t:.0f} s", flush=True)
     truth = epi.sense_combined(k, maps)

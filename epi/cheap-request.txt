@@ -1,6 +1,5 @@
-2d hcp pm_hcp_nf_m0 MAPS=sbref_nlinv MAPOPT=size=full,crop=0.8,margin=0 NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/nlinv-maps-crop-046
-2d hcp pm_hcp_nf_m2 MAPS=sbref_nlinv MAPOPT=size=full,crop=0.8,margin=2 NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/nlinv-maps-crop-046
-2d hcp pm_hcp_nf_m4 MAPS=sbref_nlinv MAPOPT=size=full,crop=0.8,margin=4 NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/nlinv-maps-crop-046
-2d hcp pm_hcp_nf_m8 MAPS=sbref_nlinv MAPOPT=size=full,crop=0.8,margin=8 NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/nlinv-maps-crop-046
-2d hcp pm_hcp_m4 MAPS=sbref_nlinv MAPOPT=size=full,crop=0.8,margin=4 NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/nlinv-maps-crop-046
-2d hcp pm_hcp_nf_full MAPS=sbref_nlinv MAPOPT=size=full NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/nlinv-maps-crop-046
+3d caipi2mm mc_none RZ=4 POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 NOISE=0 BARTORCH_REF=claude/nlinv-maps-crop-046
+3d caipi2mm mc_m0 RZ=4 POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 NOISE=0 MAPCROP=0.8 MAPMARGIN=0 BARTORCH_REF=claude/nlinv-maps-crop-046
+3d caipi2mm mc_m3 RZ=4 POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 NOISE=0 MAPCROP=0.8 MAPMARGIN=3 BARTORCH_REF=claude/nlinv-maps-crop-046
+3d caipi2mm mc_m3_static RZ=4 TEXTBOOK=0 NOISE=0 MAPCROP=0.8 MAPMARGIN=3 BARTORCH_REF=claude/nlinv-maps-crop-046
+3d caipi2mm mc_static RZ=4 TEXTBOOK=0 NOISE=0 BARTORCH_REF=claude/nlinv-maps-crop-046
