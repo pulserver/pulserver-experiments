@@ -1,7 +1,6 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Columnar joint pose fit on all of k-space (branch default): fitted maps, simulated maps, noisy, more Gauss-Newton steps.
-3d col32 jk_col32 POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d col32 jk_col32raw POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 TRUEMAPS=raw EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d col32 jk_col32noisy POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 NOISE=0.002 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d col32 jk_col32tol POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPICONST=SHOT_MOTION_TOLERANCE=0.002 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d caipi2mm jk_noisy SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+# Columnar joint pose fit, all of k-space: does the stopping rule or the CG count leave the noisy and simulated-map arms short?
+3d col32 jt_noisy_tol POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 NOISE=0.002 EPICONST=SHOT_MOTION_TOLERANCE=0.002,SHOT_MOTION_STEPS=60 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+3d col32 jt_noisy_cg POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 NOISE=0.002 EPICONST=SHOT_MOTION_ITERATIONS=120 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+3d col32 jt_raw_tol POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 TRUEMAPS=raw EPICONST=SHOT_MOTION_TOLERANCE=0.002,SHOT_MOTION_STEPS=60 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+3d col32 jt_raw_cg POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 TRUEMAPS=raw EPICONST=SHOT_MOTION_ITERATIONS=120 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
