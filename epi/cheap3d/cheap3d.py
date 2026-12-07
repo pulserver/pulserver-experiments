@@ -30,6 +30,8 @@ PROTOCOLS = {
     "caipi2mm": dict(fov=(180, 256, 256), matrix=(90, 128, 128), ry=2, rz=3, pf=1.0, shots=1, te=0.027, tr=0.037, flip=11.0, centre=(0, 0, 18), zgrid=180),
     "lam3d": dict(fov=(32, 216, 248), matrix=(40, 270, 310), ry=3, rz=2, pf=0.75, shots=1, te=0.028, tr=0.060, flip=15.0, centre=(0, 0, 5), zgrid=200),
     "col32": dict(fov=(25.6, 216, 248), matrix=(32, 432, 496), ry=4, rz=2, pf=0.75, shots=3, te=0.028, tr=0.060, flip=15.0, centre=(0, 0, 5), zgrid=200),
+    "col32lo": dict(fov=(25.6, 228, 260), matrix=(32, 114, 130), ry=4, rz=2, pf=0.75, shots=3, te=0.028, tr=0.060, flip=15.0, centre=(0, 0, 5), zgrid=200),
+    # col32 sampling (R 4 x 2, 3 shots, PF 6/8, 32 partitions) at 2 mm in-plane: the pose-fit questions in minutes
 }
 
 
