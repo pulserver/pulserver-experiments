@@ -464,4 +464,7 @@ def render(name, p, group, slices, truth, production, book, path, solve):
 
 
 if __name__ == "__main__":
+    import logging
+    logging.basicConfig(format="%(name)s: %(message)s")
+    logging.getLogger("pulserver.recon").setLevel(logging.INFO)
     main(*sys.argv[1:4])

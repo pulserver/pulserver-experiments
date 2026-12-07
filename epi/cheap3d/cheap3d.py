@@ -253,6 +253,7 @@ def main(name, out):
     import logging                                         # cg_sense reports its steps at stop at DEBUG
     logging.basicConfig(format="%(name)s: %(message)s")
     logging.getLogger(epi.__name__).setLevel(logging.DEBUG)
+    logging.getLogger("pulserver.recon").setLevel(logging.INFO)
     device = os.environ.get("DEVICE") or None
     ctx = types.SimpleNamespace(device=device)
     if device and device.startswith("cuda"):
