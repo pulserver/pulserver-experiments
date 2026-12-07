@@ -47,7 +47,7 @@ jobs:
       - name: Install
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install "bartorch==0.0.45" blochsim "pulserver==0.4.61" "pypulseq==1.5.0.post1" brainweb-dl matplotlib scipy
+          pip install "bartorch==0.0.46" blochsim "pulserver==0.4.62" "pypulseqpp==0.0.92" "pypulseq==1.5.0.post1" brainweb-dl matplotlib scipy
       - name: Helmet maps
         run: test -f coils/helmet32.npz || python coils/helmet.py 32 coils/helmet32.npz
       - name: Run
@@ -76,7 +76,7 @@ jobs:
               (cd "$RUNNER_TEMP/bt-$btref/src/bartorch" && find . -name '*.py' -exec cp --parents {} "$btsite/" \;)
             fi
             if [ "$kind" = v2d ]; then
-              pip install -q "bartorch[pyhysco]==0.0.45" psutil ismrmrd
+              pip install -q "bartorch[pyhysco]==0.0.46" psutil ismrmrd
               seqref=$(printf '%s\n' $overrides | sed -n 's/^PYPULSEQPP_REF=//p')
               if [ -n "$seqref" ]; then
                 # that ref's EPI sequence scripts laid over the installed release

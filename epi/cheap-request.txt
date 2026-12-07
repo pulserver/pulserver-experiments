@@ -1,6 +1,6 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Columnar joint pose fit, all of k-space: does the stopping rule or the CG count leave the noisy and simulated-map arms short?
-3d col32 jt_noisy_tol POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 NOISE=0.002 EPICONST=SHOT_MOTION_TOLERANCE=0.002,SHOT_MOTION_STEPS=60 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d col32 jt_noisy_cg POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 NOISE=0.002 EPICONST=SHOT_MOTION_ITERATIONS=120 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d col32 jt_raw_tol POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 TRUEMAPS=raw EPICONST=SHOT_MOTION_TOLERANCE=0.002,SHOT_MOTION_STEPS=60 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
-3d col32 jt_raw_cg POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 TRUEMAPS=raw EPICONST=SHOT_MOTION_ITERATIONS=120 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+# Final EPI figure: the released chain (pulserver 0.4.62, bartorch 0.0.46) on the four fMRI protocols, noisy, still head.
+2d hcp final_hcp NOISE=0.002
+3d caipi2mm final_caipi2mm RZ=4 TEXTBOOK=0 NOISE=0.002
+3d lam3d final_lam3d TEXTBOOK=0 NOISE=0.002
+3d col32 final_col32 TEXTBOOK=0 NOISE=0.002
