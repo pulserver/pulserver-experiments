@@ -6,3 +6,4 @@
 3d caipi2mm jd_raw SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 TRUEMAPS=raw EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
 3d caipi2mm jd_noisy SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
 3d col32 jd_col32 POSES=1,1 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 EPI_REF=claude/epi-joint-pose-1796591739 BARTORCH_REF=claude/mcsense-fixed-coils-1796591522
+# rerun after the joint-only motion tuple fix

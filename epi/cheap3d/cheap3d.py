@@ -548,7 +548,9 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
     level = noise * float(torch.quantile(obj.abs().flatten()[::97], 0.99)) if noise > 0 else 0.0
     images, played, fitted, rest = [], [], [], None
     template = None
-    joint = getattr(sys.modules[type(r).__module__], "SHOT_POSE_FIT", "template") == "joint"   # every frame fitted on its own, relative to its first shot
+    module = sys.modules[type(r).__module__]
+    joint_only = not hasattr(module, "SHOT_POSE_FIT")      # a plugin with the joint fit alone takes motion=(masks, voxel)
+    joint = joint_only or module.SHOT_POSE_FIT == "joint"  # every frame fitted on its own, relative to its first shot
     still = bt.tools.shot_sense(torch.ones((1,) + tuple(obj.shape), dtype=torch.complex64), torch.ones((1,) + tuple(masks.shape[1:]), dtype=torch.bool), voxel)
     def posed_ideal(rot, shift):                           # the ideal posed as the frame's first shot: images of a joint fit sit there
         v = still.posed().H(still.posed(rot[:1], shift[:1])(truth.to(torch.complex64)))
@@ -563,7 +565,7 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
             g = torch.Generator().manual_seed(100 + f)
             vol = vol + (level / np.sqrt(2)) * torch.complex(torch.randn(vol.shape, generator=g), torch.randn(vol.shape, generator=g)) * mask[None]
         t = time.time()
-        img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, bands=False, motion=(masks, voxel, template))
+        img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, bands=False, motion=(masks, voxel) if joint_only else (masks, voxel, template))
         dt = time.time() - t
         if template is None:
             template = img
