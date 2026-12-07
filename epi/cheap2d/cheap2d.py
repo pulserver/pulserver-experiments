@@ -25,7 +25,7 @@ Rows:
 No B0, no T2* along the train, no ramp, no odd/even phase, no motion, no fat.
 
 python cheap2d.py PROTOCOL PATTERN.npz OUT_PREFIX
-env: MAPS (nlinv: bartorch.apps.nlinv_maps of the calibration; epi: pulserver epi_nlinv_estimate; ecalib; drawn:
+env: DEVICE (cuda: solve on the GPU, reports peak VRAM), MAPS (nlinv: bartorch.apps.nlinv_maps of the calibration; epi: pulserver epi_nlinv_estimate; ecalib; drawn:
      every line of each band over its RSS; sbref: epi_nlinv_estimate on the SBRef lines; sbref_prod: pulserver full_resolution_maps; sbref_nlinv / sbref_drawn: the SBRef's lattice gaps
      filled by SPIRiT from the calibration, then nlinv / coil images over their RSS), TRUEMAPS=1 (solve with the sensitivities that made the data, inside the object), PFFULL=1 (lattice continued over
      the partial-Fourier lines), ITER / START (solve and start-image steps), GROUP (band group, default the one through the deep grey nuclei), WAV (wavelet weight; unset = production default, the linear solve), L2 (EpiRecon l2, Tikhonov weight of the linear solve; unset = EPI_LINEAR_L2),
@@ -357,11 +357,24 @@ def main(name, pattern, out):
     weight = float(os.environ["WAV"]) if os.environ.get("WAV") else None     # unset: the production default (linear Tikhonov SENSE)
     r = epi.EpiRecon(wavelet=weight, l2=float(os.environ["L2"]) if os.environ.get("L2") else None, iterations=int(os.environ["ITER"]) if os.environ.get("ITER") else None,
                      start_iterations=int(os.environ["START"]) if os.environ.get("START") else None)
-    solve = lambda k: r._solved(k * mask[None], maps, types.SimpleNamespace(device=None), reference=None, bands=True)
+    device = os.environ.get("DEVICE") or None
+    gpu = bool(device and device.startswith("cuda"))
+    ctx = types.SimpleNamespace(device=device)
+
+    def solve(k):
+        image = r._solved(k * mask[None], maps, ctx, reference=None, bands=True)
+        if gpu:
+            torch.cuda.synchronize()
+        return image.cpu()
+
+    if gpu:
+        torch.cuda.reset_peak_memory_stats()
     t = time.time()
     still = torch.stack([solve(k) for k in scans(single_clean, 0)])
     production = still[0]
-    print(f"production solve {(time.time() - t) / reps:.1f} s x {reps}", flush=True)
+    print(f"production solve {(time.time() - t) / reps:.1f} s x {reps} on {device or 'cpu'}", flush=True)
+    if gpu:
+        print(f"peak VRAM {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB", flush=True)
     if changed is not None:
         moved = torch.stack([solve(k) for k in scans(changed, 1000)])
         expected = epi.sense_combined(bt.fft(compress(changed), (1,), unitary=True), maps) - truth
