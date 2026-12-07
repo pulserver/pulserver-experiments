@@ -12,7 +12,7 @@ left against the same chain fully sampled (``sense_combined``) is unfolding, par
 Each reduction is safe for that question because every removed effect enters through the data, not through the
 solve this run exercises; the grid, coils, acceleration and solver are those of the full protocol.
 
-python cheap3d.py PROTOCOL OUT_PREFIX     PROTOCOL in caipi2mm, lam3d, col32
+python cheap3d.py PROTOCOL OUT_PREFIX     PROTOCOL in caipi2mm, lam3d, col32, col32lo
 env: FRAMES, ACT, ACTX, ACTY (activation series, see series()), PFFILL (pulserver PARTIAL_FOURIER_FILL), DEVICE (cuda: solve on the GPU, reports peak VRAM), TRUEMAPS (solve with the compressed sensitivities that made the data instead of fitted maps), SLABCOV (share of FOVz excited, sharp edges; 0.9 as epi3D_sequence; 1 puts signal in the edge partitions), RY, RZ, PF, SHOTS override the protocol; WAV fixes the wavelet lambda (0: no wavelet solve); ITER the solve's iterations; START the conjugate-gradient start image's;
      NOISE (complex std relative to the 99th percentile coil-combined magnitude per k-space sample, 0),
      HELMET (helmet32.npz), THREADS, CGL2 (l2 floor of the CG start and PF fill), FIXSCALE=1 (every series frame solved with the first frame's data scalings, bartorch optim.data_scaling).
@@ -30,6 +30,7 @@ PROTOCOLS = {
     "caipi2mm": dict(fov=(180, 256, 256), matrix=(90, 128, 128), ry=2, rz=3, pf=1.0, shots=1, te=0.027, tr=0.037, flip=11.0, centre=(0, 0, 18), zgrid=180),
     "lam3d": dict(fov=(32, 216, 248), matrix=(40, 270, 310), ry=3, rz=2, pf=0.75, shots=1, te=0.028, tr=0.060, flip=15.0, centre=(0, 0, 5), zgrid=200),
     "col32": dict(fov=(25.6, 216, 248), matrix=(32, 432, 496), ry=4, rz=2, pf=0.75, shots=3, te=0.028, tr=0.060, flip=15.0, centre=(0, 0, 5), zgrid=200),
+    "col32lo": dict(fov=(25.6, 228, 260), matrix=(32, 114, 130), ry=4, rz=2, pf=0.75, shots=3, te=0.028, tr=0.060, flip=15.0, centre=(0, 0, 5), zgrid=200),
 }
 
 

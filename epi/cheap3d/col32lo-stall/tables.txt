@@ -1,0 +1,24 @@
+== a_noise0
+frame shot | played turn deg  fitted | turn ratio | played shift mm  fitted | shift ratio
+    1    1 |           0.500   0.434 |      0.869 |           0.559   0.521 |       0.932
+    1    2 |           1.000   0.930 |      0.930 |           1.118   1.054 |       0.943
+fit 0 (frame 0): residual 0.00586, 20.9 s
+fit 1 (frame 1): residual 0.00612, 158.5 s
+== b_noise002
+frame shot | played turn deg  fitted | turn ratio | played shift mm  fitted | shift ratio
+    1    1 |           0.500   0.039 |      0.077 |           0.559   0.116 |       0.207
+    1    2 |           1.000   0.041 |      0.041 |           1.118   0.269 |       0.241
+fit 0 (frame 0): residual 0.05797, 160.5 s
+fit 1 (frame 1): residual 0.05809, 142.9 s
+== c_lambda1e-1
+frame shot | played turn deg  fitted | turn ratio | played shift mm  fitted | shift ratio
+    1    1 |           0.500   0.803 |      1.606 |           0.559   0.289 |       0.516
+    1    2 |           1.000   0.227 |      0.227 |           1.118   0.120 |       0.107
+fit 0 (frame 0): residual 0.26078, 186.6 s
+fit 1 (frame 1): residual 0.26136, 141.0 s
+== d_fixedimage
+frame shot | played turn deg  fitted | turn ratio | played shift mm  fitted | shift ratio
+    1    1 |           0.500   0.498 |      0.996 |           0.559   0.553 |       0.989
+    1    2 |           1.000   0.997 |      0.997 |           1.118   1.108 |       0.991
+fit 0 (frame 0): residual 0.12105, 1.1 s
+fit 1 (frame 1): residual 0.12400, 2.2 s
