@@ -1,8 +1,6 @@
-2d hcp zf_hcp MAPS=sbref_prod NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-readout-pattern-1796647605
-3d caipi2mm zf_caipi2mm TEXTBOOK=0 NOISE=0.002 RZ=4 EPI_REF=claude/epi-readout-pattern-1796647605
-3d lam3d zf_lam3d TEXTBOOK=0 NOISE=0.002 EPI_REF=claude/epi-readout-pattern-1796647605
-3d col32 zf_col32 TEXTBOOK=0 NOISE=0.002 EPI_REF=claude/epi-readout-pattern-1796647605
-3d lam3d mg_lam3d TEXTBOOK=0 NOISE=0.002 PFFILL=margosian EPI_REF=claude/epi-readout-pattern-1796647605
-3d col32 mg_col32 TEXTBOOK=0 NOISE=0.002 PFFILL=margosian EPI_REF=claude/epi-readout-pattern-1796647605
-3d lam3d zf_lam3d_nf TEXTBOOK=0 NOISE=0 EPI_REF=claude/epi-readout-pattern-1796647605
-3d col32 zf_col32_nf TEXTBOOK=0 NOISE=0 EPI_REF=claude/epi-readout-pattern-1796647605
+2d hcp uf_hcp MAPS=sbref_prod NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/sense-unfold-1796650339
+3d caipi2mm uf_caipi2mm TEXTBOOK=0 NOISE=0.002 RZ=4 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/sense-unfold-1796650339
+3d lam3d uf_lam3d TEXTBOOK=0 NOISE=0.002 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/sense-unfold-1796650339
+3d col32 uf_col32 TEXTBOOK=0 NOISE=0.002 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/sense-unfold-1796650339
+3d lam3d uf_lam3d_nf TEXTBOOK=0 NOISE=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/sense-unfold-1796650339
+3d col32 uf_col32_nf TEXTBOOK=0 NOISE=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/sense-unfold-1796650339
