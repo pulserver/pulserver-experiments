@@ -1,6 +1,7 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Final EPI figure: the released chain (pulserver 0.4.62, bartorch 0.0.46) on the four fMRI protocols, noisy, still head.
-2d hcp final_hcp NOISE=0.002
-3d caipi2mm final_caipi2mm RZ=4 TEXTBOOK=0 NOISE=0.002
-3d lam3d final_lam3d TEXTBOOK=0 NOISE=0.002
-3d col32 final_col32 TEXTBOOK=0 NOISE=0.002
+# Final figure check: 2D HCP posterior blobs under noise and columnar outline in the difference: stronger Tikhonov weight.
+2d hcp final_hcp_l2e3x3 NOISE=0.002 L2=0.003
+2d hcp final_hcp_l2e2 NOISE=0.002 L2=0.01
+2d hcp final_hcp_clean NOISE=0
+3d col32 final_col32_l2e3x3 TEXTBOOK=0 NOISE=0.002 L2=0.003
+3d col32 final_col32_clean TEXTBOOK=0 NOISE=0
