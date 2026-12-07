@@ -1,3 +1,3 @@
-2d hcp chk_hcp_pf1 MAPS=sbref_prod NOISE=0 PF=1
+2d hcp chk_hcp_pf1 MAPS=sbref_prod NOISE=0 PFFULL=1
 3d lam3d chk_lam3d_pf1 TEXTBOOK=0 NOISE=0 L2=0.0001 PF=1
 3d col32 chk_col32_pf1 TEXTBOOK=0 NOISE=0 L2=0.0001 PF=1
