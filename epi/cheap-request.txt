@@ -1,4 +1,8 @@
-2d hcp pb_hcp_nf_snlinv MAPS=sbref_nlinv NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/sense-unfold-1796650339
-2d hcp pb_hcp_nf_snlinv_full MAPS=sbref_nlinv MAPOPT=size=full NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/sense-unfold-1796650339
-2d hcp pb_hcp_nf_sdrawn MAPS=sbref_drawn NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/sense-unfold-1796650339
-2d hcp pb_hcp_nf_os2 MAPS=sbref_prod OVERSAMPLE=2 NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=claude/sense-unfold-1796650339
+2d hcp pc_hcp_nf_eig05 MAPS=sbref_prod MAPCROP=0.5 NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=main
+2d hcp pc_hcp_nf_eig08 MAPS=sbref_prod MAPCROP=0.8 NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=main
+2d hcp pc_hcp_nf_eig09 MAPS=sbref_prod MAPCROP=0.9 NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=main
+2d hcp pc_hcp_nf_ecal MAPS=sbref_ecal MAPOPT=crop=0.8 NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=main
+2d hcp pc_hcp_nf_ecalsoft MAPS=sbref_ecal MAPOPT=crop=0.8,soft=1 NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=main
+2d hcp pc_hcp_nf_n48eig08 MAPS=sbref_nlinv MAPOPT=size=48 MAPCROP=0.8 NOISE=0 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=main
+2d hcp pc_hcp_eig08 MAPS=sbref_prod MAPCROP=0.8 NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=main
+2d hcp pc_hcp_prod MAPS=sbref_prod NOISE=0.002 TEXTBOOK=0 EPI_REF=claude/epi-sense-unfold-1796651000 BARTORCH_REF=main

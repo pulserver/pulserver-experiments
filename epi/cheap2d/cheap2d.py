@@ -32,7 +32,9 @@ env: DEVICE (cuda: solve on the GPU, reports peak VRAM), MAPS (nlinv: bartorch.a
      CAL (calibration lines, 24), NOISE (complex std per sample and physical coil, relative to the 99th percentile object
      magnitude, 0; calibration, SBRef and every scan replica draw their own), REPS (scan replicas, unchanged and changed, 1;
      above 2 the change render adds tSNR and Welch-t maps), OVERSAMPLE (object and coils on a grid that many times finer, the
-     k-space cropped to the protocol's, 1), MAPOPT (nlinv variant of the sbref arms: size=N|full, sobolev=W|none, newton=N),
+     k-space cropped to the protocol's, 1), MAPOPT (nlinv variant of the sbref arms: size=N|full, sobolev=W|none, newton=N;
+     MAPS=sbref_ecal: bartorch.tools.ecalib on the filled SBRef, crop=C, soft=1, calib=N), MAPCROP (maps set to zero where the
+     ESPIRiT eigenvalue of the band's SBRef, bartorch.tools.ecalib return_eigenvalues, is below it; sbref sources),
      TEXTBOOK=0 (skip the textbook row), HELMET (coils/helmet32.npz, written by coils/helmet.py), SPIRIT (POCS sweeps, 50), THREADS.
 """
 import json, os, sys, time, types
@@ -310,7 +312,7 @@ def main(name, pattern, out):
     calibration = calibration_k[:, :, cal].permute(1, 0, 2, 3).contiguous()   # (bands, coils, cal, ro)
     t = time.time()
     source = os.environ.get("MAPS", "nlinv")
-    maps, drawn = [], []
+    maps, drawn, filled = [], [], []
     for b in range(mb):
         k = torch.zeros(nvc, ny, nx, dtype=torch.complex64)
         k[:, cal] = calibration[b]
@@ -330,6 +332,7 @@ def main(name, pattern, out):
                 acquired = torch.zeros(ny, dtype=torch.bool)
                 acquired[torch.as_tensor(lines)] = True
                 kb = spirit_filled(kb, acquired, calibration[b], int(os.environ.get("SPIRIT", 50)))
+            filled.append(kb)
             coils = bt.fft(kb, (1, 2), inverse=True, unitary=True)
             drawn.append(coils / bt.rss(coils, (0,)).abs().clamp_min(1e-6))
             if source == "sbref_prod":                   # the production path: pulserver full_resolution_maps on the lattice lines
@@ -340,17 +343,31 @@ def main(name, pattern, out):
                 maps.append(torch.as_tensor(epi.full_resolution_maps(kl, kc, drawn[-1], "cpu")).reshape(kl.shape))
             elif source in ("sbref", "sbref_nlinv"):     # nlinv on them (pulserver epi_nlinv_estimate)
                 maps.append(nlinv_variant(kb))
+            elif source == "sbref_ecal":                 # ESPIRiT on them, MAPOPT crop=C (eigenvalue crop), soft=1 (Soft-SENSE)
+                opt = dict(item.split("=") for item in os.environ.get("MAPOPT", "crop=0.8").split(","))
+                m = bt.tools.ecalib(kb, maps=1, calib_size=int(opt.get("calib", cal_lines)), crop=float(opt.get("crop", 0.8)),
+                                    softsense=opt.get("soft") == "1")
+                maps.append(torch.as_tensor(m).reshape(kb.shape))
             else:                                        # sbref_drawn: their coil images over their RSS
                 maps.append(drawn[-1])
     maps = torch.stack(maps, 1).to(torch.complex64)                     # (coils, bands, pe, ro)
-    if source in ("sbref", "sbref_nlinv", "sbref_prod"):
+    crop = os.environ.get("MAPCROP")                    # maps set to zero where the ESPIRiT eigenvalue of the band's filled SBRef is below it
+    if crop:
+        for b, kb in enumerate(filled):
+            _, eig = bt.tools.ecalib(kb, maps=1, calib_size=cal_lines, return_eigenvalues=True)
+            eig = torch.as_tensor(eig).reshape(kb.shape[1:]).abs()
+            maps[:, b] *= (eig > float(crop)).to(maps.dtype)
+        extra_crop = f", maps cropped at eigenvalue {crop}"
+    else:
+        extra_crop = ""
+    if source in ("sbref", "sbref_nlinv", "sbref_prod", "sbref_ecal"):
         maps_render(name, p, slices, torch.stack(drawn, 1), maps, single, out + "_maps.png", os.environ.get("MAPOPT", "production"))
     if true_sens is not None:                           # the compressed sensitivities that made the data, unit RSS
         maps = (true_sens / true_sens.abs().square().sum(0).sqrt().clamp_min(1e-6)).to(torch.complex64)
     print(f"maps {time.time()-t:.0f} s", flush=True)
     full = bt.fft(single, (1,), unitary=True)                           # band axis encoded: partitions, noise-free
     truth = epi.sense_combined(full, maps)
-    extra = f", noise {noise:g}, {reps} replica(s), object x{over}"
+    extra = f", noise {noise:g}, {reps} replica(s), object x{over}{extra_crop}"
     mask = torch.zeros(mb, ny, nx, dtype=torch.bool)
     mask[torch.as_tensor(parts), torch.as_tensor(lines)] = True
     volume = full * mask[None]
