@@ -10,6 +10,7 @@ onto its GRE over the head. Axial plane through the deep grey nuclei, radiologic
 """
 import os
 import sys
+import textwrap
 
 import matplotlib
 import numpy as np
@@ -53,11 +54,13 @@ def main(out, *specs):
             ax[r, c].imshow(img, cmap="gray", vmin=0, vmax=top, interpolation="nearest")
             ax[r, c].set_xticks([]); ax[r, c].set_yticks([])
         ax[0, c].set_title(lab, fontsize=10)
-        ax[0, c].text(0.03, 0.97, "R", color="w", transform=ax[0, c].transAxes, va="top", fontsize=8)
-        ax[0, c].text(0.97, 0.97, "L", color="w", transform=ax[0, c].transAxes, va="top", ha="right", fontsize=8)
+        left, right = ("A", "P") if os.environ.get("VIEW") == "sagittal" else ("R", "L")      # sagittal columns run +y (posterior)
+        ax[0, c].text(0.03, 0.97, left, color="w", transform=ax[0, c].transAxes, va="top", fontsize=8)
+        ax[0, c].text(0.97, 0.97, right, color="w", transform=ax[0, c].transAxes, va="top", ha="right", fontsize=8)
     for r, lab in enumerate(("GRE ideal", "EPI", f"|EPI - GRE| x 5\n(brain, scalp {ERODE_MM:g} mm off)")):
         ax[r, 0].set_ylabel(lab, fontsize=10)
-    fig.suptitle(os.environ.get("TITLE", "2D HCP 1.6 mm MB5 x R2, 7 T: all effects and each effect left out"), fontsize=12)
+    fig.suptitle(textwrap.fill(os.environ.get("TITLE", "2D HCP 1.6 mm MB5 x R2, 7 T: all effects and each effect left out"),
+                              width=18 * max(len(data), 2)), fontsize=12)
     fig.tight_layout()
     fig.savefig(out, dpi=150)
     print("wrote", out, flush=True)
