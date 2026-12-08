@@ -1,2 +1,38 @@
 EPI TE 35.44 ms
 GRE TR 94.46 ms (the EPI's time between excitations)
+atoms 19977902 effects off: none
+FOV margin L-R: 18.8 / 18.8 mm
+FOV margin A-P: 16.8 / 18.8 mm
+simulated 10800 readouts in 26 s
+EPI_MAP_CROP None
+recon plugin PicsRecon
+pulserver.recon image corrections: Fermi k-space filter on; gradient nonlinearity correction off: the header states no gradient coil table (user parameter gradient_coefficients or gradientcoefficients or gradunwarp_coefficients or coeff_dat); N4 intensity correction of the magnitude on, 4 fitting levels
+pulserver.recon.gadgets readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+pulserver.recon slice 0, set 0: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 0; sources consulted: this unit: it holds no calibration readouts; this series, slice 0: no maps stored; this exam: no maps stored
+pulserver.recon Fermi k-space filter of a (40, 270, 310) image in 0.09 s
+pulserver.recon N4 receive field of slice 0, set 0, (40, 270, 310), estimated in 3.2 s
+RECON_STATS {'seconds': 247.1203229581006, 'peak_ram_mb': 3329.48046875, 'peak_vram_mb': 520.47265625}
+RESULT /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/lam3d_gre.npz {"seconds": 247.1203229581006, "peak_ram_mb": 3329.48046875, "peak_vram_mb": 520.47265625}
+	Command being timed: "python allfx.py lam3d /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/lam3d_gre"
+	User time (seconds): 576.23
+	System time (seconds): 57.83
+	Percent of CPU this job got: 190%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:32.33
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 21127944
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 83049
+	Minor (reclaiming a frame) page faults: 6971424
+	Voluntary context switches: 167476
+	Involuntary context switches: 4037
+	Swaps: 0
+	File system inputs: 13176
+	File system outputs: 4067576
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,46 +1,158 @@
-Traceback (most recent call last):
-  File "/home/local/IMAGO7/mcencini/epi3d-7t/allfx/exp/allfx.py", line 236, in <module>
-    main(sys.argv[1], sys.argv[2])
-  File "/home/local/IMAGO7/mcencini/epi3d-7t/allfx/exp/allfx.py", line 183, in main
-    epi = epi_chain(p)
-  File "/home/local/IMAGO7/mcencini/epi3d-7t/allfx/exp/allfx.py", line 84, in epi_chain
-    return sequences.epi3D_sequence(H.SYSTEM, fov_x=fx, fov_y=fy, fov_z=fz, n_x=nx, n_y=ny, n_z=nz, ry=p["ry"],
-  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/__init__.py", line 202, in __call__
-    return self.main(*args, **kwargs)
-  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/sequence/epi3D_sequence.py", line 561, in epi3d
-    *prescans, seq = _designed(system, **protocol, encode_sets=(0, 1))
-  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/sequence/epi3D_sequence.py", line 762, in _designed
-    trains[key] = sequences.EpiReadout3D(
-  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/_module.py", line 264, in __init__
-    self.init_module(*args, **kwargs)
-  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/readout/epi.py", line 507, in init_module
-    wait, pre_span, echo_time = solve_rephasing(
-  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/readout/_common.py", line 277, in solve_rephasing
-    delay = solve_delay(te, te_min, "TE", system)
-  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/readout/_common.py", line 108, in solve_delay
-    raise ValueError(
-ValueError: the requested TE of 28.000 ms is shorter than the 35.440 ms this readout can achieve
-Command exited with non-zero status 1
+EPI TE 35.44 ms
+atoms 21653252 effects off: none
+FOV margin L-R: 18.8 / 18.8 mm
+FOV margin A-P: 16.8 / 18.8 mm
+MOTIONSTART imaging at t0 = 36.663 s (chain file 3)
+simulated 6682 readouts in 333 s
+noise std 4.938e-10 (max|k| 2.710e-05, SNR 30)
+EPI_MAP_CROP None
+recon plugin EpiRecon, shot_motion=True
+pulserver.recon image corrections: Fermi k-space filter on; gradient nonlinearity correction off: the header states no gradient coil table (user parameter gradient_coefficients or gradientcoefficients or gradunwarp_coefficients or coeff_dat); N4 intensity correction of the magnitude on, 4 fitting levels
+pulserver.recon susceptibility field and unwarp weighted by echo_time 0.03544, t2star 0.028
+pulserver.recon.gadgets readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+pulserver.recon read-gradient delay of 10.50 us fitted to the odd/even phase; the ramp resampling delays the trajectory by it
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 1, slice 0, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 0, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 2, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 4, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 6, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 8, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 10, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 12, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 14, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 1, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 3, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 5, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 7, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 9, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 11, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 13, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 15, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 0, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 2, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 4, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 6, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 8, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 10, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 12, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 14, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 1, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 3, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 5, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 7, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 9, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 11, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 13, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 15, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 7, slice 0, scaled by 5.926 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon coil sensitivities of slice 0, set 0, estimated by on_gpu(voxel_mm=(0.7999999999999999, 0.8, 0.8)) from 1056 calibration readouts of encoding space 0, maps (12, 46, 270, 310), in 0.6 s
+pulserver.recon EPI unit solved by SENSE unfolding: aliasing sets of 12 voxels (periods (2, 6, 1))
+pulserver.recon Fermi k-space filter of a (40, 270, 310) image in 0.11 s
+pulserver.recon slice 0, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 0; sources consulted: this unit: it holds no calibration readouts; this series, slice 0: geometry.position differs: stored (-0.4000000059604645, 0.4000000059604645, 0.4000000059604645), this unit (-1.0, 1.0, -15.0) (estimated by on_gpu(voxel_mm=(0.7999999999999999, 0.8, 0.8)) from an unnamed measurement); this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.139, 0.140 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.139, 0.140 solved as one, in 0.64 s
+pulserver.recon slice 2, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 2; sources consulted: this unit: it holds no calibration readouts; this series, slice 2: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.146, 0.147 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.146, 0.147 solved as one, in 0.60 s
+pulserver.recon slice 4, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 4; sources consulted: this unit: it holds no calibration readouts; this series, slice 4: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.147, 0.148 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.147, 0.148 solved as one, in 0.52 s
+pulserver.recon slice 6, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 6; sources consulted: this unit: it holds no calibration readouts; this series, slice 6: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.139, 0.141 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.139, 0.141 solved as one, in 0.51 s
+pulserver.recon slice 8, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 8; sources consulted: this unit: it holds no calibration readouts; this series, slice 8: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.123, 0.124 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.123, 0.124 solved as one, in 0.54 s
+pulserver.recon slice 10, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 10; sources consulted: this unit: it holds no calibration readouts; this series, slice 10: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.115, 0.116 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.115, 0.116 solved as one, in 0.53 s
+pulserver.recon slice 12, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 12; sources consulted: this unit: it holds no calibration readouts; this series, slice 12: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.106, 0.107 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.106, 0.107 solved as one, in 0.64 s
+pulserver.recon slice 14, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 14; sources consulted: this unit: it holds no calibration readouts; this series, slice 14: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.102, 0.103 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.102, 0.103 solved as one, in 0.49 s
+pulserver.recon slice 1, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 1; sources consulted: this unit: it holds no calibration readouts; this series, slice 1: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.106, 0.109 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.106, 0.109 solved as one, in 0.48 s
+pulserver.recon slice 3, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 3; sources consulted: this unit: it holds no calibration readouts; this series, slice 3: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.122, 0.125 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.122, 0.125 solved as one, in 0.55 s
+pulserver.recon slice 5, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 5; sources consulted: this unit: it holds no calibration readouts; this series, slice 5: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.124, 0.126 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.124, 0.126 solved as one, in 0.47 s
+pulserver.recon slice 7, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 7; sources consulted: this unit: it holds no calibration readouts; this series, slice 7: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.124, 0.126 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.124, 0.126 solved as one, in 0.63 s
+pulserver.recon slice 9, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 9; sources consulted: this unit: it holds no calibration readouts; this series, slice 9: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.121, 0.122 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.121, 0.122 solved as one, in 0.61 s
+pulserver.recon slice 11, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 11; sources consulted: this unit: it holds no calibration readouts; this series, slice 11: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.122, 0.123 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.122, 0.123 solved as one, in 0.58 s
+pulserver.recon slice 13, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 13; sources consulted: this unit: it holds no calibration readouts; this series, slice 13: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.130, 0.131 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.130, 0.131 solved as one, in 0.59 s
+pulserver.recon slice 15, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 15; sources consulted: this unit: it holds no calibration readouts; this series, slice 15: no maps stored; this exam: no maps stored
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.132, 0.133 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.132, 0.133 solved as one, in 0.59 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.144, 0.144 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.144, 0.144 solved as one, in 0.69 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.148, 0.149 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.148, 0.149 solved as one, in 0.72 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.151, 0.152 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.151, 0.152 solved as one, in 0.62 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.144, 0.144 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.144, 0.144 solved as one, in 0.73 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.133, 0.134 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.133, 0.134 solved as one, in 0.64 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.129, 0.130 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.129, 0.130 solved as one, in 0.65 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.131, 0.132 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.131, 0.132 solved as one, in 0.63 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.126, 0.127 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.126, 0.127 solved as one, in 0.68 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.135, 0.136 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.135, 0.136 solved as one, in 0.69 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.139, 0.140 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.139, 0.140 solved as one, in 0.66 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.139, 0.140 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.139, 0.140 solved as one, in 0.64 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.139, 0.140 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.139, 0.140 solved as one, in 0.68 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.133, 0.134 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.133, 0.134 solved as one, in 0.73 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.137, 0.138 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.137, 0.138 solved as one, in 0.67 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.141, 0.142 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.141, 0.142 solved as one, in 0.67 s
+pulserver.recon shot phases of a unit of 3 shots fitted against a search of constant shot phases: data residual 0.140, 0.141 solved as one
+pulserver.recon shot phases of a unit of 3 shots kept, fitted against a search of constant shot phases: data residual 0.140, 0.141 solved as one, in 0.73 s
+pulserver.recon susceptibility displacement field of a stack of 16 planes (16, 108, 124) estimated in 0.37 s against its field pair
+pulserver.recon susceptibility distortion of a (40, 270, 310) image corrected by the stack's displacement field
+pulserver.recon N4 receive field of slice 0, set 0, (40, 270, 310), estimated in 4.5 s
+RECON_STATS {'seconds': 36.80948751303367, 'peak_ram_mb': 2279.55859375, 'peak_vram_mb': 1725.556640625}
+RESULT /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/lam3d_epi.npz {"seconds": 36.80948751303367, "peak_ram_mb": 2279.55859375, "peak_vram_mb": 1725.556640625}
 	Command being timed: "python allfx.py lam3d /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/lam3d_epi"
-	User time (seconds): 8.24
-	System time (seconds): 0.30
-	Percent of CPU this job got: 324%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.63
+	User time (seconds): 1117.53
+	System time (seconds): 668.70
+	Percent of CPU this job got: 388%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 7:40.32
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 758944
+	Maximum resident set size (kbytes): 25861396
 	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 147065
-	Voluntary context switches: 223
-	Involuntary context switches: 113
+	Major (requiring I/O) page faults: 2848688
+	Minor (reclaiming a frame) page faults: 6709301
+	Voluntary context switches: 201915
+	Involuntary context switches: 19271
 	Swaps: 0
-	File system inputs: 0
-	File system outputs: 16
+	File system inputs: 40776
+	File system outputs: 24082416
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0
 	Page size (bytes): 4096
-	Exit status: 1
+	Exit status: 0
