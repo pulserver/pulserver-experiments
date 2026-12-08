@@ -83,7 +83,7 @@ def epi_chain(p):
     fz, fy, fx = (1e-3 * v for v in p["fov"])
     nz, ny, nx = p["matrix"]
     return sequences.epi3D_sequence(H.SYSTEM, fov_x=fx, fov_y=fy, fov_z=fz, n_x=nx, n_y=ny, n_z=nz, ry=p["ry"],
-                                    rz=p["rz"], partial_fourier_y=p["pf"], n_shots=p["shots"], te=p["te"],
+                                    rz=p["rz"], partial_fourier_y=float(os.environ.get("PF", p["pf"])), n_shots=p["shots"], te=None if os.environ.get("TEMIN") else p["te"],
                                     flip_angle_deg=p["flip"], excitation="spsp", n_frames=1)
 
 

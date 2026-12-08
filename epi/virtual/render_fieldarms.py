@@ -23,7 +23,8 @@ from squeeze import head, scale  # noqa: E402
 def fields(prefix, out, title):
     d = np.load(prefix + "_fitted_field.npz", allow_pickle=True)
     f, t = d["fitted"], d["true"]
-    mask = d["image"] > 0.1 * np.percentile(d["image"], 99)
+    mag = np.pad(d["image"], [(0, a - b) for a, b in zip(f.shape, d["image"].shape)], mode="edge")
+    mask = mag > 0.1 * np.percentile(mag, 99)
     lim = np.percentile(np.abs(np.r_[f[mask], t[mask]]), 99)
     planes = [("plane z mid", lambda a: a[a.shape[0] // 2]), ("plane rows mid", lambda a: a[:, a.shape[1] // 2]),
               ("plane cols mid", lambda a: a[:, :, a.shape[2] // 2])]

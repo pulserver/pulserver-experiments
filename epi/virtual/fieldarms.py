@@ -70,7 +70,9 @@ def main(run, epi_npz, protocol, arm, prefix):
         fitted = np.asarray(estimate(image, reverse, voxel, device, **jac))
         record.update(fitted=fitted, image=np.abs(np.asarray(image)), mm_per_hz=mm_per_hz)
         if T is not None and T.shape[0] == fitted.shape[0]:
-            mask = np.abs(np.asarray(image)) > 0.1 * np.percentile(np.abs(np.asarray(image)), 99)
+            mag = np.abs(np.asarray(image))
+            mag = np.pad(mag, [(0, f - m) for f, m in zip(fitted.shape, mag.shape)], mode="edge")   # field on PE edges: n + 1
+            mask = mag > 0.1 * np.percentile(mag, 99)
             best = None
             # the pair's stack may hold a row or column more than the image grid: pad the true field at either end
             pads = [(a, b) for a in range(fitted.shape[1] - T.shape[1] + 1) for b in range(fitted.shape[2] - T.shape[2] + 1)]
