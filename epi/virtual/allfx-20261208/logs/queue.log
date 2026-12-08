@@ -38,3 +38,11 @@
 === col32_epi exit 0 19:13:20 smi_peak_MiB 28051
 === col32 rendered rc=0 19:13:32
 === caipi2mm_epi start 19:13:32 
+=== caipi2mm_epi exit 0 20:38:48 smi_peak_MiB 24995
+=== caipi2mm rendered rc=0 20:38:56
+=== QUEUE3 DONE 20:38:56
+=== lam3d_gre start 20:39:04 
+=== lam3d_gre exit 1 20:40:01 smi_peak_MiB 271
+=== lam3d rendered rc=1 20:40:01
+=== QUEUE4 DONE 20:40:01
+=== col32_epi_nomotion start 20:40:30 NOMOTION=1

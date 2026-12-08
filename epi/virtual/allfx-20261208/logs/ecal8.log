@@ -1,0 +1,6 @@
+== /home/local/IMAGO7/mcencini/epi3d-7t/btplain/venv start 19:12:46
+bartorch 0.0.49 no cuda13
+== rc=124 wall 1800 s
+== /home/local/IMAGO7/mcencini/epi3d-7t/allfx/venv start 19:42:46
+bartorch 0.0.49 cuda13
+== rc=124 wall 1801 s
