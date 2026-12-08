@@ -8,6 +8,7 @@ hold and the EPI suppresses, are left out, so what remains is the brain's error.
 scale of the first column's GRE, divided by that column's own GRE N4 receive field; each EPI is scaled (no shift)
 onto its GRE over the head. Axial plane through the deep grey nuclei, radiological (patient right on the left).
 """
+import os
 import sys
 
 import matplotlib
@@ -21,6 +22,7 @@ from pulserver.recon._correct import receive_field  # noqa: E402
 from render08 import views, volume  # noqa: E402
 
 ERODE_MM = float(__import__("os").environ.get("ERODE_MM", 6.0))
+# VIEW: axial (default), or for a 3D protocol sagittal or coronal (render08.views); TITLE: the figure's title
 
 
 def arm(gre_path, epi_path):
@@ -29,8 +31,9 @@ def arm(gre_path, epi_path):
     head = G > 0.08 * np.percentile(G, 99)
     E = E * float((E[head] @ G[head]) / (E[head] @ E[head]))
     z0 = float(dg["dgn_z"]) - float(dg["centre_z"])
-    (_, g), = views(G, z, y, x, z0, False)
-    (_, e), = views(E, z, y, x, z0, False)
+    view = os.environ.get("VIEW", "axial")
+    g = dict(views(G, z, y, x, z0, len(z) > 8))[view]
+    e = dict(views(E, z, y, x, z0, len(z) > 8))[view]
     field = receive_field(g)
     field = np.ones_like(g) if field is None else np.maximum(field, 0.2)
     g, e = g / field, e / field
@@ -54,7 +57,7 @@ def main(out, *specs):
         ax[0, c].text(0.97, 0.97, "L", color="w", transform=ax[0, c].transAxes, va="top", ha="right", fontsize=8)
     for r, lab in enumerate(("GRE ideal", "EPI", f"|EPI - GRE| x 5\n(brain, scalp {ERODE_MM:g} mm off)")):
         ax[r, 0].set_ylabel(lab, fontsize=10)
-    fig.suptitle("2D HCP 1.6 mm MB5 x R2, 7 T: all effects and each effect left out", fontsize=12)
+    fig.suptitle(os.environ.get("TITLE", "2D HCP 1.6 mm MB5 x R2, 7 T: all effects and each effect left out"), fontsize=12)
     fig.tight_layout()
     fig.savefig(out, dpi=150)
     print("wrote", out, flush=True)

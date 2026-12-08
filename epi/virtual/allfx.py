@@ -20,7 +20,7 @@ from the raw MRD by ``pulserver.recon.handlers.epi.EpiRecon`` at its defaults. E
 Leave-one-out switches (each drops one effect; the GRE ideal follows the field switches): ``NOMOTION``, ``NOPHYSIO``,
 ``NOGIRF``, ``NOFAT`` (scalp fat removed, as in the ideal), ``PLAINFIELD`` (BrainWeb's own susceptibility field,
 no cavities, no shim); ``ONLYNOISE`` turns every effect off but the noise (no field, fat, B1+ map, gradient
-errors, motion or physiology).
+errors, motion or physiology); ``NONOISE`` leaves the noise out.
 
 col32 is reconstructed with the shot-pose fit off (``EpiRecon(shot_motion=False)``); every other protocol at the
 plugin's defaults.
@@ -187,7 +187,7 @@ def main(name, out):
     seqs = gre_chain(p, te, epi) if gre else epi
     t = tissue(p, gre)
     print("atoms", len(t.positions), "effects off:", [k for k in ("NOMOTION", "NOPHYSIO", "NOGIRF", "NOFAT", "PLAINFIELD",
-                                                             "ONLYNOISE") if os.environ.get(k)] or "none", flush=True)
+                                                             "ONLYNOISE", "NONOISE") if os.environ.get(k)] or "none", flush=True)
     fov_guard(p, t)
     work = Path(H.tempfile.mkdtemp(dir=H.ROOT))
     seq, scan, did = H.design(seqs, work)
@@ -203,7 +203,7 @@ def main(name, out):
     sim_s = time.perf_counter() - t0
     print(f"simulated {len(readouts)} readouts in {sim_s:.0f} s", flush=True)
     std = 0.0
-    if not gre:
+    if not gre and not os.environ.get("NONOISE"):
         kmax = max(float(np.abs(r).max()) for r in readouts)
         std = kmax / (np.sqrt(grid_voxels(p)) * float(os.environ.get("SNR", 30.0)))
         noise = virtual.ReceiveNoise.of_tissue(t, std, seed=int(os.environ.get("SEED", 0)))
@@ -216,6 +216,18 @@ def main(name, out):
     # 0.0.49's ecalib eigenvalue map did not finish in 20 CPU-minutes even on (12, 16, 64, 64); the 3D 2 mm recon hung there)
     E.EPI_MAP_CROP = float(os.environ["MAPCROP"]) if os.environ.get("MAPCROP") else None
     print(f"EPI_MAP_CROP {E.EPI_MAP_CROP}", flush=True)
+    # NLINVGPU (default on): the 3D calibration maps (epi_nlinv_estimate) fitted on the GPU (BART nlinv -g); on
+    # aleatico2's CPU the 3D BART fit took most of an 80-minute recon (8 Dec)
+    if os.environ.get("NLINVGPU", "1") == "1" and os.environ.get("DEVICE", "cpu").startswith("cuda"):
+        import torch
+        _estimate = E.epi_nlinv_estimate
+
+        def on_gpu(kspace, *a, **k):
+            back = kspace.device if isinstance(kspace, torch.Tensor) else None
+            maps = _estimate(torch.as_tensor(kspace).to("cuda"), *a, **k)
+            return maps.to(back) if back is not None and isinstance(maps, torch.Tensor) else (
+                maps.cpu().numpy() if isinstance(maps, torch.Tensor) else maps)
+        E.epi_nlinv_estimate = on_gpu
     plugin = pics.PicsRecon() if gre else E.EpiRecon(shot_motion=p.get("shot_motion", True))
     print(f"recon plugin {type(plugin).__name__}" + ("" if gre else f", shot_motion={plugin.shot_motion}"), flush=True)
     images, seconds = H.recon(plugin, raw, seq)

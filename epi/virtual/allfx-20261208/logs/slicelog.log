@@ -1,0 +1,7 @@
+readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+RECON_STATS {'seconds': 286.9946114269551, 'peak_ram_mb': 5720.234375, 'peak_vram_mb': None}
+recon wall 287 s
+HEADER slice counts per space (_slice_counts): {0: 1, 1: 1, 2: 90, 3: 90, 4: 90, 5: 90, 6: 1, 7: 1}
+readouts through CompressChannels per space: {1: 192, 0: 1024, 3: 540, 2: 11520, 5: 540, 4: 11430, 7: 75, 6: 1600} total 26921
+calibration readouts carry (space, slice): [(0, 0), (1, 0)] ... distinct 2
+coil-compression basis first set after readout 25251

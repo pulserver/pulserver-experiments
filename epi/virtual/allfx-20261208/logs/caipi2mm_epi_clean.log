@@ -1,0 +1,584 @@
+EPI TE 27.00 ms
+atoms 12529188 effects off: ['ONLYNOISE', 'NONOISE']
+FOV margin L-R: 38.0 / 38.0 mm
+FOV margin A-P: 21.0 / 19.0 mm
+simulated 26921 readouts in 26 s
+EPI_MAP_CROP None
+recon plugin EpiRecon, shot_motion=True
+pulserver.recon image corrections: Fermi k-space filter on; gradient nonlinearity correction off: the header states no gradient coil table (user parameter gradient_coefficients or gradientcoefficients or gradunwarp_coefficients or coeff_dat); N4 intensity correction of the magnitude on, 4 fitting levels
+pulserver.recon susceptibility field and unwarp weighted by echo_time 0.027, t2star 0.028
+pulserver.recon.gadgets readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+pulserver.recon read-gradient delay of 0.00 us fitted to the odd/even phase; the ramp resampling delays the trajectory by it
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 1, slice 0, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 0, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 2, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 4, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 6, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 8, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 10, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 12, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 14, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 16, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 18, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 20, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 22, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 24, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 26, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 28, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 30, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 32, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 34, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 36, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 38, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 40, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 42, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 44, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 46, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 48, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 50, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 52, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 54, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 56, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 58, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 60, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 62, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 64, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 66, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 68, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 70, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 72, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 74, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 76, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 78, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 80, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 82, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 84, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 86, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 88, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 1, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 3, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 5, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 7, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 9, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 11, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 13, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 15, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 17, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 19, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 21, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 23, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 25, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 27, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 29, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 31, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 33, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 35, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 37, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 39, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 41, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 43, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 45, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 47, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 49, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 51, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 53, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 55, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 57, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 59, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 61, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 63, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 65, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 67, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 69, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 71, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 73, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 75, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 77, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 79, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 81, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 83, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 85, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 87, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 89, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 0, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 2, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 4, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 6, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 8, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 10, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 12, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 14, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 16, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 18, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 20, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 22, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 24, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 26, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 28, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 30, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 32, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 34, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 36, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 38, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 40, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 42, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 44, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 46, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 48, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 50, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 52, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 54, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 56, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 58, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 60, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 62, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 64, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 66, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 68, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 70, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 72, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 74, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 76, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 78, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 80, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 82, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 84, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 86, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 88, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 1, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 3, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 5, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 7, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 9, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 11, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 13, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 15, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 17, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 19, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 21, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 23, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 25, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 27, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 29, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 31, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 33, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 35, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 37, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 39, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 41, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 43, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 45, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 47, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 49, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 51, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 53, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 55, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 57, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 59, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 61, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 63, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 65, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 67, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 69, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 71, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 73, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 75, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 77, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 79, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 81, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 83, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 85, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 87, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 89, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 7, slice 0, scaled by 4.355 to the train's echo time, and removed from its readouts in a 3D encoding space
+pulserver.recon coil sensitivities of slice 0, set 0, estimated by on_gpu(voxel_mm=(2.0, 2.0, 2.0)) from 1024 calibration readouts of encoding space 0, maps (12, 102, 128, 128), in 0.4 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.139, 0.168 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.139, 0.168 solved as one, in 0.47 s
+pulserver.recon Fermi k-space filter of a (128, 128) image in 0.00 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.160, 0.161 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.160, 0.161 solved as one, in 0.38 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.079, 0.080 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.079, 0.080 solved as one, in 0.32 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.086, 0.086 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.086, 0.086 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.066, 0.066 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.066, 0.066 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.069, 0.069 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.069, 0.069 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.074, 0.074 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.074, 0.074 solved as one, in 0.28 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.059, 0.059 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.059, 0.059 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.048, 0.048 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.048, 0.048 solved as one, in 0.28 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.046, 0.046 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.046, 0.046 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.041, 0.041 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.041, 0.041 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.045, 0.045 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.045, 0.045 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.046, 0.046 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.046, 0.046 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.050, 0.050 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.050, 0.050 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.051, 0.051 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.051, 0.051 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.049, 0.049 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.049, 0.049 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.046, 0.046 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.046, 0.046 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.043, 0.043 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.043, 0.043 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.041, 0.041 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.041, 0.041 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.40 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.035, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.035, 0.036 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.035, 0.035 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.035, 0.035 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one, in 0.28 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one, in 0.28 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one, in 0.28 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one, in 0.28 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.046, 0.046 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.046, 0.046 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.053, 0.053 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.053, 0.053 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.077, 0.077 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.077, 0.077 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.254, 0.254 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.254, 0.254 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.154, 0.154 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.154, 0.154 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.100, 0.100 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.100, 0.100 solved as one, in 0.32 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.103, 0.104 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.103, 0.104 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.170, 0.170 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.170, 0.170 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.113, 0.113 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.113, 0.113 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.092, 0.092 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.092, 0.092 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.075, 0.075 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.075, 0.075 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.062, 0.062 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.062, 0.062 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.074, 0.074 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.074, 0.074 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.076, 0.076 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.076, 0.076 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.049, 0.049 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.049, 0.049 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.049, 0.049 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.049, 0.049 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.047, 0.047 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.047, 0.047 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.046, 0.046 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.046, 0.046 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.051, 0.051 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.051, 0.051 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.048, 0.048 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.048, 0.048 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.045, 0.045 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.045, 0.045 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.040 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.40 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.035, 0.035 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.035, 0.035 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.32 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one, in 0.32 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.041, 0.041 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.041, 0.041 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.043, 0.043 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.043, 0.043 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.049, 0.049 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.049, 0.049 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.063, 0.063 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.063, 0.063 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.102, 0.102 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.102, 0.102 solved as one, in 0.31 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.122, 0.122 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.122, 0.122 solved as one, in 0.29 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.128, 0.128 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.128, 0.128 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.097, 0.097 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.097, 0.097 solved as one, in 0.49 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.098, 0.098 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.098, 0.098 solved as one, in 0.30 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.140, 0.167 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.140, 0.167 solved as one, in 0.45 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.162, 0.163 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.162, 0.163 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.081, 0.081 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.081, 0.081 solved as one, in 0.37 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.091, 0.091 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.091, 0.091 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.069, 0.069 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.069, 0.069 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.072, 0.072 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.072, 0.072 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.077, 0.077 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.077, 0.077 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.061, 0.061 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.061, 0.061 solved as one, in 0.37 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.050, 0.050 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.050, 0.050 solved as one, in 0.46 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.048, 0.048 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.048, 0.048 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.042, 0.043 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.042, 0.043 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.046, 0.046 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.046, 0.046 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.047, 0.048 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.047, 0.048 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.051, 0.051 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.051, 0.051 solved as one, in 0.41 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.053, 0.053 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.053, 0.053 solved as one, in 0.39 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.053, 0.053 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.053, 0.053 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one, in 0.37 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.050, 0.050 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.050, 0.050 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.047, 0.047 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.047, 0.047 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.044, 0.044 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.044, 0.044 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.041, 0.041 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.041, 0.041 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one, in 0.38 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.044, 0.044 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.044, 0.044 solved as one, in 0.43 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.047, 0.047 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.047, 0.047 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.055, 0.055 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.055, 0.055 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.079, 0.079 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.079, 0.079 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.258, 0.258 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.258, 0.258 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.157, 0.157 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.157, 0.157 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.107, 0.107 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.107, 0.107 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.108, 0.108 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.108, 0.108 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.172, 0.172 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.172, 0.172 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.114, 0.115 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.114, 0.115 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.095, 0.095 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.095, 0.095 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.079, 0.079 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.079, 0.079 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.065, 0.065 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.065, 0.065 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.077, 0.077 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.077, 0.077 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.078, 0.078 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.078, 0.078 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.051, 0.051 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.051, 0.051 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.051, 0.051 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.051, 0.051 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.044, 0.044 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.044, 0.044 solved as one, in 0.37 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.043, 0.044 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.043, 0.044 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.048, 0.048 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.048, 0.048 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.048, 0.048 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.048, 0.048 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.054, 0.054 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.054, 0.054 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.053, 0.053 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.053, 0.053 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.053, 0.053 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.053, 0.053 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.052, 0.052 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.049, 0.049 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.049, 0.049 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.045, 0.045 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.045, 0.045 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.044, 0.044 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.044, 0.044 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.041, 0.041 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.041, 0.041 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one, in 0.44 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.036, 0.036 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one, in 0.36 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.041, 0.041 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.041, 0.041 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.040 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.038, 0.038 solved as one, in 0.33 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.037, 0.037 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.039, 0.039 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.040, 0.041 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.040, 0.041 solved as one, in 0.37 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.042, 0.042 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.045, 0.045 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.045, 0.045 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.050, 0.050 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.050, 0.050 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.065, 0.065 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.065, 0.065 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.104, 0.104 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.104, 0.104 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.123, 0.123 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.123, 0.123 solved as one, in 0.34 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.134, 0.134 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.134, 0.134 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.103, 0.103 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.103, 0.103 solved as one, in 0.54 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.102, 0.102 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.102, 0.102 solved as one, in 0.41 s
+pulserver.recon EPI unit solved by conjugate gradients: aliasing sets of 408 voxels (periods (102, 4, 1)) exceed max_set=160
+pulserver.recon susceptibility displacement field of a stack of 90 planes (90, 128, 128) estimated in 0.64 s against its field pair
+pulserver.recon susceptibility distortion of a (90, 128, 128) image corrected by the stack's displacement field
+pulserver.recon N4 receive field of slice 0, set 0, (90, 128, 128), estimated in 3.8 s
+RECON_STATS {'seconds': 92.93629649095237, 'peak_ram_mb': 4651.83984375, 'peak_vram_mb': 2321.9150390625}
+RESULT /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/caipi2mm_epi_clean.npz {"seconds": 92.93629649095237, "peak_ram_mb": 4651.83984375, "peak_vram_mb": 2321.9150390625}
+	Command being timed: "python allfx.py caipi2mm /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/caipi2mm_epi_clean"
+	User time (seconds): 1197.86
+	System time (seconds): 34.59
+	Percent of CPU this job got: 694%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:57.34
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9187408
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 60786
+	Minor (reclaiming a frame) page faults: 4417804
+	Voluntary context switches: 235730
+	Involuntary context switches: 8494
+	Swaps: 0
+	File system inputs: 105504
+	File system outputs: 4042568
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
