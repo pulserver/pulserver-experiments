@@ -56,7 +56,7 @@ def true_hz(p, epi_npz):
 
 def main(run, epi_npz, protocol, arm, prefix):
     p = allfx.PROTOCOLS[protocol]
-    E.EPI_MAP_CROP = None
+    E.EPI_MAP_CROP = float(os.environ["MAPCROP"]) if os.environ.get("MAPCROP") else None
     record = {}
     T = None
     if arm == "true" or os.environ.get("TRUEFIELD", "1") == "1":
@@ -69,15 +69,19 @@ def main(run, epi_npz, protocol, arm, prefix):
         mm_per_hz = recon.pair_geometry.pair_mm_per_hz(1e3 * float(space.recon_fov[-2]))
         fitted = np.asarray(estimate(image, reverse, voxel, device, **jac))
         record.update(fitted=fitted, image=np.abs(np.asarray(image)), mm_per_hz=mm_per_hz)
-        if T is not None and T.shape == fitted.shape:
+        if T is not None and T.shape[0] == fitted.shape[0]:
             mask = np.abs(np.asarray(image)) > 0.1 * np.percentile(np.abs(np.asarray(image)), 99)
             best = None
-            for name, flip in (("none", lambda a: a), ("rows", lambda a: a[:, ::-1]), ("cols", lambda a: a[:, :, ::-1]),
-                               ("both", lambda a: a[:, ::-1, ::-1])):
-                cand = flip(T) * mm_per_hz
-                cc = np.corrcoef(cand[mask], fitted[mask])[0, 1]
-                if best is None or cc > best[0]:
-                    best = (cc, name, cand)
+            # the pair's stack may hold a row or column more than the image grid: pad the true field at either end
+            pads = [(a, b) for a in range(fitted.shape[1] - T.shape[1] + 1) for b in range(fitted.shape[2] - T.shape[2] + 1)]
+            for (pr, pc) in pads:
+                Tp = np.pad(T, ((0, 0), (pr, fitted.shape[1] - T.shape[1] - pr), (pc, fitted.shape[2] - T.shape[2] - pc)), mode="edge")
+                for name, flip in (("none", lambda a: a), ("rows", lambda a: a[:, ::-1]), ("cols", lambda a: a[:, :, ::-1]),
+                                   ("both", lambda a: a[:, ::-1, ::-1])):
+                    cand = flip(Tp) * mm_per_hz
+                    cc = np.corrcoef(cand[mask], fitted[mask])[0, 1]
+                    if best is None or cc > best[0]:
+                        best = (cc, f"{name}, pad {pr},{pc}", cand)
             record.update(true=best[2], flip=best[1], corr=best[0])
             print(f"pair mm/Hz {mm_per_hz:.4f}; true field orientation '{best[1]}', correlation with the fitted {best[0]:.3f}; "
                   f"fitted rms {np.sqrt(np.mean(fitted[mask] ** 2)):.2f} mm, true rms {np.sqrt(np.mean(best[2][mask] ** 2)):.2f} mm", flush=True)

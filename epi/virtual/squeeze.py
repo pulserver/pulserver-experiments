@@ -54,16 +54,22 @@ def main(gre, epi, out, title):
     for name, axis, c in (("x (L-R, PE)", 1, x), ("y (A-P, read)", 0, y)):
         print(f"mid-axial {name}: GRE {extent(mg[k], c, axis):.1f} mm, EPI {extent(me[k], c, axis):.1f} mm; "
               f"profile scale {scale(mg[k], me[k], axis):.3f}", flush=True)
-    gv, ev, mv = views(G, z, y, x, z[k], True), views(E, z, y, x, z[k], True), views(mg.astype(float), z, y, x, z[k], True)
-    fig, ax = plt.subplots(2, 3, figsize=(13, 8.5))
+    a = float((E[mg] @ G[mg]) / (E[mg] @ E[mg]))       # EPI scaled (no shift) onto the GRE over the head
+    gv, ev, mv = views(G, z, y, x, z[k], True), views(a * E, z, y, x, z[k], True), views(mg.astype(float), z, y, x, z[k], True)
+    rows = 3 if os.environ.get("DIFF", "1") == "1" else 2
+    fig, ax = plt.subplots(rows, 3, figsize=(13, 4.25 * rows))
     for c, ((name, g), (_, e), (_, m)) in enumerate(zip(gv, ev, mv)):
         asp = 1.0 if name == "axial" else abs(z[1] - z[0]) / abs(y[1] - y[0])
-        for r, img in enumerate((g, e)):
-            ax[r, c].imshow(img, cmap="gray", vmin=0, vmax=np.percentile(img, 99.5), aspect=asp, interpolation="nearest")
-            ax[r, c].contour(m, levels=[0.5], colors="r", linewidths=0.7)
+        top = np.percentile(g, 99.5)
+        for r, img in enumerate((g, e, 5 * np.abs(e - g))[:rows]):
+            ax[r, c].imshow(img, cmap="gray", vmin=0, vmax=top, aspect=asp, interpolation="nearest")
+            if r < 2:
+                ax[r, c].contour(m, levels=[0.5], colors="r", linewidths=0.7)
             ax[r, c].set_xticks([]); ax[r, c].set_yticks([])
         ax[0, c].set_title(name)
     ax[0, 0].set_ylabel("GRE ideal"); ax[1, 0].set_ylabel("EPI (red: GRE head outline)")
+    if rows == 3:
+        ax[2, 0].set_ylabel("|EPI - GRE| x 5 (same scale)")
     fig.suptitle(title); fig.tight_layout(); fig.savefig(out, dpi=140); print("wrote", out)
 
 

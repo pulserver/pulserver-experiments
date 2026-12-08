@@ -1,0 +1,30 @@
+readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+RECON_STATS {'seconds': 264.86771824699827, 'peak_ram_mb': 2497.8984375, 'peak_vram_mb': None}
+recon wall 265 s
+HEADER slice counts per space (_slice_counts): {0: 1, 1: 1, 2: 90, 3: 90, 4: 90, 5: 90, 6: 1, 7: 1}
+readouts through CompressChannels per space: {1: 192, 0: 1024, 3: 540, 2: 11520, 5: 540, 4: 11430, 7: 75, 6: 1600} total 26921
+calibration readouts carry (space, slice): [(0, 0), (1, 0)] ... distinct 2
+coil-compression basis first set after readout 1221
+	Command being timed: "timeout 3000 python ../slicelog.py runs/tmp1dmpnrmc"
+	User time (seconds): 1789.37
+	System time (seconds): 166.21
+	Percent of CPU this job got: 730%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:27.76
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3195848
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 69
+	Minor (reclaiming a frame) page faults: 82601474
+	Voluntary context switches: 236024
+	Involuntary context switches: 30796
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 96
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
