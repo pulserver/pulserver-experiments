@@ -1,0 +1,27 @@
+readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+true field grid None vs the pair stack (90, 129, 128)
+RECON_STATS {'seconds': 270.67300278600305, 'peak_ram_mb': 2488.78515625, 'peak_vram_mb': None}
+fitted: recon 271 s -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/caipi2mm_crop212.npz
+	Command being timed: "python fieldarms.py runs/tmpnh4wzjrp /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/caipi2mm_epi.npz caipi2mm fitted /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/caipi2mm_crop212"
+	User time (seconds): 3030.81
+	System time (seconds): 295.11
+	Percent of CPU this job got: 1203%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:36.42
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3187116
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 158
+	Minor (reclaiming a frame) page faults: 99312549
+	Voluntary context switches: 298581
+	Involuntary context switches: 10587
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 45800
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

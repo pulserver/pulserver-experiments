@@ -1,0 +1,5 @@
+true field binned in 9 s
+readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+pair mm/Hz 0.0768; true field orientation 'rows, pad 0,0', correlation with the fitted 0.258; fitted rms 8.83 mm, true rms 8.48 mm
+RECON_STATS {'seconds': 80.62433214392513, 'peak_ram_mb': 2395.0, 'peak_vram_mb': 724.125}
+fitted: recon 81 s -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/caipi2mm_field_fitted.npz

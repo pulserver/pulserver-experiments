@@ -24,6 +24,9 @@ from pulserver.recon.handlers import epi as E  # noqa: E402
 
 def main(run, ref, mode, prefix):
     E.EPI_MAP_CROP = None
+    if os.environ.get("PFFILL"):                       # partial-Fourier fill of the linear solve (pulserver PARTIAL_FOURIER_FILL)
+        E.PARTIAL_FOURIER_FILL = os.environ["PFFILL"]
+    print("PARTIAL_FOURIER_FILL", E.PARTIAL_FOURIER_FILL, flush=True)
     caught = {}
     shots = E.EpiRecon._shot_phases
 

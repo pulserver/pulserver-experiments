@@ -1,0 +1,34 @@
+/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/_events.py:239: UserWarning: calc_rf_bandwidth(): a ppm offset is read against the gamma and B0 of the default system
+  return _raised(function(*lowered_args, **lowered_kwargs))
+readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+slice 0, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 0; sources consulted: this unit: it holds no calibration readouts; this series, slice 0: geometry.position differs: stored (-0.800000011920929, 0.800000011920929, -54.400001525878906), this unit (-1.0074074268341064, 1.0064516067504883, -54.400001525878906) (estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from an unnamed measurement); this exam: no maps stored
+slice 2, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 2; sources consulted: this unit: it holds no calibration readouts; this series, slice 2: geometry.position differs: stored (-0.800000011920929, 0.800000011920929, 0.0), this unit (-1.0074074268341064, 1.0064516067504883, 0.0) (estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from an unnamed measurement); this exam: no maps stored
+slice 4, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 4; sources consulted: this unit: it holds no calibration readouts; this series, slice 4: geometry.position differs: stored (-0.800000011920929, 0.800000011920929, 54.400001525878906), this unit (-1.0074074268341064, 1.0064516067504883, 54.400001525878906) (estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from an unnamed measurement); this exam: no maps stored
+slice 1, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 1; sources consulted: this unit: it holds no calibration readouts; this series, slice 1: geometry.position differs: stored (-0.800000011920929, 0.800000011920929, -27.200000762939453), this unit (-1.0074074268341064, 1.0064516067504883, -27.200000762939453) (estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from an unnamed measurement); this exam: no maps stored
+slice 3, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 3; sources consulted: this unit: it holds no calibration readouts; this series, slice 3: geometry.position differs: stored (-0.800000011920929, 0.800000011920929, 27.200000762939453), this unit (-1.0074074268341064, 1.0064516067504883, 27.200000762939453) (estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from an unnamed measurement); this exam: no maps stored
+true field grid None vs the pair stack (5, 109, 124)
+RECON_STATS {'seconds': 68.96474654902704, 'peak_ram_mb': 1346.078125, 'peak_vram_mb': None}
+fitted: recon 69 s -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/hcp_crop212.npz
+	Command being timed: "python fieldarms.py runs/tmpkamh1djo /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/hcp_epi_nocrop.npz hcp fitted /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/hcp_crop212"
+	User time (seconds): 575.12
+	System time (seconds): 53.82
+	Percent of CPU this job got: 871%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:12.13
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2016808
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 208
+	Minor (reclaiming a frame) page faults: 5826354
+	Voluntary context switches: 186885
+	Involuntary context switches: 2273
+	Swaps: 0
+	File system inputs: 10032
+	File system outputs: 2528
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
