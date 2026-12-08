@@ -1,0 +1,111 @@
+EPI TE 24.88 ms
+atoms 1128599 effects off: ['NOFAT']
+FOV margin L-R: 18.8 / 18.8 mm
+FOV margin A-P: 17.8 / 15.8 mm
+MOTIONSTART imaging at t0 = 37.022 s (chain file 4)
+simulated 1657 readouts in 19 s
+noise std 1.219e-09 (max|k| 5.328e-06, SNR 30)
+EPI_MAP_CROP None
+recon plugin EpiRecon, shot_motion=True
+pulserver.recon image corrections: Fermi k-space filter on; gradient nonlinearity correction off: the header states no gradient coil table (user parameter gradient_coefficients or gradientcoefficients or gradunwarp_coefficients or coeff_dat); N4 intensity correction of the magnitude on, 4 fitting levels
+pulserver.recon susceptibility field and unwarp weighted by echo_time 0.02488, t2star 0.028
+/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/_events.py:239: UserWarning: calc_rf_bandwidth(): a ppm offset is read against the gamma and B0 of the default system
+  return _raised(function(*lowered_args, **lowered_kwargs))
+pulserver.recon.gadgets readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+pulserver.recon read-gradient delay of 10.55 us fitted to the odd/even phase; the ramp resampling delays the trajectory by it
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 1, slice 0, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 1, slice 2, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 1, slice 4, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 1, slice 1, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 1, slice 3, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 0, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 2, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 4, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 1, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 3, slice 3, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon coil sensitivities of slice 0, set 0, estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from 24 calibration readouts of encoding space 0, maps (12, 136, 156), in 0.1 s
+pulserver.recon receive field of slice 0 estimated by N4 from its (136, 156) calibration image in 4.2 s
+pulserver.recon coil sensitivities of slice 2, set 0, estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from 24 calibration readouts of encoding space 0, maps (12, 136, 156), in 0.1 s
+pulserver.recon receive field of slice 2 estimated by N4 from its (136, 156) calibration image in 4.3 s
+pulserver.recon coil sensitivities of slice 4, set 0, estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from 24 calibration readouts of encoding space 0, maps (12, 136, 156), in 0.0 s
+pulserver.recon receive field of slice 4 estimated by N4 from its (136, 156) calibration image in 2.7 s
+pulserver.recon coil sensitivities of slice 1, set 0, estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from 24 calibration readouts of encoding space 0, maps (12, 136, 156), in 0.0 s
+pulserver.recon receive field of slice 1 estimated by N4 from its (136, 156) calibration image in 3.5 s
+pulserver.recon coil sensitivities of slice 3, set 0, estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from 24 calibration readouts of encoding space 0, maps (12, 136, 156), in 0.0 s
+pulserver.recon receive field of slice 3 estimated by N4 from its (136, 156) calibration image in 4.0 s
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 0, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 2, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 4, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 1, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 5, slice 3, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 7, slice 0, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 7, slice 2, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 7, slice 4, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon coil maps of slice 0 fitted at full resolution to its SPIRiT-filled SBRef in 0.33 s
+pulserver.recon EPI unit solved by SENSE unfolding: aliasing sets of 2 voxels (periods (2, 1))
+pulserver.recon Fermi k-space filter of a (136, 156) image in 0.00 s
+pulserver.recon slice 0, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 0; sources consulted: this unit: it holds no calibration readouts; this series, slice 0: geometry.position differs: stored (-0.800000011920929, 0.800000011920929, -54.400001525878906), this unit (-1.0074074268341064, 1.0064516067504883, -54.400001525878906) (estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from an unnamed measurement); this exam: no maps stored
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.077, 0.078 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.077, 0.078 solved as one, in 0.45 s
+pulserver.recon slice 2, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 2; sources consulted: this unit: it holds no calibration readouts; this series, slice 2: geometry.position differs: stored (-0.800000011920929, 0.800000011920929, 0.0), this unit (-1.0074074268341064, 1.0064516067504883, 0.0) (estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from an unnamed measurement); this exam: no maps stored
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.079, 0.080 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.079, 0.080 solved as one, in 0.36 s
+pulserver.recon slice 4, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 4; sources consulted: this unit: it holds no calibration readouts; this series, slice 4: geometry.position differs: stored (-0.800000011920929, 0.800000011920929, 54.400001525878906), this unit (-1.0074074268341064, 1.0064516067504883, 54.400001525878906) (estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from an unnamed measurement); this exam: no maps stored
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.075, 0.075 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.075, 0.075 solved as one, in 0.35 s
+pulserver.recon slice 1, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 1; sources consulted: this unit: it holds no calibration readouts; this series, slice 1: geometry.position differs: stored (-0.800000011920929, 0.800000011920929, -27.200000762939453), this unit (-1.0074074268341064, 1.0064516067504883, -27.200000762939453) (estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from an unnamed measurement); this exam: no maps stored
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.075, 0.076 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.075, 0.076 solved as one, in 0.35 s
+pulserver.recon slice 3, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 3; sources consulted: this unit: it holds no calibration readouts; this series, slice 3: geometry.position differs: stored (-0.800000011920929, 0.800000011920929, 27.200000762939453), this unit (-1.0074074268341064, 1.0064516067504883, 27.200000762939453) (estimated by epi_nlinv_estimate(voxel_mm=(1.6, 1.5999999999999999, 1.6)) from an unnamed measurement); this exam: no maps stored
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.087, 0.088 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.087, 0.088 solved as one, in 0.35 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.107, 0.108 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.107, 0.108 solved as one, in 0.39 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.115, 0.116 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.115, 0.116 solved as one, in 0.40 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.098, 0.099 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.098, 0.099 solved as one, in 0.45 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.102, 0.103 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.102, 0.103 solved as one, in 0.41 s
+pulserver.recon shot phases of a unit of 2 shots fitted against a search of constant shot phases: data residual 0.123, 0.124 solved as one
+pulserver.recon shot phases of a unit of 2 shots kept, fitted against a search of constant shot phases: data residual 0.123, 0.124 solved as one, in 0.40 s
+pulserver.recon susceptibility displacement field of a stack of 5 planes (5, 108, 124) estimated in 0.32 s against its field pair
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 7, slice 1, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon coil maps of slice 2 fitted at full resolution to its SPIRiT-filled SBRef in 0.19 s
+pulserver.recon EPI unit solved by SENSE unfolding: aliasing sets of 2 voxels (periods (2, 1))
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 7, slice 3, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon coil maps of slice 4 fitted at full resolution to its SPIRiT-filled SBRef in 0.17 s
+pulserver.recon EPI unit solved by SENSE unfolding: aliasing sets of 2 voxels (periods (2, 1))
+pulserver.recon each excitation's phase is fitted to its navigator against the first of encoding space 9, slice 0, scaled by 1.000 to the train's echo time (the header states no NavigatorEchoTime and TrainEchoTime), and removed from its readouts in a 3D encoding space
+pulserver.recon coil maps of slice 1 fitted at full resolution to its SPIRiT-filled SBRef in 0.17 s
+pulserver.recon EPI unit solved by SENSE unfolding: aliasing sets of 2 voxels (periods (2, 1))
+pulserver.recon coil maps of slice 3 fitted at full resolution to its SPIRiT-filled SBRef in 0.15 s
+pulserver.recon EPI unit solved by SENSE unfolding: aliasing sets of 2 voxels (periods (2, 1))
+pulserver.recon EPI unit solved by SENSE unfolding: aliasing sets of 680 voxels (periods (5, 136, 1))
+pulserver.recon susceptibility distortion of a (5, 136, 156) image corrected by the stack's displacement field
+pulserver.recon N4 receive field of each of the 5 planes of slice 0, set 0, (136, 156), estimated in 8.3 s
+RECON_STATS {'seconds': 37.23959112097509, 'peak_ram_mb': 690.87109375, 'peak_vram_mb': 1135.85400390625}
+RESULT /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/hcp_epi_nofat.npz {"seconds": 37.23959112097509, "peak_ram_mb": 690.87109375, "peak_vram_mb": 1135.85400390625}
+	Command being timed: "python allfx.py hcp /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/hcp_epi_nofat"
+	User time (seconds): 273.63
+	System time (seconds): 69.28
+	Percent of CPU this job got: 481%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:11.22
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3199192
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 175415
+	Minor (reclaiming a frame) page faults: 2784853
+	Voluntary context switches: 170871
+	Involuntary context switches: 2377
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 1636672
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

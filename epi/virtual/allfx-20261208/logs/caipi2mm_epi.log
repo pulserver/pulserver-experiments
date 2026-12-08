@@ -1,0 +1,35 @@
+EPI TE 27.00 ms
+atoms 14063790
+FOV margin L-R: 38.0 / 38.0 mm
+FOV margin A-P: 21.0 / 19.0 mm
+MOTIONSTART imaging at t0 = 67.586 s (chain file 3)
+simulated 26921 readouts in 211 s
+noise std 1.237e-09 (max|k| 4.507e-05, SNR 30)
+recon plugin EpiRecon, shot_motion=True
+pulserver.recon image corrections: Fermi k-space filter on; gradient nonlinearity correction off: the header states no gradient coil table (user parameter gradient_coefficients or gradientcoefficients or gradunwarp_coefficients or coeff_dat); N4 intensity correction of the magnitude on, 4 fitting levels
+pulserver.recon susceptibility field and unwarp weighted by echo_time 0.027, t2star 0.028
+pulserver.recon.gadgets readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+Command terminated by signal 15
+	Command being timed: "python allfx.py caipi2mm /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/caipi2mm_epi"
+	User time (seconds): 3385.87
+	System time (seconds): 461.69
+	Percent of CPU this job got: 129%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 49:27.11
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 18967448
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2036647
+	Minor (reclaiming a frame) page faults: 5235375
+	Voluntary context switches: 1056948
+	Involuntary context switches: 15320
+	Swaps: 0
+	File system inputs: 62576
+	File system outputs: 19838248
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

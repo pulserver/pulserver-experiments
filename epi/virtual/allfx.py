@@ -17,6 +17,11 @@ from the raw MRD by ``pulserver.recon.handlers.epi.EpiRecon`` at its defaults. E
   excitation on (``harness.subject_motion``);
 - physiology: respiratory and cardiac field offsets (``PHYSIO`` "a_resp,a_card" Hz, default 4,1; periods 4 s, 1 s).
 
+Leave-one-out switches (each drops one effect; the GRE ideal follows the field switches): ``NOMOTION``, ``NOPHYSIO``,
+``NOGIRF``, ``NOFAT`` (scalp fat removed, as in the ideal), ``PLAINFIELD`` (BrainWeb's own susceptibility field,
+no cavities, no shim); ``ONLYNOISE`` turns every effect off but the noise (no field, fat, B1+ map, gradient
+errors, motion or physiology).
+
 col32 is reconstructed with the shot-pose fit off (``EpiRecon(shot_motion=False)``); every other protocol at the
 plugin's defaults.
 
@@ -119,13 +124,19 @@ def slice_positions(p):
     return [-half, half]
 
 
+def on(effect):
+    """Whether an effect is played: not when its leave-one-out switch, or ONLYNOISE, is set."""
+    return not (os.environ.get(f"NO{effect}") or os.environ.get("ONLYNOISE"))
+
+
 def tissue(p, gre):
     from shim import shimmed, with_cavities
-    tx = Path(os.environ["TXMAP"]) if os.environ.get("TXMAP") else None
+    tx = Path(os.environ["TXMAP"]) if os.environ.get("TXMAP") and not os.environ.get("ONLYNOISE") else None
     head = virtual.Coil("head", transmit_model=tx, receive_model=("HELMET", int(os.environ.get("HEADCOIL", 32))))
-    fat = not gre
-    bw = shimmed(with_cavities(virtual.BrainWeb))(susceptibility=True,
-                                                  **({"fat_peaks": virtual.BrainWeb.FAT_PEAKS} if fat else {}))
+    fat = not gre and on("FAT")
+    field = not os.environ.get("ONLYNOISE")
+    cls = virtual.BrainWeb if os.environ.get("PLAINFIELD") or not field else shimmed(with_cavities(virtual.BrainWeb))
+    bw = cls(susceptibility=field, **({"fat_peaks": virtual.BrainWeb.FAT_PEAKS} if fat else {}))
     shift = np.array([0.0, -HEAD_AP * 1e-3, -p["centre_z"] * 1e-3])
     zs = slice_positions(p)
     if p["dim"] == 2:
@@ -174,14 +185,15 @@ def main(name, out):
     print(f"EPI TE {epi_te(epi) * 1e3:.2f} ms", flush=True)
     seqs = gre_chain(p, te, epi) if gre else epi
     t = tissue(p, gre)
-    print("atoms", len(t.positions), flush=True)
+    print("atoms", len(t.positions), "effects off:", [k for k in ("NOMOTION", "NOPHYSIO", "NOGIRF", "NOFAT", "PLAINFIELD",
+                                                             "ONLYNOISE") if os.environ.get(k)] or "none", flush=True)
     fov_guard(p, t)
     work = Path(H.tempfile.mkdtemp(dir=H.ROOT))
     seq, scan, did = H.design(seqs, work)
-    girf = None if gre else H.axis_girf(os.environ.get("GIRF", "2,3,4:8"))
-    motion = None if gre else H.subject_motion(os.environ.get("MOTION", "1:0.3:4"), seq)
+    girf = None if gre or not on("GIRF") else H.axis_girf(os.environ.get("GIRF", "2,3,4:8"))
+    motion = None if gre or not on("MOTION") else H.subject_motion(os.environ.get("MOTION", "1:0.3:4"), seq)
     physiology = None
-    if not gre:
+    if not gre and on("PHYSIO"):
         a_resp, a_card = (float(v) for v in os.environ.get("PHYSIO", "4,1").split(","))
         physiology = virtual.PhysiologicalField([a_resp, a_card], [4.0, 1.0], seed=3)
     t0 = time.perf_counter()
@@ -199,6 +211,10 @@ def main(name, out):
     raw = work / "raw.h5"
     virtual.record(raw, scan, did, readouts, frequency_hz=H.SYSTEM.gamma * H.FIELD, rotation=ROTATION)
     from pulserver.recon.handlers import epi as E, pics
+    # MAPCROP: the ESPIRiT-eigenvalue crop of the coil maps (pulserver EPI_MAP_CROP); off unless set (8 Dec: bartorch
+    # 0.0.49's ecalib eigenvalue map did not finish in 20 CPU-minutes even on (12, 16, 64, 64); the 3D 2 mm recon hung there)
+    E.EPI_MAP_CROP = float(os.environ["MAPCROP"]) if os.environ.get("MAPCROP") else None
+    print(f"EPI_MAP_CROP {E.EPI_MAP_CROP}", flush=True)
     plugin = pics.PicsRecon() if gre else E.EpiRecon(shot_motion=p.get("shot_motion", True))
     print(f"recon plugin {type(plugin).__name__}" + ("" if gre else f", shot_motion={plugin.shot_motion}"), flush=True)
     images, seconds = H.recon(plugin, raw, seq)

@@ -1,0 +1,45 @@
+EPI TE 24.88 ms
+atoms 1196969 effects off: ['ONLYNOISE']
+FOV margin L-R: 18.8 / 18.8 mm
+FOV margin A-P: 17.8 / 15.8 mm
+simulated 680 readouts in 13 s
+EPI_MAP_CROP None
+recon plugin PicsRecon
+pulserver.recon image corrections: Fermi k-space filter on; gradient nonlinearity correction off: the header states no gradient coil table (user parameter gradient_coefficients or gradientcoefficients or gradunwarp_coefficients or coeff_dat); N4 intensity correction of the magnitude on, 4 fitting levels
+pulserver.recon.gadgets readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+pulserver.recon slice 0, set 0: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 0; sources consulted: this unit: it holds no calibration readouts; this series, slice 0: no maps stored; this exam: no maps stored
+pulserver.recon Fermi k-space filter of a (136, 156) image in 0.00 s
+pulserver.recon N4 receive field of slice 0, set 0, (136, 156), estimated in 1.9 s
+pulserver.recon slice 2, set 0: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 2; sources consulted: this unit: it holds no calibration readouts; this series, slice 2: no maps stored; this exam: no maps stored
+pulserver.recon N4 receive field of slice 2, set 0, (136, 156), estimated in 1.8 s
+pulserver.recon slice 4, set 0: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 4; sources consulted: this unit: it holds no calibration readouts; this series, slice 4: no maps stored; this exam: no maps stored
+pulserver.recon N4 receive field of slice 4, set 0, (136, 156), estimated in 1.4 s
+pulserver.recon slice 1, set 0: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 1; sources consulted: this unit: it holds no calibration readouts; this series, slice 1: no maps stored; this exam: no maps stored
+pulserver.recon N4 receive field of slice 1, set 0, (136, 156), estimated in 2.9 s
+pulserver.recon slice 3, set 0: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 3; sources consulted: this unit: it holds no calibration readouts; this series, slice 3: no maps stored; this exam: no maps stored
+pulserver.recon N4 receive field of slice 3, set 0, (136, 156), estimated in 2.4 s
+RECON_STATS {'seconds': 13.73449706682004, 'peak_ram_mb': 278.2421875, 'peak_vram_mb': 11.3642578125}
+RESULT /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/hcp_gre_onlynoise.npz {"seconds": 13.73449706682004, "peak_ram_mb": 278.2421875, "peak_vram_mb": 11.3642578125}
+	Command being timed: "python allfx.py hcp /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/hcp_gre_onlynoise"
+	User time (seconds): 57.21
+	System time (seconds): 16.23
+	Percent of CPU this job got: 211%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:34.70
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2209508
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1666
+	Minor (reclaiming a frame) page faults: 1224017
+	Voluntary context switches: 51302
+	Involuntary context switches: 779
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 122160
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
