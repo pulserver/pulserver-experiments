@@ -1,0 +1,46 @@
+Traceback (most recent call last):
+  File "/home/local/IMAGO7/mcencini/epi3d-7t/allfx/exp/allfx.py", line 236, in <module>
+    main(sys.argv[1], sys.argv[2])
+  File "/home/local/IMAGO7/mcencini/epi3d-7t/allfx/exp/allfx.py", line 183, in main
+    epi = epi_chain(p)
+  File "/home/local/IMAGO7/mcencini/epi3d-7t/allfx/exp/allfx.py", line 84, in epi_chain
+    return sequences.epi3D_sequence(H.SYSTEM, fov_x=fx, fov_y=fy, fov_z=fz, n_x=nx, n_y=ny, n_z=nz, ry=p["ry"],
+  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/__init__.py", line 202, in __call__
+    return self.main(*args, **kwargs)
+  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/sequence/epi3D_sequence.py", line 561, in epi3d
+    *prescans, seq = _designed(system, **protocol, encode_sets=(0, 1))
+  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/sequence/epi3D_sequence.py", line 762, in _designed
+    trains[key] = sequences.EpiReadout3D(
+  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/_module.py", line 264, in __init__
+    self.init_module(*args, **kwargs)
+  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/readout/epi.py", line 507, in init_module
+    wait, pre_span, echo_time = solve_rephasing(
+  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/readout/_common.py", line 277, in solve_rephasing
+    delay = solve_delay(te, te_min, "TE", system)
+  File "/home/local/IMAGO7/mcencini/epi3d-7t/prof/venv/lib/python3.10/site-packages/pypulseqpp/sequences/readout/_common.py", line 108, in solve_delay
+    raise ValueError(
+ValueError: the requested TE of 28.000 ms is shorter than the 35.440 ms this readout can achieve
+Command exited with non-zero status 1
+	Command being timed: "python allfx.py lam3d /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/lam3d_gre"
+	User time (seconds): 8.26
+	System time (seconds): 0.29
+	Percent of CPU this job got: 325%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.62
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 759840
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 147169
+	Voluntary context switches: 252
+	Involuntary context switches: 128
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

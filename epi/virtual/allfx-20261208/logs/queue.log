@@ -35,3 +35,6 @@
 === col32_gre start 18:51:00 
 === col32_gre exit 0 18:59:26 smi_peak_MiB 16320
 === col32_epi start 18:59:26 
+=== col32_epi exit 0 19:13:20 smi_peak_MiB 28051
+=== col32 rendered rc=0 19:13:32
+=== caipi2mm_epi start 19:13:32 

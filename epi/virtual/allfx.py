@@ -67,7 +67,8 @@ PROTOCOLS = {
     # 3D (cheap3d geometry): fov (z, pe, ro) mm, matrix (z, pe, ro)
     "caipi2mm": dict(dim=3, fov=(180, 256, 256), matrix=(90, 128, 128), ry=2, rz=4, pf=1.0, shots=1, te=0.027,
                      flip=11.0, centre_z=float(os.environ.get("SLAB_Z", 18.0))),
-    "lam3d": dict(dim=3, fov=(32, 216, 248), matrix=(40, 270, 310), ry=3, rz=2, pf=0.75, shots=1, te=0.028,
+    # lam3d: TE 28 ms (cheap3d) is shorter than its single-shot train allows at 500 kHz (35.4 ms): the shortest TE
+    "lam3d": dict(dim=3, fov=(32, 216, 248), matrix=(40, 270, 310), ry=3, rz=2, pf=0.75, shots=1, te=None,
                   flip=15.0, centre_z=DGN_Z),
     "col32": dict(dim=3, fov=(25.6, 216, 248), matrix=(32, 432, 496), ry=4, rz=2, pf=0.75, shots=3, te=0.028,
                   flip=15.0, centre_z=DGN_Z, shot_motion=False),
