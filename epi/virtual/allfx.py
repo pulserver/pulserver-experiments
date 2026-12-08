@@ -69,7 +69,7 @@ PROTOCOLS = {
                      flip=11.0, centre_z=float(os.environ.get("SLAB_Z", 18.0))),
     # lam3d: TE 28 ms (cheap3d) is shorter than its single-shot train allows at 500 kHz (35.4 ms): the shortest TE
     "lam3d": dict(dim=3, fov=(32, 216, 248), matrix=(40, 270, 310), ry=3, rz=2, pf=0.75, shots=1, te=None,
-                  flip=15.0, centre_z=DGN_Z),
+                  flip=15.0, centre_z=DGN_Z, gre_ro=2.0),   # 310 read samples break the ADC sample divisor: GRE oversampled 2x
     "col32": dict(dim=3, fov=(25.6, 216, 248), matrix=(32, 432, 496), ry=4, rz=2, pf=0.75, shots=3, te=0.028,
                   flip=15.0, centre_z=DGN_Z, shot_motion=False),
 }
@@ -112,7 +112,7 @@ def gre_chain(p, te, epi):
     tr = excitation_tr(epi)
     print(f"GRE TR {tr * 1e3:.2f} ms (the EPI's time between excitations)", flush=True)
     return [sequences.gre3D_sequence(H.SYSTEM, fov_x=fx, fov_y=fy, fov_z=fz, n_x=nx, n_y=ny, n_z=nz,
-                                     flip_angle_deg=p["flip"], te=te, tr=tr, readout_oversampling=1.0,
+                                     flip_angle_deg=p["flip"], te=te, tr=tr, readout_oversampling=p.get("gre_ro", 1.0),
                                      elliptical_sampling=False, excitation="slab",
                                      readout_bandwidth_hz=float(os.environ.get("GRE_BW", 5.0e5)))]
 

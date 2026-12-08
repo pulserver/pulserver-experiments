@@ -46,3 +46,6 @@
 === lam3d rendered rc=1 20:40:01
 === QUEUE4 DONE 20:40:01
 === col32_epi_nomotion start 20:40:30 NOMOTION=1
+=== col32_epi_nomotion exit 0 20:52:29 smi_peak_MiB 18729
+=== col32 nomotion rendered rc=0 20:52:41
+=== lam3d_gre start 20:54:00 
