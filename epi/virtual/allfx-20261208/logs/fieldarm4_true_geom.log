@@ -1,0 +1,13 @@
+true field binned in 8 s
+readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+   true field as 'none', pad 0,0: correlation with the fitted +0.236
+   true field as 'rows', pad 0,0: correlation with the fitted +0.258
+   true field as 'cols', pad 0,0: correlation with the fitted +0.177
+   true field as 'both', pad 0,0: correlation with the fitted +0.205
+   true field as 'none', pad 1,0: correlation with the fitted +0.240
+   true field as 'rows', pad 1,0: correlation with the fitted +0.257
+   true field as 'cols', pad 1,0: correlation with the fitted +0.182
+   true field as 'both', pad 1,0: correlation with the fitted +0.202
+pair mm/Hz 0.0768; true field orientation 'rows, pad 0,0', correlation with the fitted 0.258; fitted rms 8.83 mm, true rms 8.48 mm
+RECON_STATS {'seconds': 81.04898127610795, 'peak_ram_mb': 2404.31640625, 'peak_vram_mb': 724.125}
+true_geom: recon 81 s -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/caipi2mm_field_true_geom.npz

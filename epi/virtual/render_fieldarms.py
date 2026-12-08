@@ -49,7 +49,10 @@ def images(prefix, gre, out, title):
     mg = head(G)
     z0 = float(dg["dgn_z"]) - float(dg["centre_z"])
     cols = [("GRE ideal", G, "")]
-    for arm, lab in (("fitted", "EPI, pair field"), ("true", "EPI, true field"), ("none", "EPI, no correction")):
+    arms = [("fitted", "EPI, pair field"), ("negated", "EPI, negated pair field"), ("true_geom", "EPI, true field (grid orientation)"),
+            ("true", "EPI, true field (best-correlated flip)"), ("none", "EPI, no correction")]
+    import os
+    for arm, lab in [a for a in arms if os.path.exists(f"{prefix}_{a[0]}.npz")]:
         E, *_ = volume(f"{prefix}_{arm}.npz")
         me = head(E)
         s = [scale(mg, me, a) for a in (2, 1, 0)]

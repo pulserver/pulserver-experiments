@@ -1,7 +1,7 @@
 """Fitted vs true susceptibility field for one allfx.py 3D run: the same raw reconstructed with the pair's field, the
 phantom's true field, or no correction (diagnostic prototype).
 
-python fieldarms.py RUN_DIR EPI.npz PROTOCOL ARM OUT_PREFIX      ARM in fitted, true, none
+python fieldarms.py RUN_DIR EPI.npz PROTOCOL ARM OUT_PREFIX      ARM in fitted, negated, true, true_geom, none
 
 Reconstructs RUN_DIR's raw by ``EpiRecon`` (crop off) with ``susceptibility_field`` wrapped:
 
@@ -82,6 +82,9 @@ def main(run, epi_npz, protocol, arm, prefix):
                                    ("both", lambda a: a[:, ::-1, ::-1])):
                     cand = flip(Tp) * mm_per_hz
                     cc = np.corrcoef(cand[mask], fitted[mask])[0, 1]
+                    print(f"   true field as '{name}', pad {pr},{pc}: correlation with the fitted {cc:+.3f}", flush=True)
+                    if name == "none" and (pr, pc) == pads[-1]:
+                        record["true_geom"] = cand          # the image grid's own orientation, sign as binned, no flip
                     if best is None or cc > best[0]:
                         best = (cc, f"{name}, pad {pr},{pc}", cand)
             record.update(true=best[2], flip=best[1], corr=best[0])
@@ -91,6 +94,10 @@ def main(run, epi_npz, protocol, arm, prefix):
             print("true field grid", None if T is None else T.shape, "vs the pair stack", fitted.shape, flush=True)
         if arm == "true":
             return record["true"]
+        if arm == "true_geom":
+            return record["true_geom"]
+        if arm == "negated":
+            return -fitted
         if arm == "none":
             raise RuntimeError("fieldarms: correction left out")
         return fitted

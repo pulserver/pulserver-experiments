@@ -1,0 +1,4 @@
+readouts are not prewhitened: the stream has no noise readouts before its first other readout, and the exam stores no noise covariance for its coil labels
+true field grid None vs the pair stack (90, 129, 128)
+RECON_STATS {'seconds': 76.6046913638711, 'peak_ram_mb': 2472.328125, 'peak_vram_mb': 724.125}
+fitted: recon 77 s -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/caipi2mm_clean_fitted.npz
