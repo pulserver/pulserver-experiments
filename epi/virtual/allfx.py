@@ -1,0 +1,220 @@
+"""All-effects 7 T EPI virtual scan of one protocol, and its fully sampled GRE ideal, each reconstructed by the production plugin.
+
+python allfx.py PROTOCOL OUT          PROTOCOL in hcp, caipi2mm, lam3d, col32; ARM=epi (default) | gre
+
+The chain (pypulseqpp ``epi2D_sequence`` / ``epi3D_sequence`` with their FLEET calibration, field pair and reference) is
+played on BrainWeb at 7 T by pulserver's virtual scanner (blochsim spin physics, bartorch transforms) and reconstructed
+from the raw MRD by ``pulserver.recon.handlers.epi.EpiRecon`` at its defaults. Every effect is on at once:
+
+- field: BrainWeb's susceptibility field with synthetic air cavities, second-order shimmed (``shim.py``);
+- fat: BrainWeb's multi-peak fat, suppressed by the sequence (2D fat saturation, 3D spatial-spectral excitation);
+- gradients: a per-axis delay and first-order low pass (``GIRF`` "dx,dy,dz:tau" us, default 2,3,4:8);
+- transmit: the 7 T B1+ map ``TXMAP`` (a ``virtual.Coil`` transmit model file), when given;
+- receive: the 32-loop helmet, with thermal noise correlated between channels by the array's own loading
+  (``virtual.ReceiveNoise.of_tissue``); its standard deviation puts the peak of a fully sampled image at ``SNR``
+  (default 30) times the noise, ``std = max|k| / (sqrt(N) SNR)`` with ``N`` the voxels of the protocol's grid;
+- motion: a drift along z and a nod about x (``MOTION`` "mm/min:deg:s", default 1:0.3:4) from the first imaging
+  excitation on (``harness.subject_motion``);
+- physiology: respiratory and cardiac field offsets (``PHYSIO`` "a_resp,a_card" Hz, default 4,1; periods 4 s, 1 s).
+
+col32 is reconstructed with the shot-pose fit off (``EpiRecon(shot_motion=False)``); every other protocol at the
+plugin's defaults.
+
+ARM=gre plays a fully sampled Cartesian GRE (``gre2D_sequence`` / ``gre3D_sequence``) of the same grid at the EPI's
+echo time on the same head and field, without fat, gradient errors, motion, physiology or noise, reconstructed by
+``pics.PicsRecon``: the ideal the EPI is shown against (intravoxel dephasing kept, no EPI distortion).
+
+The head is centred in A-P (``HEAD_AP`` mm, BrainWeb frame); the 2D band group's middle slice and the thin 3D slabs
+sit on the deep grey nuclei (``DGN_Z`` mm), the whole-brain 3D slab on ``SLAB_Z``. Phase encoding is L-R. The run is
+refused when the head comes within ``FOV_MARGIN`` mm of an in-plane FOV edge.
+
+Writes OUT.npz: images as the plugin emitted them, with each image's position and directions, and the recon stats.
+"""
+import dataclasses
+import json
+import logging
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parent))
+os.environ.setdefault("FIELD", "7.0")
+import harness as H  # noqa: E402
+import ismrmrd  # noqa: E402
+from pulserver import virtual  # noqa: E402
+from pypulseqpp import sequences  # noqa: E402
+
+FOV_MARGIN = 15.0
+HEAD_AP = float(os.environ.get("HEAD_AP", 17.0))     # mm, BrainWeb A-P of the head's middle
+DGN_Z = float(os.environ.get("DGN_Z", 5.0))          # mm, BrainWeb z through the deep grey nuclei
+PITCH = 27.2e-3
+#: logical read -> physical y (A-P), phase -> physical -x (R-L): phase encoding L-R
+ROTATION = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
+
+PROTOCOLS = {
+    # 2D HCP-style: 1.6 mm, MB5 x R2, PF 7/8, one band group of 5 slices 27.2 mm apart
+    "hcp": dict(dim=2, fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=5, slice_thickness=1.6e-3,
+                slice_spacing=PITCH - 1.6e-3, multiband=5, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0,
+                tr=1.0, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z),
+    # 3D (cheap3d geometry): fov (z, pe, ro) mm, matrix (z, pe, ro)
+    "caipi2mm": dict(dim=3, fov=(180, 256, 256), matrix=(90, 128, 128), ry=2, rz=4, pf=1.0, shots=1, te=0.027,
+                     flip=11.0, centre_z=float(os.environ.get("SLAB_Z", 18.0))),
+    "lam3d": dict(dim=3, fov=(32, 216, 248), matrix=(40, 270, 310), ry=3, rz=2, pf=0.75, shots=1, te=0.028,
+                  flip=15.0, centre_z=DGN_Z),
+    "col32": dict(dim=3, fov=(25.6, 216, 248), matrix=(32, 432, 496), ry=4, rz=2, pf=0.75, shots=3, te=0.028,
+                  flip=15.0, centre_z=DGN_Z, shot_motion=False),
+}
+
+
+def epi_chain(p):
+    if p["dim"] == 2:
+        keys = ("fov_x", "fov_y", "n_x", "n_y", "n_slices", "slice_thickness", "slice_spacing", "multiband", "ry",
+                "partial_fourier_y", "flip_angle_deg", "tr", "readout_bandwidth_hz")
+        return sequences.epi2D_sequence(H.SYSTEM, fat_saturation=True, n_frames=1, **{k: p[k] for k in keys})
+    fz, fy, fx = (1e-3 * v for v in p["fov"])
+    nz, ny, nx = p["matrix"]
+    return sequences.epi3D_sequence(H.SYSTEM, fov_x=fx, fov_y=fy, fov_z=fz, n_x=nx, n_y=ny, n_z=nz, ry=p["ry"],
+                                    rz=p["rz"], partial_fourier_y=p["pf"], n_shots=p["shots"], te=p["te"],
+                                    flip_angle_deg=p["flip"], excitation="spsp", n_frames=1)
+
+
+def epi_te(chain):
+    """Echo time of the imaging file of a chain (its ``TE`` definition, s)."""
+    return float(np.atleast_1d(chain[-1].get_definition("TE"))[0])
+
+
+def excitation_tr(chain):
+    """Mean time between the excitations of a chain's imaging file (s): what sets its T1 weighting."""
+    seq = chain[-1]
+    rf = sum(1 for b in range(1, len(seq.block_events) + 1) if seq.get_block(b).rf is not None)
+    return float(seq.duration()[0]) / max(rf, 1)
+
+
+def gre_chain(p, te, epi):
+    """The fully sampled GRE ideal at the EPI's echo time, flip and T1 weighting (2D: its volume TR, every slice
+    excited once per TR; 3D: its time between excitations), dummies to the steady state."""
+    if p["dim"] == 2:
+        return [sequences.gre2D_sequence(
+            H.SYSTEM, fov_x=p["fov_x"], fov_y=p["fov_y"], n_x=p["n_x"], n_y=p["n_y"], n_slices=p["n_slices"],
+            slice_thickness=p["slice_thickness"], slice_spacing=p["slice_spacing"], flip_angle_deg=p["flip_angle_deg"],
+            te=te, tr=p["tr"], readout_bandwidth_hz=float(os.environ.get("GRE_BW", 5.0e5)))]
+    fz, fy, fx = (1e-3 * v for v in p["fov"])
+    nz, ny, nx = p["matrix"]
+    tr = excitation_tr(epi)
+    print(f"GRE TR {tr * 1e3:.2f} ms (the EPI's time between excitations)", flush=True)
+    return [sequences.gre3D_sequence(H.SYSTEM, fov_x=fx, fov_y=fy, fov_z=fz, n_x=nx, n_y=ny, n_z=nz,
+                                     flip_angle_deg=p["flip"], te=te, tr=tr, readout_oversampling=1.0,
+                                     elliptical_sampling=False, excitation="slab",
+                                     readout_bandwidth_hz=float(os.environ.get("GRE_BW", 5.0e5)))]
+
+
+def slice_positions(p):
+    """Physical z (m) of each 2D slice, or the 3D slab's extent, relative to the isocentre."""
+    if p["dim"] == 2:
+        return [(i - (p["n_slices"] - 1) / 2) * PITCH for i in range(p["n_slices"])]
+    half = 0.5e-3 * p["fov"][0]
+    return [-half, half]
+
+
+def tissue(p, gre):
+    from shim import shimmed, with_cavities
+    tx = Path(os.environ["TXMAP"]) if os.environ.get("TXMAP") else None
+    head = virtual.Coil("head", transmit_model=tx, receive_model=("HELMET", int(os.environ.get("HEADCOIL", 32))))
+    fat = not gre
+    bw = shimmed(with_cavities(virtual.BrainWeb))(susceptibility=True,
+                                                  **({"fat_peaks": virtual.BrainWeb.FAT_PEAKS} if fat else {}))
+    shift = np.array([0.0, -HEAD_AP * 1e-3, -p["centre_z"] * 1e-3])
+    zs = slice_positions(p)
+    if p["dim"] == 2:
+        half = 0.5 * p["slice_thickness"] + float(os.environ.get("SLAB_PAD", 1.0e-3))
+        near = lambda q, f: np.min(np.abs((q[:, 2:3] + shift[2]) - np.asarray(zs)[None, :]), axis=1) <= half  # noqa: E731
+        spacing = float(os.environ.get("BWSP", 1e-3))
+    else:
+        pad = float(os.environ.get("SLAB_PAD", 4.0e-3))   # beyond the slab: what its excitation profile still reaches
+        near = lambda q, f: np.abs(q[:, 2] + shift[2]) <= zs[1] + pad  # noqa: E731
+        pitch = min(p["fov"][1] / p["matrix"][1], p["fov"][2] / p["matrix"][2]) * 1e-3
+        spacing = float(os.environ.get("BWSP", 1e-3 if pitch >= 1e-3 else 5e-4))
+    t = bw.tissue(spacing, field_t=H.FIELD, coil=head, region=near)
+    t = dataclasses.replace(t, positions=t.positions + shift)
+    if not fat:                                          # the scalp fat removed (its entries precess near -3.4 ppm)
+        keep = np.asarray(t.frequency) > -0.5 * 3.4 * H.SYSTEM.gamma * H.FIELD * 1e-6
+        t = dataclasses.replace(t, **{f.name: np.asarray(getattr(t, f.name))[keep] for f in dataclasses.fields(t)
+                                      if np.ndim(getattr(t, f.name)) and len(getattr(t, f.name)) == len(keep)})
+    return t
+
+
+def fov_guard(p, t):
+    q = np.asarray(t.positions) * 1e3
+    rho = np.abs(np.asarray(t.density)).reshape(len(q), -1)[:, 0]
+    held = q[rho > 0.02 * rho.max()]
+    if p["dim"] == 2:
+        pe, ro = p["fov_y"] * 1e3, p["fov_x"] * 1e3
+    else:
+        pe, ro = p["fov"][1], p["fov"][2]
+    for axis, name, fov in ((0, "L-R", pe), (1, "A-P", ro)):
+        low, high = held[:, axis].min() + fov / 2, fov / 2 - held[:, axis].max()
+        print(f"FOV margin {name}: {low:.1f} / {high:.1f} mm", flush=True)
+        if min(low, high) < FOV_MARGIN:
+            raise SystemExit(f"FOV guard: the head comes within {min(low, high):.1f} mm of the {name} FOV edge")
+
+
+def grid_voxels(p):
+    return p["n_x"] * p["n_y"] if p["dim"] == 2 else int(np.prod(p["matrix"]))
+
+
+def main(name, out):
+    p = PROTOCOLS[name]
+    gre = os.environ.get("ARM", "epi") == "gre"
+    logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
+    epi = epi_chain(p)
+    te = float(os.environ.get("GRE_TE", epi_te(epi)))
+    print(f"EPI TE {epi_te(epi) * 1e3:.2f} ms", flush=True)
+    seqs = gre_chain(p, te, epi) if gre else epi
+    t = tissue(p, gre)
+    print("atoms", len(t.positions), flush=True)
+    fov_guard(p, t)
+    work = Path(H.tempfile.mkdtemp(dir=H.ROOT))
+    seq, scan, did = H.design(seqs, work)
+    girf = None if gre else H.axis_girf(os.environ.get("GIRF", "2,3,4:8"))
+    motion = None if gre else H.subject_motion(os.environ.get("MOTION", "1:0.3:4"), seq)
+    physiology = None
+    if not gre:
+        a_resp, a_card = (float(v) for v in os.environ.get("PHYSIO", "4,1").split(","))
+        physiology = virtual.PhysiologicalField([a_resp, a_card], [4.0, 1.0], seed=3)
+    t0 = time.perf_counter()
+    readouts = virtual.simulate(seq, t, device=os.environ.get("DEVICE", "cpu"), girf=girf, rotation=ROTATION,
+                                motion=motion, physiology=physiology)
+    sim_s = time.perf_counter() - t0
+    print(f"simulated {len(readouts)} readouts in {sim_s:.0f} s", flush=True)
+    std = 0.0
+    if not gre:
+        kmax = max(float(np.abs(r).max()) for r in readouts)
+        std = kmax / (np.sqrt(grid_voxels(p)) * float(os.environ.get("SNR", 30.0)))
+        noise = virtual.ReceiveNoise.of_tissue(t, std, seed=int(os.environ.get("SEED", 0)))
+        readouts = [r + noise(i, r.shape[-1]) for i, r in enumerate(readouts)]
+        print(f"noise std {std:.3e} (max|k| {kmax:.3e}, SNR {os.environ.get('SNR', '30')})", flush=True)
+    raw = work / "raw.h5"
+    virtual.record(raw, scan, did, readouts, frequency_hz=H.SYSTEM.gamma * H.FIELD, rotation=ROTATION)
+    from pulserver.recon.handlers import epi as E, pics
+    plugin = pics.PicsRecon() if gre else E.EpiRecon(shot_motion=p.get("shot_motion", True))
+    print(f"recon plugin {type(plugin).__name__}" + ("" if gre else f", shot_motion={plugin.shot_motion}"), flush=True)
+    images, seconds = H.recon(plugin, raw, seq)
+    heads = []
+    for im in images:
+        h = im.getHead()
+        heads.append(dict(series=int(h.image_series_index), slice=int(h.slice), rep=int(h.repetition),
+                          position=list(h.position), read=list(h.read_dir), phase=list(h.phase_dir),
+                          slice_dir=list(h.slice_dir), fov=list(h.field_of_view), matrix=list(h.matrix_size)))
+    np.savez_compressed(out + ".npz", images=np.array([np.asarray(im.data) for im in images], dtype=object),
+                        heads=json.dumps(heads), protocol=name, arm="gre" if gre else "epi",
+                        stats=json.dumps(dict(H.RECON_STATS, sim_seconds=sim_s, noise_std=std, atoms=len(t.positions),
+                                              readouts=len(readouts))),
+                        centre_z=p["centre_z"], head_ap=HEAD_AP, dgn_z=DGN_Z)
+    print("RESULT", out + ".npz", json.dumps(H.RECON_STATS), flush=True)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])
