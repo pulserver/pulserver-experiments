@@ -1,0 +1,6 @@
+caipi2mm_field_fitted_field.npz: rms 8.83 mm; PE ramp median +0.170 mm/row (+8.5 %), mid plane +0.222 mm/row (+11.1 %)
+caipi2mm_clean_fitted_field.npz: rms 0.05 mm; PE ramp median +0.001 mm/row (+0.0 %), mid plane +0.001 mm/row (+0.0 %)
+caipi2mm_pair_fieldgirf_field.npz: rms 5.20 mm; PE ramp median +0.019 mm/row (+1.0 %), mid plane +0.011 mm/row (+0.6 %)
+caipi2mm_pair_fieldmotphys_field.npz: rms 7.91 mm; PE ramp median +0.141 mm/row (+7.1 %), mid plane +0.166 mm/row (+8.3 %)
+caipi2mm_pair_fieldonly_field.npz: rms 5.20 mm; PE ramp median +0.016 mm/row (+0.8 %), mid plane +0.011 mm/row (+0.6 %)
+caipi2mm_pair_fieldonlygrepair_field.npz: rms 7.70 mm; PE ramp median +0.049 mm/row (+2.4 %), mid plane +0.043 mm/row (+2.2 %)
