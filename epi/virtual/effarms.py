@@ -12,7 +12,8 @@ Reconstructs RUN_DIR by ``EpiRecon(shot_motion=False)`` (production geometric co
 - MAPS=prod: the plugin's maps; pad3: fitted on a 3x finer z grid (padmaps.py's zero-fill, every third partition);
   true: the phantom coil's sensitivities projected onto the stream's virtual channels (padmaps.py ``true``).
 
-``GRAPPA=1`` fills the slab's lattice by closed-form GRAPPA (grappaarm.install) before the plugin's own solve.
+``SHOTSEARCH=N`` raises ``SHOT_PHASE_SEARCH_SHOTS`` to N (units of up to N shots get their constant shot
+phases searched instead of being solved as one). ``GRAPPA=1`` fills the slab's lattice by closed-form GRAPPA (grappaarm.install) before the plugin's own solve.
 
 Writes OUT_PREFIX.npz (images, as allfx.py) and OUT_PREFIX_field.npz (fitted displacement in mm and in Hz, the true
 field in Hz on the same stack, the pair image), and prints the time of the recon.
@@ -153,6 +154,9 @@ def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
         return torch.from_numpy(np.ascontiguousarray(out)).to(base.dtype).reshape(base.shape).to(base.device)
     E.epi_nlinv_estimate = maps
 
+    if os.environ.get("SHOTSEARCH"):                    # search the constant phase of every shot of a unit up to this many shots
+        E.SHOT_PHASE_SEARCH_SHOTS = int(os.environ["SHOTSEARCH"])
+        print("SHOT_PHASE_SEARCH_SHOTS", E.SHOT_PHASE_SEARCH_SHOTS, flush=True)
     grappa = None
     if os.environ.get("GRAPPA") == "1":                 # closed-form lattice GRAPPA in place of the SENSE unfold
         import grappaarm
