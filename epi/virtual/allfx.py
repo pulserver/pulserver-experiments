@@ -20,7 +20,9 @@ from the raw MRD by ``pulserver.recon.handlers.epi.EpiRecon`` at its defaults. E
 Leave-one-out switches (each drops one effect; the GRE ideal follows the field switches): ``NOMOTION``, ``NOPHYSIO``,
 ``NOGIRF``, ``NOFAT`` (scalp fat removed, as in the ideal), ``PLAINFIELD`` (BrainWeb's own susceptibility field,
 no cavities, no shim); ``ONLYNOISE`` turns every effect off but the noise (no field, fat, B1+ map, gradient
-errors, motion or physiology); ``NONOISE`` leaves the noise out.
+errors, motion or physiology); ``NONOISE`` leaves the noise out; ``NOTX`` the B1+ map. ``SEPAIR`` (0/1) picks the 3D
+field pair's echo (gradient/spin); ``ZOS`` the 3D EPI's ``z_oversampling`` (partitions encoded beyond the slab); ``FOVZ``, ``NZ`` and ``RZ`` override a 3D slab's extent (mm), partitions and
+partition undersampling.
 
 col32 is reconstructed with the shot-pose fit off (``EpiRecon(shot_motion=False)``); every other protocol at the
 plugin's defaults.
@@ -84,7 +86,9 @@ def epi_chain(p):
     nz, ny, nx = p["matrix"]
     return sequences.epi3D_sequence(H.SYSTEM, fov_x=fx, fov_y=fy, fov_z=fz, n_x=nx, n_y=ny, n_z=nz, ry=p["ry"],
                                     rz=p["rz"], partial_fourier_y=float(os.environ.get("PF", p["pf"])), n_shots=p["shots"], te=None if os.environ.get("TEMIN") else p["te"],
-                                    flip_angle_deg=p["flip"], excitation="spsp", n_frames=1)
+                                    flip_angle_deg=p["flip"], excitation="spsp", n_frames=1,
+                                    **({"z_oversampling": float(os.environ["ZOS"])} if os.environ.get("ZOS") else {}),
+                                    **({"field_pair_spin_echo": os.environ["SEPAIR"] == "1"} if os.environ.get("SEPAIR") else {}))
 
 
 def epi_te(chain):
@@ -132,7 +136,7 @@ def on(effect):
 
 def tissue(p, gre):
     from shim import shimmed, with_cavities
-    tx = Path(os.environ["TXMAP"]) if os.environ.get("TXMAP") and not os.environ.get("ONLYNOISE") else None
+    tx = Path(os.environ["TXMAP"]) if os.environ.get("TXMAP") and not (os.environ.get("ONLYNOISE") or os.environ.get("NOTX")) else None
     head = virtual.Coil("head", transmit_model=tx, receive_model=("HELMET", int(os.environ.get("HEADCOIL", 32))))
     fat = not gre and on("FAT")
     field = not os.environ.get("ONLYNOISE")
@@ -178,7 +182,14 @@ def grid_voxels(p):
 
 
 def main(name, out):
-    p = PROTOCOLS[name]
+    p = dict(PROTOCOLS[name])
+    # 3D geometry overrides (diagnostics): FOVZ (mm) and NZ (partitions) of the slab, RZ the partition undersampling
+    if p["dim"] == 3 and os.environ.get("FOVZ"):
+        p["fov"] = (float(os.environ["FOVZ"]), *p["fov"][1:])
+    if p["dim"] == 3 and os.environ.get("NZ"):
+        p["matrix"] = (int(os.environ["NZ"]), *p["matrix"][1:])
+    if p["dim"] == 3 and os.environ.get("RZ"):
+        p["rz"] = int(os.environ["RZ"])
     gre = os.environ.get("ARM", "epi") == "gre"
     logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
     epi = epi_chain(p)
@@ -190,6 +201,7 @@ def main(name, out):
                                                              "ONLYNOISE", "NONOISE") if os.environ.get(k)] or "none", flush=True)
     fov_guard(p, t)
     work = Path(H.tempfile.mkdtemp(dir=H.ROOT))
+    print("WORKDIR", work, flush=True)
     seq, scan, did = H.design(seqs, work)
     girf = None if gre or not on("GIRF") else H.axis_girf(os.environ.get("GIRF", "2,3,4:8"))
     motion = None if gre or not on("MOTION") else H.subject_motion(os.environ.get("MOTION", "1:0.3:4"), seq)
