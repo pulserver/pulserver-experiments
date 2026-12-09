@@ -1,0 +1,62 @@
+"""One allfx.py 3D raw reconstructed with the plugin's own slab unfold set to SENSE or GRAPPA (pulserver branch
+claude/epi-grappa-unfold, ``EPI_UNFOLD``), at production coil compression (diagnostic driver).
+
+python unfoldarm.py RUN_DIR REF.npz PROTOCOL OUT_PREFIX UNFOLD      UNFOLD in sense, grappa
+
+Reconstructs RUN_DIR by ``EpiRecon(shot_motion=...)`` as allfx.py does for PROTOCOL, with
+``pulserver.recon.handlers.epi.EPI_UNFOLD`` set to UNFOLD. ``bartorch.tools.grappa_kernel`` and ``bartorch.tools.grappa``
+are timed where the plugin calls them; a GRAPPA arm whose slab was not filled (the plugin fills only a slab solved
+without a shot-pose fit) is reported as such and exits 4. Writes OUT_PREFIX.npz as allfx.py does.
+"""
+import glob
+import json
+import os
+import sys
+import time
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import allfx  # noqa: E402
+import harness as H  # noqa: E402
+from bartorch import tools  # noqa: E402
+from pulserver.recon.handlers import epi as E  # noqa: E402
+
+
+def main(run, ref, protocol, prefix, unfold):
+    p = allfx.PROTOCOLS[protocol]
+    E.EPI_UNFOLD = unfold
+    stats = dict(fit_s=0.0, fits=0, apply_s=0.0, applies=0)
+    fit, fill = tools.grappa_kernel, tools.grappa
+
+    def timed_fit(*a, **k):
+        t = time.perf_counter(); out = fit(*a, **k)
+        stats["fit_s"] += time.perf_counter() - t; stats["fits"] += 1
+        return out
+
+    def timed_fill(*a, **k):
+        t = time.perf_counter(); out = fill(*a, **k)
+        import torch
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        stats["apply_s"] += time.perf_counter() - t; stats["applies"] += 1
+        return out
+    tools.grappa_kernel, tools.grappa = timed_fit, timed_fill
+
+    seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
+    images, seconds = H.recon(E.EpiRecon(shot_motion=p.get("shot_motion", True)), os.path.join(run, "raw.h5"), seq)
+    heads = [dict(series=int(i.getHead().image_series_index), slice=int(i.getHead().slice), rep=0,
+                  position=list(i.getHead().position), read=list(i.getHead().read_dir),
+                  phase=list(i.getHead().phase_dir), slice_dir=list(i.getHead().slice_dir),
+                  fov=list(i.getHead().field_of_view), matrix=list(i.getHead().matrix_size)) for i in images]
+    r = np.load(ref, allow_pickle=True)
+    np.savez_compressed(prefix + ".npz", images=np.array([np.asarray(i.data) for i in images], dtype=object),
+                        heads=json.dumps(heads), centre_z=r["centre_z"], dgn_z=r["dgn_z"], head_ap=r["head_ap"])
+    print(f"{protocol} {unfold}: recon {seconds:.0f} s, {json.dumps(stats)} -> {prefix}.npz", flush=True)
+    if unfold == "grappa" and stats["applies"] == 0:
+        print("GRAPPA NOT APPLIED: no slab was filled (shot-pose fit on, or no forward slab calibration)", flush=True)
+        sys.exit(4)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:6])

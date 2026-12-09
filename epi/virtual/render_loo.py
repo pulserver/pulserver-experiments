@@ -23,7 +23,7 @@ from pulserver.recon._correct import receive_field  # noqa: E402
 from render08 import views, volume  # noqa: E402
 
 ERODE_MM = float(__import__("os").environ.get("ERODE_MM", 6.0))
-# VIEW: axial (default), or for a 3D protocol sagittal or coronal (render08.views); TITLE: the figure's title
+# BGROW: fraction for an extra background-windowed EPI row; VIEW: axial (default), or for a 3D protocol sagittal or coronal (render08.views); TITLE: the figure's title
 
 
 def arm(gre_path, epi_path):
@@ -48,16 +48,24 @@ def main(out, *specs):
     cols = [s.split("|") for s in specs]
     data = [(lab, *arm(g, e)) for lab, g, e in cols]
     top = np.percentile(data[0][1][data[0][4]], 99.5)
-    fig, ax = plt.subplots(3, len(data), figsize=(2.7 * len(data), 8.4), squeeze=False)
+    bg = float(os.environ.get("BGROW", 0))     # BGROW: a fourth row, the EPI windowed to this fraction of the brain max (ghosts)
+    rows = 4 if bg > 0 else 3
+    fig, ax = plt.subplots(rows, len(data), figsize=(2.7 * len(data), 2.8 * rows), squeeze=False)
     for c, (lab, g, e, d, _) in enumerate(data):
         for r, img in enumerate((g, e, 5 * d)):
             ax[r, c].imshow(img, cmap="gray", vmin=0, vmax=top, interpolation="nearest")
             ax[r, c].set_xticks([]); ax[r, c].set_yticks([])
+        if bg > 0:
+            ax[3, c].imshow(e, cmap="gray", vmin=0, vmax=bg * top, interpolation="nearest")
+            ax[3, c].set_xticks([]); ax[3, c].set_yticks([])
         ax[0, c].set_title(lab, fontsize=10)
         left, right = ("A", "P") if os.environ.get("VIEW") == "sagittal" else ("R", "L")      # sagittal columns run +y (posterior)
         ax[0, c].text(0.03, 0.97, left, color="w", transform=ax[0, c].transAxes, va="top", fontsize=8)
         ax[0, c].text(0.97, 0.97, right, color="w", transform=ax[0, c].transAxes, va="top", ha="right", fontsize=8)
-    for r, lab in enumerate(("GRE ideal", "EPI", f"|EPI - GRE| x 5\n(brain, scalp {ERODE_MM:g} mm off)")):
+    labels = ["GRE ideal", "EPI", f"|EPI - GRE| x 5\n(brain, scalp {ERODE_MM:g} mm off)"]
+    if bg > 0:
+        labels.append(f"EPI, window {100 * bg:g} %\nof brain max (ghosts)")
+    for r, lab in enumerate(labels):
         ax[r, 0].set_ylabel(lab, fontsize=10)
     fig.suptitle(textwrap.fill(os.environ.get("TITLE", "2D HCP 1.6 mm MB5 x R2, 7 T: all effects and each effect left out"),
                               width=18 * max(len(data), 2)), fontsize=12)
