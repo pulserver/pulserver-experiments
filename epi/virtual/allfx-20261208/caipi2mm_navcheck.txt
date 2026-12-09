@@ -1,0 +1,34 @@
+448 trains; per subsequence: {0: 64, 1: 179, 2: 180, 3: 25}
+header encoding space 0: recon matrix 128 x 128 x 90
+header encoding space 1: recon matrix 1 x 1 x 1
+header encoding space 2: recon matrix 128 x 128 x 1
+header encoding space 3: recon matrix 1 x 1 x 1
+header encoding space 4: recon matrix 128 x 128 x 1
+header encoding space 5: recon matrix 1 x 1 x 1
+header encoding space 6: recon matrix 128 x 128 x 90
+header encoding space 7: recon matrix 1 x 1 x 1
+header userParameterString pulserver_scan = 20261209T002131-46332f
+header userParameterString pulserver_design = f5c1604211d36bc232
+header userParameterString pulserver_enriched = 1
+header userParameterString pulserver_acceleration_per_solve = 8
+header userParameterString FieldPairMatrix = 128 128 90
+header userParameterString FieldPairFOV = 0.256 0.256 0.18
+header userParameterString FieldPairEchoTime = 0.05364
+header userParameterString FieldPairEchoSpacing = 0.0006
+header userParameterString FieldPairLineStep = 2
+header userParameterString FieldPairSpinEcho = 1
+header userParameterString NavigatorEchoTime = 0.0062
+header userParameterString TrainEchoTime = 0.027
+header userParameterString TrainEchoSpacing = 0.0006
+header userParameterString TrainLineStep = 2
+slab spaces [0, 6], echo scale 4.355 (stated True)
+recon 139 s, 449 navigator fits for 448 trains
+subsequence 0 (spaces [1], correction applied [False]): 44 excitations; navigator-read time median 1.5 ms (IQR -0.3..2.3); navigator at 3.6 ms, train centre 8.9 ms
+subsequence 1 (spaces [3], correction applied [False]): 88 excitations; navigator-read time median 32.8 ms (IQR 29.2..37.6); navigator at 32.6 ms, train centre 52.4 ms
+subsequence 2 (spaces [3, 5], correction applied [False]): 88 excitations; navigator-read time median 33.5 ms (IQR 29.7..39.1); navigator at 32.6 ms, train centre 52.4 ms
+subsequence 3 (spaces [5, 7], correction applied [False]): 24 excitations; navigator-read time median 6.7 ms (IQR 6.4..7.1); navigator at 5.9 ms, train centre 25.5 ms
+caipi2mm_pair_fieldonly_field.npz: rms 5.20 mm; PE ramp median +0.016 mm/row (+0.8 %), mid plane +0.011 mm/row (+0.6 %)
+caipi2mm_pair_fieldphys_field.npz: rms 7.90 mm; PE ramp median +0.139 mm/row (+7.0 %), mid plane +0.164 mm/row (+8.2 %)
+caipi2mm_oracle_const_field.npz: rms 5.23 mm; PE ramp median +0.020 mm/row (+1.0 %), mid plane +0.012 mm/row (+0.6 %)
+caipi2mm_navpair_1.607_field.npz: rms 5.21 mm; PE ramp median +0.019 mm/row (+1.0 %), mid plane +0.012 mm/row (+0.6 %)
+caipi2mm_navpair_4.355_field.npz: rms 10.01 mm; PE ramp median +0.170 mm/row (+8.5 %), mid plane +0.214 mm/row (+10.7 %)
