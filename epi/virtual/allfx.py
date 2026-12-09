@@ -21,7 +21,7 @@ Leave-one-out switches (each drops one effect; the GRE ideal follows the field s
 ``NOGIRF``, ``NOFAT`` (scalp fat removed, as in the ideal), ``PLAINFIELD`` (BrainWeb's own susceptibility field,
 no cavities, no shim); ``ONLYNOISE`` turns every effect off but the noise (no field, fat, B1+ map, gradient
 errors, motion or physiology); ``NONOISE`` leaves the noise out; ``NOTX`` the B1+ map. ``SEPAIR`` (0/1) picks the 3D
-field pair's echo (gradient/spin); ``ZOS`` the 3D EPI's ``z_oversampling`` (partitions encoded beyond the slab); ``FOVZ``, ``NZ`` and ``RZ`` override a 3D slab's extent (mm), partitions and
+field pair's echo (gradient/spin); ``TISSUEZ`` (mm) keeps the tissue of a slab of that extent whatever the encoded one; ``ZOS`` the 3D EPI's ``z_oversampling`` (partitions encoded beyond the slab); ``FOVZ``, ``NZ`` and ``RZ`` override a 3D slab's extent (mm), partitions and
 partition undersampling.
 
 col32 is reconstructed with the shot-pose fit off (``EpiRecon(shot_motion=False)``); every other protocol at the
@@ -159,7 +159,8 @@ def tissue(p, gre):
         spacing = float(os.environ.get("BWSP", 1e-3))
     else:
         pad = float(os.environ.get("SLAB_PAD", 4.0e-3))   # beyond the slab: what its excitation profile still reaches
-        near = lambda q, f: np.abs(q[:, 2] + shift[2]) <= zs[1] + pad  # noqa: E731
+        half = 0.5e-3 * float(os.environ["TISSUEZ"]) if os.environ.get("TISSUEZ") else zs[1]   # TISSUEZ: slab (mm) whose tissue is kept
+        near = lambda q, f: np.abs(q[:, 2] + shift[2]) <= half + pad  # noqa: E731
         pitch = min(p["fov"][1] / p["matrix"][1], p["fov"][2] / p["matrix"][2]) * 1e-3
         spacing = float(os.environ.get("BWSP", 1e-3 if pitch >= 1e-3 else 5e-4))
     t = bw.tissue(spacing, field_t=H.FIELD, coil=head, region=near)
