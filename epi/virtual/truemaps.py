@@ -47,6 +47,24 @@ def grid_points(epi_npz, shape):
     return P * 1e-3
 
 
+def true_on(epi_npz, shape, coil):
+    """The coil's receive sensitivities ``(coils, *shape)`` at the centres of the ``(z, phase, read)`` grid of
+    ``shape``: the model is slow per point and smooth, so it is evaluated every ``TRUEMAPS_STEP`` voxels in-plane (every
+    partition) and interpolated linearly."""
+    from scipy.interpolate import RegularGridInterpolator
+    P = grid_points(epi_npz, shape)
+    step = int(os.environ.get("TRUEMAPS_STEP", 8))
+    ii = np.unique(np.r_[np.arange(0, P.shape[1], step), P.shape[1] - 1])
+    jj = np.unique(np.r_[np.arange(0, P.shape[2], step), P.shape[2] - 1])
+    coarse = np.asarray(coil.receive(P[:, ii][:, :, jj].reshape(-1, 3))).reshape(P.shape[0], len(ii), len(jj), -1)
+    zi, yi, xi = np.meshgrid(np.arange(P.shape[0]), np.arange(P.shape[1]), np.arange(P.shape[2]), indexing="ij")
+    q = np.stack([zi.ravel(), yi.ravel(), xi.ravel()], -1)
+    S = np.empty((coarse.shape[-1], *P.shape[:3]), np.complex64)
+    for c in range(coarse.shape[-1]):
+        S[c] = RegularGridInterpolator((np.arange(P.shape[0]), ii, jj), coarse[..., c])(q).reshape(P.shape[:3])
+    return S
+
+
 def main(run, epi_npz, prefix, arm="true"):
     E.EPI_MAP_CROP = None
     estimate = E.epi_nlinv_estimate
@@ -60,20 +78,7 @@ def main(run, epi_npz, prefix, arm="true"):
                 return fitted
             M = torch.as_tensor(fitted)
             m = M.reshape(M.shape[0], *M.shape[-3:]).detach().cpu().numpy()
-            P = grid_points(epi_npz, m.shape[1:])
-            # the coil model is slow per point and smooth: evaluated every STEP voxels in-plane (every partition) and
-            # interpolated linearly onto the grid
-            step = int(os.environ.get("TRUEMAPS_STEP", 8))
-            ii = np.unique(np.r_[np.arange(0, P.shape[1], step), P.shape[1] - 1])
-            jj = np.unique(np.r_[np.arange(0, P.shape[2], step), P.shape[2] - 1])
-            coarse = np.asarray(coil.receive(P[:, ii][:, :, jj].reshape(-1, 3))).reshape(P.shape[0], len(ii), len(jj), -1)
-            from scipy.interpolate import RegularGridInterpolator
-            zi, yi, xi = np.meshgrid(np.arange(P.shape[0]), np.arange(P.shape[1]), np.arange(P.shape[2]), indexing="ij")
-            q = np.stack([zi.ravel(), yi.ravel(), xi.ravel()], -1)
-            S = np.empty((coarse.shape[-1], *P.shape[:3]), np.complex64)
-            for c in range(coarse.shape[-1]):
-                f = RegularGridInterpolator((np.arange(P.shape[0]), ii, jj), coarse[..., c])
-                S[c] = f(q).reshape(P.shape[:3])
+            S = true_on(epi_npz, m.shape[1:], coil)
             S = S / np.maximum(np.sqrt((np.abs(S) ** 2).sum(0, keepdims=True)), 1e-12)
             am = np.abs(m).reshape(m.shape[0], -1)
             best = None
