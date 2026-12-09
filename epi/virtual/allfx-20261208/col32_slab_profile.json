@@ -1,0 +1,63 @@
+[
+ {
+  "arm": "4:0.9",
+  "tbw": 4.0,
+  "coverage": 0.9,
+  "thickness_mm": 23.040000000000003,
+  "pulse_ms": 4.359999999999999,
+  "width_mm": [
+   7.9,
+   7.9
+  ],
+  "z90_mm": 7.4,
+  "z10_mm": 15.3,
+  "encoded_edge_mm": 14.4,
+  "profile_at_encoded_edge": 0.162,
+  "beyond_fraction": 0.0181,
+  "peak_b1_ut": 4.6,
+  "energy_ut2_ms": 3.564,
+  "gz_max_mT_m": 22.65
+ },
+ {
+  "arm": "8:0.9",
+  "tbw": 8.0,
+  "coverage": 0.9,
+  "thickness_mm": 23.040000000000003,
+  "pulse_ms": 4.0,
+  "width_mm": [
+   4.1,
+   4.1
+  ],
+  "z90_mm": 9.4,
+  "z10_mm": 13.5,
+  "encoded_edge_mm": 14.4,
+  "profile_at_encoded_edge": 0.02,
+  "beyond_fraction": 0.0013,
+  "peak_b1_ut": 10.25,
+  "energy_ut2_ms": 9.151,
+  "gz_max_mT_m": 23.99
+ },
+ {
+  "arm": "8:0.8",
+  "tbw": 8.0,
+  "coverage": 0.8,
+  "thickness_mm": 20.48,
+  "pulse_ms": 4.0,
+  "width_mm": [
+   3.8,
+   3.8
+  ],
+  "z90_mm": 8.15,
+  "z10_mm": 11.95,
+  "encoded_edge_mm": 14.4,
+  "profile_at_encoded_edge": 0.005,
+  "beyond_fraction": 0.0007,
+  "peak_b1_ut": 12.11,
+  "energy_ut2_ms": 10.736,
+  "gz_max_mT_m": 32.77
+ },
+ {
+  "arm": "12:0.9",
+  "error": "SPSP slice-selection ramps exceed system.max_slew: the slab is too thin for subpulses this short at this slew rate"
+ }
+]

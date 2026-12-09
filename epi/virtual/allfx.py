@@ -21,7 +21,8 @@ Leave-one-out switches (each drops one effect; the GRE ideal follows the field s
 ``NOGIRF``, ``NOFAT`` (scalp fat removed, as in the ideal), ``PLAINFIELD`` (BrainWeb's own susceptibility field,
 no cavities, no shim); ``ONLYNOISE`` turns every effect off but the noise (no field, fat, B1+ map, gradient
 errors, motion or physiology); ``NONOISE`` leaves the noise out; ``NOTX`` the B1+ map. ``SEPAIR`` (0/1) picks the 3D
-field pair's echo (gradient/spin); ``TISSUEZ`` (mm) keeps the tissue of a slab of that extent whatever the encoded one; ``ZOS`` the 3D EPI's ``z_oversampling`` (partitions encoded beyond the slab); ``FOVZ``, ``NZ`` and ``RZ`` override a 3D slab's extent (mm), partitions and
+field pair's echo (gradient/spin); ``SPSP_TBW`` and ``SLABCOV`` override the spsp subpulses' spatial time-bandwidth product and the 3D slab
+coverage (harness only); ``TISSUEZ`` (mm) keeps the tissue of a slab of that extent whatever the encoded one; ``ZOS`` the 3D EPI's ``z_oversampling`` (partitions encoded beyond the slab); ``FOVZ``, ``NZ`` and ``RZ`` override a 3D slab's extent (mm), partitions and
 partition undersampling.
 
 col32 is reconstructed with the shot-pose fit off (``EpiRecon(shot_motion=False)``); every other protocol at the
@@ -62,6 +63,20 @@ if os.environ.get("OVERLAY_FOURIER"):
     exec(_src[_a:_b], vars(_fourier))
     print("overlay: _physiological from", os.environ["OVERLAY_FOURIER"], flush=True)
 from pypulseqpp import sequences  # noqa: E402
+
+if os.environ.get("SPSP_TBW") or os.environ.get("SLABCOV"):
+    # harness-only excitation overrides (diagnostics): the spsp subpulses' spatial time-bandwidth product, and the
+    # 3D EPI's slab coverage (excited thickness over fov_z)
+    import functools  # noqa: E402
+
+    import pypulseqpp.sequences.excitation._choose as _choose  # noqa: E402
+    import pypulseqpp.sequences.sequence.epi3D_sequence as _epi3d  # noqa: E402
+    if os.environ.get("SPSP_TBW"):
+        _choose.SpspExcitation = functools.partial(_choose.SpspExcitation,
+                                                   spatial_time_bw_product=float(os.environ["SPSP_TBW"]))
+    if os.environ.get("SLABCOV"):
+        _epi3d.SLAB_COVERAGE = float(os.environ["SLABCOV"])
+    print("excitation overrides: SPSP_TBW", os.environ.get("SPSP_TBW"), "SLABCOV", os.environ.get("SLABCOV"), flush=True)
 
 FOV_MARGIN = 15.0
 HEAD_AP = float(os.environ.get("HEAD_AP", 17.0))     # mm, BrainWeb A-P of the head's middle
@@ -205,6 +220,9 @@ def main(name, out):
     epi = epi_chain(p)
     te = float(os.environ.get("GRE_TE", epi_te(epi)))
     print(f"EPI TE {epi_te(epi) * 1e3:.2f} ms", flush=True)
+    if not gre:
+        print(f"EPI volume TR {float(epi[-1].duration()[0]) * 1e3:.1f} ms, time between excitations "
+              f"{excitation_tr(epi) * 1e3:.2f} ms", flush=True)
     seqs = gre_chain(p, te, epi) if gre else epi
     t = tissue(p, gre)
     print("atoms", len(t.positions), "effects off:", [k for k in ("NOMOTION", "NOPHYSIO", "NOGIRF", "NOFAT", "PLAINFIELD",
