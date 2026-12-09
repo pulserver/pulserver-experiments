@@ -8,7 +8,8 @@ the samples its lattice skips filled by ``bartorch.tools.grappa`` (kernels from 
 fitted on the fully sampled centre of the 3D calibration scan the plugin hands ``epi_nlinv_estimate``); the filled
 k-space then goes through the plugin's own solve, now fully sampled, so coil combination by its maps, the partial
 Fourier handling, field correction and every later step stay the production ones. The lattice cell is read from the
-unit's own sampling (one period along z and y, extent 1 along the readout). Prints the kernel-fit and apply times. ``SHOTMOTION=0`` reconstructs without the shot-pose fit (col32, as allfx.py).
+unit's own sampling (one period along z and y, extent 1 along the readout). Prints the kernel-fit and apply times. ``GRAPPA_CAL`` (a .pt of ``(coils, z, y, x)`` k-space on the same virtual
+channels) replaces the calibration region. ``SHOTMOTION=0`` reconstructs without the shot-pose fit (col32, as allfx.py).
 """
 import glob
 import json
@@ -78,6 +79,9 @@ def install():
             sl = tuple(slice(int(np.where(box.any(axis=tuple(j for j in range(3) if j != i)))[0][0]),
                              int(np.where(box.any(axis=tuple(j for j in range(3) if j != i)))[0][-1]) + 1) for i in range(3))
             region = cal[(slice(None), *sl)].contiguous()
+            if os.environ.get("GRAPPA_CAL"):                 # an external calibration region (oraclecal.py), same channels
+                region = torch.load(os.environ["GRAPPA_CAL"]).to(torch.complex64).contiguous()
+                print(f"GRAPPA calibration from {os.environ['GRAPPA_CAL']}: {tuple(region.shape)}", flush=True)
             cell = cell_of(sampled.cpu())
             assert cell is not None, "no lattice period found"
             lines = sampled.any(-1).sum().item()

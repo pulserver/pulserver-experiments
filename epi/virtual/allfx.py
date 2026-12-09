@@ -21,7 +21,8 @@ Leave-one-out switches (each drops one effect; the GRE ideal follows the field s
 ``NOGIRF``, ``NOFAT`` (scalp fat removed, as in the ideal), ``PLAINFIELD`` (BrainWeb's own susceptibility field,
 no cavities, no shim); ``ONLYNOISE`` turns every effect off but the noise (no field, fat, B1+ map, gradient
 errors, motion or physiology); ``NONOISE`` leaves the noise out; ``NOTX`` the B1+ map. ``SEPAIR`` (0/1) picks the 3D
-field pair's echo (gradient/spin); ``NACSY`` sets the 3D EPI's calibration lines along the phase encode (``n_acs_y``); ``NOFIELD`` drops the susceptibility field only; ``DESIGNONLY`` stops after printing the EPI's TE and TR; ``SPSP_TBW`` and ``SLABCOV`` override the spsp subpulses' spatial time-bandwidth product and the 3D slab
+field pair's echo (gradient/spin); ``FLEET_TE`` plays the FLEET calibration at that echo time (s), ``RY`` and ``SHOTS`` override a 3D slab's in-plane
+acceleration and shots; ``NACSY`` sets the 3D EPI's calibration lines along the phase encode (``n_acs_y``); ``NOFIELD`` drops the susceptibility field only; ``DESIGNONLY`` stops after printing the EPI's TE and TR; ``SPSP_TBW`` and ``SLABCOV`` override the spsp subpulses' spatial time-bandwidth product and the 3D slab
 coverage (harness only); ``TISSUEZ`` (mm) keeps the tissue of a slab of that extent whatever the encoded one; ``ZOS`` the 3D EPI's ``z_oversampling`` (partitions encoded beyond the slab); ``FOVZ``, ``NZ`` and ``RZ`` override a 3D slab's extent (mm), partitions and
 partition undersampling.
 
@@ -63,6 +64,25 @@ if os.environ.get("OVERLAY_FOURIER"):
     exec(_src[_a:_b], vars(_fourier))
     print("overlay: _physiological from", os.environ["OVERLAY_FOURIER"], flush=True)
 from pypulseqpp import sequences  # noqa: E402
+
+if os.environ.get("FLEET_TE"):
+    # harness-only: the FLEET calibration train at a given echo time (s) instead of its shortest; the body is
+    # pypulseqpp 0.0.94's fleet_train with only ``te`` changed
+    import numpy as _np  # noqa: E402
+
+    import pypulseqpp.sequences.sequence.epi3D_sequence as _e3  # noqa: E402
+
+    def _fleet_train_at_te(system, rf, gz, epi, lines, shots, **arguments):
+        n_y = arguments["matrix"][1]
+        common = dict(arguments,
+                      order=_np.column_stack((_np.arange(len(lines) // shots) * shots, _np.zeros(len(lines) // shots))),
+                      te_line=(n_y // 2 - lines[0]) / shots, echo_shifts=shots, blip_span=epi.blip_span)
+        train = sequences.EpiReadout3D(system, rf, gz, **dict(common, te=float(os.environ["FLEET_TE"])))
+        if abs(train.esp - epi.esp) > 1e-9:
+            raise ValueError("the FLEET calibration's echo spacing differs from the imaging's")
+        return train
+    _e3.fleet_train = _fleet_train_at_te
+    print("FLEET calibration at TE", os.environ["FLEET_TE"], "s", flush=True)
 
 if os.environ.get("SPSP_TBW") or os.environ.get("SLABCOV"):
     # harness-only excitation overrides (diagnostics): the spsp subpulses' spatial time-bandwidth product, and the
@@ -216,6 +236,10 @@ def main(name, out):
         p["matrix"] = (int(os.environ["NZ"]), *p["matrix"][1:])
     if p["dim"] == 3 and os.environ.get("RZ"):
         p["rz"] = int(os.environ["RZ"])
+    if p["dim"] == 3 and os.environ.get("RY"):          # RY, SHOTS: in-plane acceleration and shots (oracle calibration)
+        p["ry"] = int(os.environ["RY"])
+    if p["dim"] == 3 and os.environ.get("SHOTS"):
+        p["shots"] = int(os.environ["SHOTS"])
     gre = os.environ.get("ARM", "epi") == "gre"
     logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
     epi = epi_chain(p)
