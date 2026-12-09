@@ -52,6 +52,15 @@ os.environ.setdefault("FIELD", "7.0")
 import harness as H  # noqa: E402
 import ismrmrd  # noqa: E402
 from pulserver import virtual  # noqa: E402
+
+if os.environ.get("OVERLAY_FOURIER"):
+    # a pulserver PR's own _physiological (read from its _fourier.py) run in the installed module, for testing the PR
+    import pulserver.virtual._fourier as _fourier  # noqa: E402
+    _src = open(os.environ["OVERLAY_FOURIER"]).read()
+    _a = _src.index("\ndef _physiological(")
+    _b = _src.index("\ndef ", _a + 1)
+    exec(_src[_a:_b], vars(_fourier))
+    print("overlay: _physiological from", os.environ["OVERLAY_FOURIER"], flush=True)
 from pypulseqpp import sequences  # noqa: E402
 
 FOV_MARGIN = 15.0
