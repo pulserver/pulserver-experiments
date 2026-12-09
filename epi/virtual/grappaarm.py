@@ -55,8 +55,9 @@ def cell_of(sampled):
     return None
 
 
-def main(run, ref, prefix):
-    E.EPI_MAP_CROP = None
+def install():
+    """Wrap ``epi_nlinv_estimate`` (to catch the 3D calibration) and ``EpiRecon._solved`` (lattice GRAPPA fill of the
+    first undersampled slab unit) in place; return the dict the fit and apply times are written to."""
     calibration = {}
     estimate = E.epi_nlinv_estimate
 
@@ -97,7 +98,13 @@ def main(run, ref, prefix):
             return solved(self, filled.to(volume.dtype), maps, context, *a, **k)
         return solved(self, volume, maps, context, *a, **k)
     E.EpiRecon._solved = wrapped
+    return stats
 
+
+
+def main(run, ref, prefix):
+    E.EPI_MAP_CROP = None
+    stats = install()
     seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
     shot_motion = os.environ.get("SHOTMOTION", "1") == "1"      # 0 for col32, which allfx.py reconstructs without the pose fit
     images, seconds = H.recon(E.EpiRecon(shot_motion=shot_motion), os.path.join(run, "raw.h5"), seq)

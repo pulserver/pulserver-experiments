@@ -12,6 +12,8 @@ Reconstructs RUN_DIR by ``EpiRecon(shot_motion=False)`` (production geometric co
 - MAPS=prod: the plugin's maps; pad3: fitted on a 3x finer z grid (padmaps.py's zero-fill, every third partition);
   true: the phantom coil's sensitivities projected onto the stream's virtual channels (padmaps.py ``true``).
 
+``GRAPPA=1`` fills the slab's lattice by closed-form GRAPPA (grappaarm.install) before the plugin's own solve.
+
 Writes OUT_PREFIX.npz (images, as allfx.py) and OUT_PREFIX_field.npz (fitted displacement in mm and in Hz, the true
 field in Hz on the same stack, the pair image), and prints the time of the recon.
 """
@@ -78,7 +80,8 @@ def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
         recon, space = caller["self"], caller["space"]
         mm_per_hz = recon.pair_geometry.pair_mm_per_hz(1e3 * float(space.recon_fov[-2]))
         fitted = np.asarray(estimate_field(image, reverse, voxel, device, **jac))
-        record.update(fitted_mm=fitted, fitted_hz=fitted / mm_per_hz, image=np.abs(np.asarray(image)), mm_per_hz=mm_per_hz)
+        record.update(fitted_mm=fitted, fitted_hz=fitted / mm_per_hz, image=np.abs(np.asarray(image)),
+                      reverse=np.abs(np.asarray(reverse)), mm_per_hz=mm_per_hz)
         nonlocal T
         if T is not None and T.shape[0] != fitted.shape[0]:
             planes = caller.get("planes")
@@ -127,9 +130,9 @@ def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
     for mod in [m for m in list(sys.modules.values()) if getattr(m, "geometric_basis_of", None) is geometric]:
         mod.geometric_basis_of = catch_basis
 
-    def maps(kspace, voxel_mm=None, *a, **k):
+    def maps(kspace, *a, **k):
         t = torch.as_tensor(kspace)
-        base = torch.as_tensor(estimate_maps(kspace, voxel_mm, *a, **k))
+        base = torch.as_tensor(estimate_maps(kspace, *a, **k))
         if maps_arm == "prod" or not (t.ndim == 4 and t.shape[1] > 1):
             return base
         b = base.reshape(base.shape[0], *base.shape[-3:]).detach().cpu().numpy()
@@ -143,14 +146,17 @@ def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
             padded = torch.zeros((t.shape[0], N * n, *t.shape[2:]), dtype=t.dtype, device=t.device)
             a0 = N * n // 2 - n // 2
             padded[:, a0:a0 + n] = t
-            vox = None if voxel_mm is None else (voxel_mm[0] / N, *voxel_mm[1:])
-            m = torch.as_tensor(estimate_maps(padded, vox, *a, **k))
+            m = torch.as_tensor(estimate_maps(padded, *a, **k))
             m = m.reshape(m.shape[0], *m.shape[-3:]).detach().cpu().numpy()
             out = unit(m[:, 0::N][:, :n])
             print(f"{maps_arm} maps: correlation with the compressed true maps {corr(out, Tm):.4f}", flush=True)
         return torch.from_numpy(np.ascontiguousarray(out)).to(base.dtype).reshape(base.shape).to(base.device)
     E.epi_nlinv_estimate = maps
 
+    grappa = None
+    if os.environ.get("GRAPPA") == "1":                 # closed-form lattice GRAPPA in place of the SENSE unfold
+        import grappaarm
+        grappa = grappaarm.install()
     seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
     images, seconds = H.recon(E.EpiRecon(shot_motion=False), os.path.join(run, "raw.h5"), seq)
     heads = [dict(series=int(i.getHead().image_series_index), slice=int(i.getHead().slice), rep=0,
@@ -163,7 +169,7 @@ def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
     if record:
         np.savez_compressed(prefix + "_field.npz", **{k: v for k, v in record.items() if isinstance(v, np.ndarray)},
                             mm_per_hz=record.get("mm_per_hz"), flip=record.get("flip", ""), corr=record.get("corr", np.nan))
-    print(f"{field_arm}/{maps_arm}: recon {seconds:.0f} s -> {prefix}.npz", flush=True)
+    print(f"{field_arm}/{maps_arm}{' + GRAPPA ' + json.dumps(grappa) if grappa is not None else ''}: recon {seconds:.0f} s -> {prefix}.npz", flush=True)
 
 
 if __name__ == "__main__":
