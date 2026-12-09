@@ -1,0 +1,170 @@
+"""One allfx.py 3D raw reconstructed with the pair's or the phantom's true susceptibility field, and the production,
+finer-z-grid or true coil maps, at production coil compression (diagnostic prototype).
+
+python effarms.py RUN_DIR EPI.npz PROTOCOL OUT_PREFIX FIELD MAPS      FIELD in pair, true; MAPS in prod, pad3, true
+
+Reconstructs RUN_DIR by ``EpiRecon(shot_motion=False)`` (production geometric compression) with:
+
+- FIELD=pair: the displacement field the plugin fits to its field pair (``susceptibility_field``, HySCO), recorded;
+  FIELD=true: the phantom's own off-resonance (``fieldarms.true_hz``, density-weighted water frequency on the EPI grid)
+  times the pair's mm per Hz, oriented and padded onto the pair's stack as fieldarms.py does (best correlation with
+  the fitted field), in place of the fitted one, through the same correction path;
+- MAPS=prod: the plugin's maps; pad3: fitted on a 3x finer z grid (padmaps.py's zero-fill, every third partition);
+  true: the phantom coil's sensitivities projected onto the stream's virtual channels (padmaps.py ``true``).
+
+Writes OUT_PREFIX.npz (images, as allfx.py) and OUT_PREFIX_field.npz (fitted displacement in mm and in Hz, the true
+field in Hz on the same stack, the pair image), and prints the time of the recon.
+"""
+import glob
+import inspect
+import json
+import os
+import sys
+import time
+
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import allfx  # noqa: E402
+import fieldarms  # noqa: E402
+import harness as H  # noqa: E402
+import truemaps  # noqa: E402
+from padmaps import corr, unit  # noqa: E402
+from pulserver import virtual  # noqa: E402
+from pulserver.recon import _calibration as C  # noqa: E402
+from pulserver.recon.handlers import epi as E  # noqa: E402
+
+
+def true_on_pair(p, epi_npz, zs_mm, shape, fov_mm):
+    """Density-weighted mean water off-resonance (Hz) of the phantom on the pair's stack: planes at ``zs_mm`` along the
+    slice (each as thick as their spacing), in-plane ``shape`` ``(phase, read)`` over ``fov_mm``, centred and
+    oriented as the EPI images of ``epi_npz``."""
+    t = allfx.tissue(p, gre=False)
+    f = np.asarray(t.frequency, np.float64).reshape(len(t.positions), -1)[:, 0]
+    rho = np.abs(np.asarray(t.density)).reshape(len(t.positions), -1)[:, 0]
+    water = f > -0.5 * 3.4 * H.SYSTEM.gamma * H.FIELD * 1e-6
+    pos = np.asarray(t.positions)[water] * 1e3; f, rho = f[water], rho[water]
+    h0 = json.loads(str(np.load(epi_npz, allow_pickle=True)["heads"]))[0]
+    read, phase = np.asarray(h0["read"]), np.asarray(h0["phase"])
+    c = np.array([h0["position"][0], h0["position"][1], 0.0])
+    zs = np.asarray(zs_mm, float); dz = float(np.median(np.diff(zs))) if len(zs) > 1 else 1.0
+    nz = len(zs); ny, nx = shape
+    dy, dx = fov_mm[0] / ny, fov_mm[1] / nx
+    iz = np.rint((pos[:, 2] - zs[0]) / dz).astype(int)
+    col = np.floor((pos - c) @ read / dx + nx / 2).astype(int)
+    row = np.floor((pos - c) @ phase / dy + ny / 2).astype(int)
+    ok = (iz >= 0) & (iz < nz) & (col >= 0) & (col < nx) & (row >= 0) & (row < ny)
+    flat = np.ravel_multi_index((iz[ok], row[ok], col[ok]), (nz, ny, nx))
+    w = np.bincount(flat, rho[ok], nz * ny * nx)
+    s = np.bincount(flat, rho[ok] * f[ok], nz * ny * nx)
+    return np.where(w > 0, s / np.maximum(w, 1e-30), 0.0).reshape(nz, ny, nx)
+
+
+def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
+    E.EPI_MAP_CROP = None
+    p = dict(allfx.PROTOCOLS[protocol])
+    record = {}
+
+    # --- field --------------------------------------------------------------------------------------------------
+    T = None
+    if field_arm == "true" or os.environ.get("TRUEFIELD", "1") == "1":
+        t0 = time.perf_counter(); T, _ = fieldarms.true_hz(p, epi_npz)
+        print(f"true field binned in {time.perf_counter() - t0:.0f} s, grid {T.shape}", flush=True)
+    estimate_field = E.susceptibility_field
+
+    def field(image, reverse, voxel, device=None, **jac):
+        caller = inspect.currentframe().f_back.f_locals
+        recon, space = caller["self"], caller["space"]
+        mm_per_hz = recon.pair_geometry.pair_mm_per_hz(1e3 * float(space.recon_fov[-2]))
+        fitted = np.asarray(estimate_field(image, reverse, voxel, device, **jac))
+        record.update(fitted_mm=fitted, fitted_hz=fitted / mm_per_hz, image=np.abs(np.asarray(image)), mm_per_hz=mm_per_hz)
+        nonlocal T
+        if T is not None and T.shape[0] != fitted.shape[0]:
+            planes = caller.get("planes")
+            zs = [float(pl[0]) for pl in planes]
+            fov = [1e3 * float(v) for v in space.recon_fov][-2:]
+            mat = [int(v) for v in space.recon_matrix][-2:]
+            print(f"pair stack {fitted.shape}: {len(zs)} planes at {zs[0]:.1f}..{zs[-1]:.1f} mm, in-plane matrix {mat}, "
+                  f"fov {fov} mm: true field binned on the pair's grid", flush=True)
+            t0 = time.perf_counter(); T = true_on_pair(p, epi_npz, zs, tuple(mat), tuple(fov))
+            print(f"true field on the pair's grid {T.shape} in {time.perf_counter() - t0:.0f} s", flush=True)
+        if T is not None and T.shape[0] == fitted.shape[0]:
+            mag = np.pad(np.abs(np.asarray(image)), [(0, f - m) for f, m in zip(fitted.shape, np.shape(image))], mode="edge")
+            mask = mag > 0.1 * np.percentile(mag, 99)
+            best = None
+            for pr in range(fitted.shape[1] - T.shape[1] + 1):
+                for pc in range(fitted.shape[2] - T.shape[2] + 1):
+                    Tp = np.pad(T, ((0, 0), (pr, fitted.shape[1] - T.shape[1] - pr), (pc, fitted.shape[2] - T.shape[2] - pc)), mode="edge")
+                    for name, flip in (("none", lambda a: a), ("rows", lambda a: a[:, ::-1]), ("cols", lambda a: a[:, :, ::-1]),
+                                       ("both", lambda a: a[:, ::-1, ::-1])):
+                        cand = flip(Tp)
+                        cc = np.corrcoef(cand[mask] * mm_per_hz, fitted[mask])[0, 1]
+                        if best is None or cc > best[0]:
+                            best = (cc, f"{name}, pad {pr},{pc}", cand)
+            record.update(true_hz=best[2], mask=mask, corr=best[0], flip=best[1])
+            print(f"pair mm/Hz {mm_per_hz:.4f}; true field '{best[1]}', correlation with the fitted {best[0]:.3f}; "
+                  f"fitted rms {np.sqrt(np.mean(fitted[mask] ** 2)):.2f} mm, true rms "
+                  f"{np.sqrt(np.mean((best[2][mask] * mm_per_hz) ** 2)):.2f} mm", flush=True)
+        else:
+            print("true field grid", None if T is None else T.shape, "vs the pair stack", fitted.shape, flush=True)
+        if field_arm == "true":
+            if "true_hz" not in record:
+                print("FATAL: true field asked for but not placed on the pair's stack", flush=True)
+                os._exit(3)
+            return record["true_hz"] * mm_per_hz
+        return fitted
+    E.susceptibility_field = field
+
+    # --- maps ---------------------------------------------------------------------------------------------------
+    estimate_maps = E.epi_nlinv_estimate
+    coil = virtual.Coil("head", receive_model=("HELMET", int(os.environ.get("HEADCOIL", 32))))
+    bases = []
+    geometric = C.geometric_basis_of
+
+    def catch_basis(*a, **k):
+        b = geometric(*a, **k); bases.append(b); return b
+    for mod in [m for m in list(sys.modules.values()) if getattr(m, "geometric_basis_of", None) is geometric]:
+        mod.geometric_basis_of = catch_basis
+
+    def maps(kspace, voxel_mm=None, *a, **k):
+        t = torch.as_tensor(kspace)
+        base = torch.as_tensor(estimate_maps(kspace, voxel_mm, *a, **k))
+        if maps_arm == "prod" or not (t.ndim == 4 and t.shape[1] > 1):
+            return base
+        b = base.reshape(base.shape[0], *base.shape[-3:]).detach().cpu().numpy()
+        n = t.shape[1]
+        Tm = unit(C._projected(truemaps.true_on(epi_npz, b.shape[1:], coil), bases[-1]))
+        print(f"production maps: correlation with the compressed true maps {corr(b, Tm):.4f}", flush=True)
+        if maps_arm == "true":
+            out = Tm
+        else:
+            N = int(maps_arm[3:])
+            padded = torch.zeros((t.shape[0], N * n, *t.shape[2:]), dtype=t.dtype, device=t.device)
+            a0 = N * n // 2 - n // 2
+            padded[:, a0:a0 + n] = t
+            vox = None if voxel_mm is None else (voxel_mm[0] / N, *voxel_mm[1:])
+            m = torch.as_tensor(estimate_maps(padded, vox, *a, **k))
+            m = m.reshape(m.shape[0], *m.shape[-3:]).detach().cpu().numpy()
+            out = unit(m[:, 0::N][:, :n])
+            print(f"{maps_arm} maps: correlation with the compressed true maps {corr(out, Tm):.4f}", flush=True)
+        return torch.from_numpy(np.ascontiguousarray(out)).to(base.dtype).reshape(base.shape).to(base.device)
+    E.epi_nlinv_estimate = maps
+
+    seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
+    images, seconds = H.recon(E.EpiRecon(shot_motion=False), os.path.join(run, "raw.h5"), seq)
+    heads = [dict(series=int(i.getHead().image_series_index), slice=int(i.getHead().slice), rep=0,
+                  position=list(i.getHead().position), read=list(i.getHead().read_dir),
+                  phase=list(i.getHead().phase_dir), slice_dir=list(i.getHead().slice_dir),
+                  fov=list(i.getHead().field_of_view), matrix=list(i.getHead().matrix_size)) for i in images]
+    r = np.load(epi_npz, allow_pickle=True)
+    np.savez_compressed(prefix + ".npz", images=np.array([np.asarray(i.data) for i in images], dtype=object),
+                        heads=json.dumps(heads), centre_z=r["centre_z"], dgn_z=r["dgn_z"], head_ap=r["head_ap"])
+    if record:
+        np.savez_compressed(prefix + "_field.npz", **{k: v for k, v in record.items() if isinstance(v, np.ndarray)},
+                            mm_per_hz=record.get("mm_per_hz"), flip=record.get("flip", ""), corr=record.get("corr", np.nan))
+    print(f"{field_arm}/{maps_arm}: recon {seconds:.0f} s -> {prefix}.npz", flush=True)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:7])

@@ -21,7 +21,7 @@ Leave-one-out switches (each drops one effect; the GRE ideal follows the field s
 ``NOGIRF``, ``NOFAT`` (scalp fat removed, as in the ideal), ``PLAINFIELD`` (BrainWeb's own susceptibility field,
 no cavities, no shim); ``ONLYNOISE`` turns every effect off but the noise (no field, fat, B1+ map, gradient
 errors, motion or physiology); ``NONOISE`` leaves the noise out; ``NOTX`` the B1+ map. ``SEPAIR`` (0/1) picks the 3D
-field pair's echo (gradient/spin); ``DESIGNONLY`` stops after printing the EPI's TE and TR; ``SPSP_TBW`` and ``SLABCOV`` override the spsp subpulses' spatial time-bandwidth product and the 3D slab
+field pair's echo (gradient/spin); ``NOFIELD`` drops the susceptibility field only; ``DESIGNONLY`` stops after printing the EPI's TE and TR; ``SPSP_TBW`` and ``SLABCOV`` override the spsp subpulses' spatial time-bandwidth product and the 3D slab
 coverage (harness only); ``TISSUEZ`` (mm) keeps the tissue of a slab of that extent whatever the encoded one; ``ZOS`` the 3D EPI's ``z_oversampling`` (partitions encoded beyond the slab); ``FOVZ``, ``NZ`` and ``RZ`` override a 3D slab's extent (mm), partitions and
 partition undersampling.
 
@@ -163,7 +163,7 @@ def tissue(p, gre):
     tx = Path(os.environ["TXMAP"]) if os.environ.get("TXMAP") and not (os.environ.get("ONLYNOISE") or os.environ.get("NOTX")) else None
     head = virtual.Coil("head", transmit_model=tx, receive_model=("HELMET", int(os.environ.get("HEADCOIL", 32))))
     fat = not gre and on("FAT")
-    field = not os.environ.get("ONLYNOISE")
+    field = not (os.environ.get("ONLYNOISE") or os.environ.get("NOFIELD"))   # NOFIELD: no susceptibility field, every other effect on
     cls = virtual.BrainWeb if os.environ.get("PLAINFIELD") or not field else shimmed(with_cavities(virtual.BrainWeb))
     bw = cls(susceptibility=field, **({"fat_peaks": virtual.BrainWeb.FAT_PEAKS} if fat else {}))
     shift = np.array([0.0, -HEAD_AP * 1e-3, -p["centre_z"] * 1e-3])
@@ -227,7 +227,7 @@ def main(name, out):
         sys.exit(0)                                      # timing only: no phantom, no simulation
     seqs = gre_chain(p, te, epi) if gre else epi
     t = tissue(p, gre)
-    print("atoms", len(t.positions), "effects off:", [k for k in ("NOMOTION", "NOPHYSIO", "NOGIRF", "NOFAT", "PLAINFIELD",
+    print("atoms", len(t.positions), "effects off:", [k for k in ("NOMOTION", "NOPHYSIO", "NOGIRF", "NOFAT", "PLAINFIELD", "NOFIELD",
                                                              "ONLYNOISE", "NONOISE") if os.environ.get(k)] or "none", flush=True)
     fov_guard(p, t)
     work = Path(H.tempfile.mkdtemp(dir=H.ROOT))

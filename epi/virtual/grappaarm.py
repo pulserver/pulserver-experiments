@@ -8,7 +8,7 @@ the samples its lattice skips filled by ``bartorch.tools.grappa`` (kernels from 
 fitted on the fully sampled centre of the 3D calibration scan the plugin hands ``epi_nlinv_estimate``); the filled
 k-space then goes through the plugin's own solve, now fully sampled, so coil combination by its maps, the partial
 Fourier handling, field correction and every later step stay the production ones. The lattice cell is read from the
-unit's own sampling (one period along z and y, extent 1 along the readout). Prints the kernel-fit and apply times.
+unit's own sampling (one period along z and y, extent 1 along the readout). Prints the kernel-fit and apply times. ``SHOTMOTION=0`` reconstructs without the shot-pose fit (col32, as allfx.py).
 """
 import glob
 import json
@@ -99,7 +99,8 @@ def main(run, ref, prefix):
     E.EpiRecon._solved = wrapped
 
     seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
-    images, seconds = H.recon(E.EpiRecon(), os.path.join(run, "raw.h5"), seq)
+    shot_motion = os.environ.get("SHOTMOTION", "1") == "1"      # 0 for col32, which allfx.py reconstructs without the pose fit
+    images, seconds = H.recon(E.EpiRecon(shot_motion=shot_motion), os.path.join(run, "raw.h5"), seq)
     heads = [dict(series=int(i.getHead().image_series_index), slice=int(i.getHead().slice), rep=0,
                   position=list(i.getHead().position), read=list(i.getHead().read_dir),
                   phase=list(i.getHead().phase_dir), slice_dir=list(i.getHead().slice_dir),
