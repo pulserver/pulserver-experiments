@@ -20,7 +20,9 @@ def main(fat, nofat, out, title):
     k = rows[0]["fitted_hz"].shape[0] // 2
     lim = float(np.percentile(np.abs(rows[0]["true_hz"][rows[0]["mask"].astype(bool)]), 99))
     fig, ax = plt.subplots(2, 5, figsize=(15, 6.4))
-    for r, (d, lab) in enumerate(zip(rows, ("with fat", "no fat"))):
+    import os
+    labels = os.environ.get("ROWS", "with fat|no fat").split("|")      # ROWS: the two row labels, "|"-separated
+    for r, (d, lab) in enumerate(zip(rows, labels)):
         m = d["mask"].astype(bool)[k]
         for c, img in enumerate((d["image"][k], d["reverse"][k])):
             ax[r, c].imshow(img, cmap="gray", vmin=0, vmax=np.percentile(d["image"], 99.5))
