@@ -21,6 +21,27 @@
   "gz_max_mT_m": 22.65
  },
  {
+  "arm": "8:0.9",
+  "tbw": 8.0,
+  "coverage": 0.9,
+  "thickness_mm": 23.040000000000003,
+  "pulse_ms": 4.0,
+  "width_mm": [
+   4.12,
+   4.12
+  ],
+  "z90_mm": 9.39,
+  "z10_mm": 13.5,
+  "encoded_edge_mm": 14.4,
+  "profile_at_encoded_edge": 0.02,
+  "profile_at_prescribed_edge": 0.204,
+  "mean_over_prescribed": 0.884,
+  "beyond_fraction": 0.0013,
+  "peak_b1_ut": 10.25,
+  "energy_ut2_ms": 9.151,
+  "gz_max_mT_m": 23.99
+ },
+ {
   "arm": "8:0.8",
   "tbw": 8.0,
   "coverage": 0.8,
