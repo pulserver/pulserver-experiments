@@ -1,0 +1,44 @@
+[
+ {
+  "arm": "4:0.9",
+  "tbw": 4.0,
+  "coverage": 0.9,
+  "thickness_mm": 162.0,
+  "pulse_ms": 4.0,
+  "width_mm": [
+   55.28,
+   55.28
+  ],
+  "z90_mm": 51.74,
+  "z10_mm": 107.02,
+  "encoded_edge_mm": 101.25,
+  "profile_at_encoded_edge": 0.157,
+  "profile_at_prescribed_edge": 0.309,
+  "mean_over_prescribed": 0.837,
+  "beyond_fraction": 0.0,
+  "peak_b1_ut": 3.33,
+  "energy_ut2_ms": 1.792,
+  "gz_max_mT_m": 3.62
+ },
+ {
+  "arm": "8:0.8",
+  "tbw": 8.0,
+  "coverage": 0.8,
+  "thickness_mm": 144.0,
+  "pulse_ms": 4.0,
+  "width_mm": [
+   28.7,
+   28.7
+  ],
+  "z90_mm": 55.16,
+  "z10_mm": 83.87,
+  "encoded_edge_mm": 101.25,
+  "profile_at_encoded_edge": 0.004,
+  "profile_at_prescribed_edge": 0.021,
+  "mean_over_prescribed": 0.769,
+  "beyond_fraction": 0.0,
+  "peak_b1_ut": 8.5,
+  "energy_ut2_ms": 4.97,
+  "gz_max_mT_m": 10.87
+ }
+]

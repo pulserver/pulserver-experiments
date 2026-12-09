@@ -21,7 +21,7 @@ Leave-one-out switches (each drops one effect; the GRE ideal follows the field s
 ``NOGIRF``, ``NOFAT`` (scalp fat removed, as in the ideal), ``PLAINFIELD`` (BrainWeb's own susceptibility field,
 no cavities, no shim); ``ONLYNOISE`` turns every effect off but the noise (no field, fat, B1+ map, gradient
 errors, motion or physiology); ``NONOISE`` leaves the noise out; ``NOTX`` the B1+ map. ``SEPAIR`` (0/1) picks the 3D
-field pair's echo (gradient/spin); ``SPSP_TBW`` and ``SLABCOV`` override the spsp subpulses' spatial time-bandwidth product and the 3D slab
+field pair's echo (gradient/spin); ``DESIGNONLY`` stops after printing the EPI's TE and TR; ``SPSP_TBW`` and ``SLABCOV`` override the spsp subpulses' spatial time-bandwidth product and the 3D slab
 coverage (harness only); ``TISSUEZ`` (mm) keeps the tissue of a slab of that extent whatever the encoded one; ``ZOS`` the 3D EPI's ``z_oversampling`` (partitions encoded beyond the slab); ``FOVZ``, ``NZ`` and ``RZ`` override a 3D slab's extent (mm), partitions and
 partition undersampling.
 
@@ -223,6 +223,8 @@ def main(name, out):
     if not gre:
         print(f"EPI volume TR {float(epi[-1].duration()[0]) * 1e3:.1f} ms, time between excitations "
               f"{excitation_tr(epi) * 1e3:.2f} ms", flush=True)
+    if os.environ.get("DESIGNONLY"):
+        sys.exit(0)                                      # timing only: no phantom, no simulation
     seqs = gre_chain(p, te, epi) if gre else epi
     t = tissue(p, gre)
     print("atoms", len(t.positions), "effects off:", [k for k in ("NOMOTION", "NOPHYSIO", "NOGIRF", "NOFAT", "PLAINFIELD",
