@@ -15,6 +15,7 @@ import sys
 import time
 
 import numpy as np
+import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import allfx  # noqa: E402
@@ -26,6 +27,12 @@ from pulserver.recon.handlers import epi as E  # noqa: E402
 def main(run, ref, protocol, prefix, unfold):
     p = allfx.PROTOCOLS[protocol]
     E.EPI_UNFOLD = unfold
+
+    if os.environ.get("T4EMU") == "1" and torch.cuda.is_available():
+        # T4-class recon host: 16 GiB of device memory, 16 threads
+        torch.cuda.set_per_process_memory_fraction(16 / 48)
+        torch.set_num_threads(16)
+        print("T4 emulation: 16 GiB device memory fraction, 16 threads", flush=True)
     stats = dict(fit_s=0.0, fits=0, apply_s=0.0, applies=0)
     fit, fill = tools.grappa_kernel, tools.grappa
 
@@ -52,7 +59,11 @@ def main(run, ref, protocol, prefix, unfold):
     r = np.load(ref, allow_pickle=True)
     np.savez_compressed(prefix + ".npz", images=np.array([np.asarray(i.data) for i in images], dtype=object),
                         heads=json.dumps(heads), centre_z=r["centre_z"], dgn_z=r["dgn_z"], head_ap=r["head_ap"])
-    print(f"{protocol} {unfold}: recon {seconds:.0f} s, {json.dumps(stats)} -> {prefix}.npz", flush=True)
+    import resource
+    stats["peak_rss_GiB"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20
+    if torch.cuda.is_available():
+        stats["peak_vram_GiB"] = torch.cuda.max_memory_allocated() / 2**30
+    print(f"{protocol} {unfold}: recon {seconds:.1f} s, {json.dumps(stats)} -> {prefix}.npz", flush=True)
     if unfold == "grappa" and stats["applies"] == 0:
         print("GRAPPA NOT APPLIED: no slab was filled (shot-pose fit on, or no forward slab calibration)", flush=True)
         sys.exit(4)

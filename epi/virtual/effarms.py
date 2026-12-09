@@ -12,7 +12,8 @@ Reconstructs RUN_DIR by ``EpiRecon(shot_motion=False)`` (production geometric co
 - MAPS=prod: the plugin's maps; pad3: fitted on a 3x finer z grid (padmaps.py's zero-fill, every third partition);
   true: the phantom coil's sensitivities projected onto the stream's virtual channels (padmaps.py ``true``).
 
-``SHOTSEARCH=N`` raises ``SHOT_PHASE_SEARCH_SHOTS`` to N (units of up to N shots get their constant shot
+``WARPMAPS=+1`` (or -1, the sign check) resamples the slab's maps into the EPI's distorted frame by the plugin's
+field before the plugin's own solve. ``SHOTSEARCH=N`` raises ``SHOT_PHASE_SEARCH_SHOTS`` to N (units of up to N shots get their constant shot
 phases searched instead of being solved as one). ``GRAPPA=1`` fills the slab's lattice by closed-form GRAPPA (grappaarm.install) before the plugin's own solve.
 
 Writes OUT_PREFIX.npz (images, as allfx.py) and OUT_PREFIX_field.npz (fitted displacement in mm and in Hz, the true
@@ -67,6 +68,12 @@ def true_on_pair(p, epi_npz, zs_mm, shape, fov_mm):
 def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
     E.EPI_MAP_CROP = None
     p = dict(allfx.PROTOCOLS[protocol])
+
+    if os.environ.get("T4EMU") == "1" and torch.cuda.is_available():
+        # T4-class recon host: 16 GiB of device memory, 16 threads
+        torch.cuda.set_per_process_memory_fraction(16 / 48)
+        torch.set_num_threads(16)
+        print("T4 emulation: 16 GiB device memory fraction, 16 threads", flush=True)
     record = {}
 
     # --- field --------------------------------------------------------------------------------------------------
@@ -157,6 +164,50 @@ def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
     if os.environ.get("SHOTSEARCH"):                    # search the constant phase of every shot of a unit up to this many shots
         E.SHOT_PHASE_SEARCH_SHOTS = int(os.environ["SHOTSEARCH"])
         print("SHOT_PHASE_SEARCH_SHOTS", E.SHOT_PHASE_SEARCH_SHOTS, flush=True)
+    if os.environ.get("WARPMAPS"):
+        # distortion-matched SENSE: the slab's maps resampled into the distorted frame of the EPI by the plugin's own
+        # field (PlaneField.at on the slab's solve grid, the train's mm/Hz), out(q) = maps(q - sign * d(q)) along the
+        # phase encode (bartorch.tools.warp), then the plugin's own solve
+        from bartorch import tools as _bt
+        sign = float(os.environ["WARPMAPS"])
+        image_fn, solved_fn, held = E.EpiRecon.image, E.EpiRecon._solved, {}
+
+        def image_hold(self, kspace, shape, context, data):
+            held["data"] = data
+            return image_fn(self, kspace, shape, context, data)
+
+        def solved_warp(self, volume, maps, context, *a, **k):
+            sampled = volume.abs().sum(0) > 0
+            buf = getattr(held.get("data"), "data", None)
+            if volume.shape[1] > 8 and not bool(sampled.all()) and self.field is None and self.field_pair:
+                # the plugin estimates the field from the pair when the first later unit reaches recon(), after that
+                # unit's solve; estimate it here (the plugin's own _field_from_pair, which then finds no pair left)
+                self._field_from_pair(context)
+            if volume.shape[1] > 8 and not bool(sampled.all()) and (self.field is None or buf is None):
+                print(f"WARPMAPS: slab {tuple(volume.shape)} NOT warped: field {self.field is not None}, "
+                      f"buffer {buf is not None}", flush=True)
+            if volume.shape[1] > 8 and not bool(sampled.all()) and self.field is not None and buf is not None:
+                nz, ny, nx = volume.shape[1:]
+                fov = tuple(1e3 * float(f) for f in buf.space.recon_fov[-2:])
+                pos = np.asarray(E.plane_positions(buf.reference, buf.space, nz), float)
+                pos = np.clip(pos, self.field.positions[0], self.field.positions[-1])
+                d, why = self.field.at(pos, E._train(buf), getattr(buf.reference, "slice_dir", (0, 0, 1)), (ny, nx),
+                                       mm_per_hz=self.pair_geometry.train_mm_per_hz(fov[0]), fov=fov)
+                if d is None:
+                    print("WARPMAPS: no displacement:", why, flush=True)
+                else:
+                    disp = torch.from_numpy(np.ascontiguousarray(-sign * np.asarray(d) / (fov[0] / ny))).float()[..., None]
+                    m = torch.as_tensor(maps)
+                    shp = m.shape
+                    m4 = m.reshape(shp[0], nz, ny, nx).to(torch.complex64).cpu()
+                    warped = torch.complex(_bt.warp(m4.real.contiguous(), disp, (-2,), order=3),
+                                           _bt.warp(m4.imag.contiguous(), disp, (-2,), order=3))
+                    print(f"WARPMAPS {sign:+g}: maps {tuple(shp)} warped along PE, |d| rms {float(np.sqrt(np.mean(np.asarray(d) ** 2))):.2f} mm "
+                          f"(max {float(np.abs(d).max()):.1f} mm)", flush=True)
+                    maps = warped.reshape(shp).to(m.dtype).to(m.device)
+            return solved_fn(self, volume, maps, context, *a, **k)
+        E.EpiRecon.image, E.EpiRecon._solved = image_hold, solved_warp
+
     grappa = None
     if os.environ.get("GRAPPA") == "1":                 # closed-form lattice GRAPPA in place of the SENSE unfold
         import grappaarm
@@ -173,7 +224,11 @@ def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
     if record:
         np.savez_compressed(prefix + "_field.npz", **{k: v for k, v in record.items() if isinstance(v, np.ndarray)},
                             mm_per_hz=record.get("mm_per_hz"), flip=record.get("flip", ""), corr=record.get("corr", np.nan))
-    print(f"{field_arm}/{maps_arm}{' + GRAPPA ' + json.dumps(grappa) if grappa is not None else ''}: recon {seconds:.0f} s -> {prefix}.npz", flush=True)
+    import resource
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20
+    vram = torch.cuda.max_memory_allocated() / 2**30 if torch.cuda.is_available() else float("nan")
+    print(f"{field_arm}/{maps_arm}{' + GRAPPA ' + json.dumps(grappa) if grappa is not None else ''}: recon {seconds:.1f} s, "
+          f"peak host RSS {rss:.1f} GiB, peak VRAM {vram:.1f} GiB -> {prefix}.npz", flush=True)
 
 
 if __name__ == "__main__":
