@@ -87,15 +87,25 @@ def install():
             lines = sampled.any(-1).sum().item()
             print(f"GRAPPA: unit {tuple(volume.shape)}, lattice cell {tuple(cell.shape)} with {int(cell.sum())} sample(s), "
                   f"calibration region {tuple(region.shape)}, kernel {SIZE}, sampled (z, y) lines {lines}", flush=True)
+            cuda = volume.device.type == "cuda"
+            if cuda:
+                torch.cuda.synchronize(volume.device); torch.cuda.reset_peak_memory_stats(volume.device)
+                base_gib = torch.cuda.memory_allocated(volume.device) / 2**30
             t = time.perf_counter()
             size = tuple(SIZE)
             if size[0] == 0:
                 size = (cell.shape[0] + 1 + cell.shape[0] % 2, *size[1:])
             print(f"GRAPPA kernel extent {size}", flush=True)
             kernels = tools.grappa_kernel(region.to(volume.device), cell.to(torch.bool), size, LAMBDA)
+            if cuda:
+                torch.cuda.synchronize(volume.device)
             stats["fit_s"] = time.perf_counter() - t
             t = time.perf_counter()
             filled = tools.grappa(volume.to(torch.complex64), kernels, cell.to(torch.bool))
+            if cuda:
+                torch.cuda.synchronize(volume.device)
+                stats["peak_GiB"] = torch.cuda.max_memory_allocated(volume.device) / 2**30
+                stats["extra_GiB"] = stats["peak_GiB"] - base_gib    # above what was allocated before the fit
             stats["apply_s"] = time.perf_counter() - t
             print(f"GRAPPA kernel fit {stats['fit_s']:.2f} s ({len(kernels)} kernels), apply {stats['apply_s']:.2f} s", flush=True)
             # partial-Fourier lines the lattice never reached stay empty, as the plugin's zero fill expects
