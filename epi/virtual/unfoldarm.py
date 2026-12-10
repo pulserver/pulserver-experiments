@@ -50,6 +50,21 @@ def main(run, ref, protocol, prefix, unfold):
         stats["apply_s"] += time.perf_counter() - t; stats["applies"] += 1
         return out
     tools.grappa_kernel, tools.grappa = timed_fit, timed_fill
+    if hasattr(tools, "slice_grappa"):                  # 2D multiband: split-slice GRAPPA fit / apply, same counters
+        sfit, sfill = tools.slice_grappa_kernel, tools.slice_grappa
+
+        def timed_sfit(*a, **k):
+            t = time.perf_counter(); out = sfit(*a, **k)
+            stats["fit_s"] += time.perf_counter() - t; stats["fits"] += 1
+            return out
+
+        def timed_sfill(*a, **k):
+            t = time.perf_counter(); out = sfill(*a, **k)
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+            stats["apply_s"] += time.perf_counter() - t; stats["applies"] += 1
+            return out
+        tools.slice_grappa_kernel, tools.slice_grappa = timed_sfit, timed_sfill
 
     # timing split: every unit the plugin solves (EpiRecon.image, with its set/slice/repetition counters and k-space
     # shape), the calibration maps inside it (epi_nlinv_estimate) and the field estimate from the pair
