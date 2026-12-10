@@ -30,6 +30,9 @@ def main(run, ref, protocol, prefix, unfold):
     if os.environ.get("NOUNWARP"):                     # NOUNWARP: the images before the susceptibility unwarp
         E.undistorted = lambda image, *a, **k: image
         print("NOUNWARP: susceptibility unwarp skipped", flush=True)
+    if os.environ.get("PFFILL"):                       # PFFILL: the plugin's PARTIAL_FOURIER_FILL (zero, margosian, pocs, ...)
+        E.PARTIAL_FOURIER_FILL = os.environ["PFFILL"]
+        print("PARTIAL_FOURIER_FILL", E.PARTIAL_FOURIER_FILL, flush=True)
     if unfold != "default":                             # default: the installed plugin's own EPI_UNFOLD
         E.EPI_UNFOLD = unfold
     import logging
@@ -95,11 +98,13 @@ def main(run, ref, protocol, prefix, unfold):
         c = data.counters
         units.append(dict(set=int(c.get("set", 0)), slice=int(c.get("slice", 0)), rep=int(c.get("repetition", 0)),
                           shape=list(np.shape(kspace)), s=round(time.perf_counter() - t, 3),
+                          end=round(time.perf_counter() - T0, 3),     # wall clock at the unit's end, from the recon's start
                           maps_s=round(inner["maps_s"] - before["maps_s"], 3)))
         return out
     E.EpiRecon.image = timed_image
 
     seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
+    T0 = time.perf_counter()
     images, seconds = H.recon(E.EpiRecon(shot_motion=p.get("shot_motion", True)), os.path.join(run, "raw.h5"), seq)
     heads = [dict(series=int(i.getHead().image_series_index), slice=int(i.getHead().slice), rep=int(i.getHead().repetition),
                   position=list(i.getHead().position), read=list(i.getHead().read_dir),
