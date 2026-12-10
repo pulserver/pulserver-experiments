@@ -233,6 +233,12 @@ def tissue(p, gre):
     bw = cls(susceptibility=field, **({"fat_peaks": virtual.BrainWeb.FAT_PEAKS} if fat else {}))
     shift = np.array([0.0, -HEAD_AP * 1e-3, -p["centre_z"] * 1e-3])
     zs = slice_positions(p)
+    if p["dim"] == 2 and os.environ.get("KEEPZ"):
+        # KEEPZ: offsets (mm) from the deep grey nuclei of the only slices whose tissue is kept (one band group of a
+        # whole-coverage 2D stack: every other slice is played on no tissue)
+        want = [allfx_dgn - p["centre_z"] + float(v) for v in os.environ["KEEPZ"].split(",")] if (allfx_dgn := DGN_Z) else []
+        zs = [z for z in zs if min(abs(1e3 * z - w) for w in want) < 0.2]
+        print(f"KEEPZ: tissue kept on {len(zs)} slices", flush=True)
     if p["dim"] == 2:
         half = 0.5 * p["slice_thickness"] + float(os.environ.get("SLAB_PAD", 1.0e-3))
         near = lambda q, f: np.min(np.abs((q[:, 2:3] + shift[2]) - np.asarray(zs)[None, :]), axis=1) <= half  # noqa: E731

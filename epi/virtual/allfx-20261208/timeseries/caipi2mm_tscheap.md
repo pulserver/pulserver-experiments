@@ -1,6 +1,6 @@
-# caipi2mm cheap activation series: 3D 2 mm, all effects, 12 VC GRAPPA (pulserver main + PR 474)
+# caipi2mm cheap activation series (thermal-only): 3D 2 mm, 12 VC GRAPPA (pulserver main + PR 474)
 
-Temporal motion/physiology/drift variance is RECYCLED: the whole head is simulated for the first 6 volumes only (allfx ACT_BASE=6, act.simulate_linear); every later volume repeats the readouts of steady-state volume 2 + (v - 2) % 4, i.e. 4 distinct motion/physio states. On top: the patch-only activation change (patch players over the full 38-volume timeline) on the 'on' volumes, and an independent thermal-noise draw for every readout. Design and analysis as hcp_ts.md (drop 2, blocks of 6); caipi2mm_tscheap_realigned_*: rigid realignment (bartorch.tools.register_affine / affine_transform), 6 motion regressors.
+A leakage and detection test, not a stability test: motion and physiology OFF (allfx NOMOTION, NOPHYSIO), every other effect on. The whole head is simulated for volumes 0-2 only (allfx ACT_BASE=3); every later volume repeats volume 2's readouts (one steady-state volume), the patches' activation change is simulated over the first 'on' volume and added to every 'on' volume, and every readout gets a fresh thermal-noise draw. The tSNR here is THERMAL-ONLY. Motion and physiological variance go to the final full Bloch series. Design and analysis as hcp_ts.md: 38 volumes, drop 2, blocks of 6.
 ```
 EPI TE 27.00 ms
 EPI volume TR 75201.7 ms, time between excitations 49.54 ms
@@ -21,8 +21,8 @@ ACT: 38 volumes, on: [8, 9, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 32, 33, 34, 
 ```
 ## simulation and T4-emulated recon
 ```
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:30.07
-	Maximum resident set size (kbytes): 4817148
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:30.05
-	Maximum resident set size (kbytes): 4817148
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:33.14
+	Maximum resident set size (kbytes): 3781644
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:33.12
+	Maximum resident set size (kbytes): 3781644
 ```
