@@ -127,7 +127,7 @@ PROTOCOLS = {
     # encoding L-R as lam3d; grid 0.8 mm over lam3d's 216 x 248 mm
     "lam2d": dict(dim=2, fov_x=248e-3, fov_y=216e-3, n_x=310, n_y=270, n_slices=2, slice_thickness=0.8e-3,
                   slice_spacing=16e-3 - 0.8e-3, multiband=2, ry=3, partial_fourier_y=5 / 8, flip_angle_deg=90.0,
-                  tr=2.4, te=0.025, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z, pe="LR",
+                  tr=2.4, te=0.025, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 8.0, pe="LR",   # slice 2 on the deep grey nuclei
                   gre_ro=2.0),   # 310 read samples break the ADC sample divisor (as lam3d): GRE oversampled 2x
     # 2D columnar (col2d.md: Feinberg et al. 2018 NeuroImage, Zhang et al. 2010 Exp Brain Res): 0.5 mm in-plane, 1 mm
     # slices, MB2, PF 5/8 (Feinberg), flip 67, volume TR 3 s, shortest TE; 30 contiguous 1 mm slices over 30 mm (15
@@ -135,7 +135,7 @@ PROTOCOLS = {
     # single shot (col32's in-plane R) in place of Feinberg's R2 over an 80 mm surface-coil FOV; phase encoding L-R
     "col2d": dict(dim=2, fov_x=248e-3, fov_y=216e-3, n_x=496, n_y=432, n_slices=2, slice_thickness=1.0e-3,
                   slice_spacing=15e-3 - 1.0e-3, multiband=2, ry=4, partial_fourier_y=5 / 8, flip_angle_deg=67.0,
-                  tr=3.0, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z, pe="LR"),
+                  tr=3.0, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 7.5, pe="LR"),   # slice 2 on the deep grey nuclei
     # 3D (cheap3d geometry): fov (z, pe, ro) mm, matrix (z, pe, ro)
     "caipi2mm": dict(dim=3, fov=(180, 256, 256), matrix=(90, 128, 128), ry=2, rz=4, pf=1.0, shots=1, te=0.027,
                      flip=11.0, centre_z=float(os.environ.get("SLAB_Z", 18.0))),
