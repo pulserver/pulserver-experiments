@@ -27,7 +27,11 @@ from pulserver.recon.handlers import epi as E  # noqa: E402
 
 def main(run, ref, protocol, prefix, unfold):
     p = allfx.PROTOCOLS[protocol]
-    E.EPI_UNFOLD = unfold
+    if unfold != "default":                             # default: the installed plugin's own EPI_UNFOLD
+        E.EPI_UNFOLD = unfold
+    import logging
+    logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
+    print("EPI_UNFOLD", E.EPI_UNFOLD, flush=True)
 
     if os.environ.get("T4EMU") == "1" and torch.cuda.is_available():
         # T4-class recon host: 16 GiB of device memory, 16 threads
@@ -110,7 +114,7 @@ def main(run, ref, protocol, prefix, unfold):
     print("TIMESPLIT units", json.dumps(units), flush=True)
     print(f"TIMESPLIT total {seconds:.1f} s, calibration maps {inner['maps_s']:.1f} s, field from pair {inner['field_s']:.1f} s, "
           f"{len(units)} units solved in {sum(u['s'] for u in units):.1f} s", flush=True)
-    if unfold == "grappa" and stats["applies"] == 0:
+    if E.EPI_UNFOLD == "grappa" and stats["applies"] == 0:
         print("GRAPPA NOT APPLIED: no slab was filled (shot-pose fit on, or no forward slab calibration)", flush=True)
         sys.exit(4)
 
