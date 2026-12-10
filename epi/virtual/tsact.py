@@ -5,7 +5,7 @@ python tsact.py OUT_PREFIX RECON.npz TRUTH.npz "TITLE"
 
 RECON.npz: the reconstructed series (images of every repetition, as unfoldarm.py writes them); TRUTH.npz: act.py's
 patches and volume states. The first ``drop`` volumes are left out. Per voxel, the magnitude series is fitted by
-ordinary least squares to [1, block] (the block regressor is the volumes' on/off state, no haemodynamic delay: the
+ordinary least squares to [1, linear and quadratic drift, block] (the block regressor is the volumes' on/off state, no haemodynamic delay: the
 simulated R2' change is instantaneous), numpy.linalg.lstsq; signal change = slope / intercept, t = slope / its standard
 error, tSNR = mean / residual std. This GLM is a harness metric, not reconstruction. Patch masks are the image voxels
 whose centre lies within the patch radius plus half a voxel of the true centre; partners likewise.
@@ -55,25 +55,33 @@ def series(path):
 
 
 def glm(Y, on):
-    """OLS of (T, ...) on [1, on]: (intercept, slope, t of the slope, residual std)."""
+    """OLS of (T, ...) on [1, linear, quadratic drift, on]: (intercept, block slope, its t, residual std).
+
+    The drift terms (Legendre polynomials over the run) take the slow signal change the subject's drift and the
+    field drift leave in every voxel, which a block design of a few cycles otherwise partly absorbs.
+    """
     T = Y.shape[0]
-    X = np.stack([np.ones(T), on.astype(float)], 1)
+    u = np.linspace(-1, 1, T)
+    X = np.stack([np.ones(T), u, 1.5 * u ** 2 - 0.5, on.astype(float)], 1)
     flat = Y.reshape(T, -1).astype(np.float64)
     beta, *_ = np.linalg.lstsq(X, flat, rcond=None)
     res = flat - X @ beta
-    sigma2 = (res ** 2).sum(0) / (T - 2)
-    se = np.sqrt(sigma2 * np.linalg.inv(X.T @ X)[1, 1])
+    sigma2 = (res ** 2).sum(0) / (T - X.shape[1])
+    se = np.sqrt(sigma2 * np.linalg.inv(X.T @ X)[-1, -1])
     shape = Y.shape[1:]
-    return (beta[0].reshape(shape), beta[1].reshape(shape), (beta[1] / np.maximum(se, 1e-30)).reshape(shape),
+    return (beta[0].reshape(shape), beta[-1].reshape(shape), (beta[-1] / np.maximum(se, 1e-30)).reshape(shape),
             np.sqrt(sigma2).reshape(shape))
 
 
-def disc(z, y, x, centre, radius):
-    """Mask of the voxels whose centre lies within ``radius`` of ``centre`` (mm, x y z)."""
-    dz = abs(z[1] - z[0]) if len(z) > 1 else 1.6
-    half = 0.5 * max(abs(y[1] - y[0]), abs(x[1] - x[0]), dz if len(z) > 1 else 0)
+def disc(z, y, x, centre, radius, three_d):
+    """Mask of the voxels whose centre lies within ``radius`` (plus half an in-plane voxel) of ``centre`` (mm, x y z):
+    a sphere on a slab's grid, a disc on the slice nearest the centre on a stack of 2D slices."""
+    half = 0.5 * max(abs(y[1] - y[0]), abs(x[1] - x[0]))
     Z, Y, X = np.meshgrid(z, y, x, indexing="ij")
-    return (X - centre[0]) ** 2 + (Y - centre[1]) ** 2 + (Z - centre[2]) ** 2 <= (radius + half) ** 2
+    if three_d:
+        return (X - centre[0]) ** 2 + (Y - centre[1]) ** 2 + (Z - centre[2]) ** 2 <= (radius + half) ** 2
+    near = np.abs(z - centre[2]) == np.abs(z - centre[2]).min()
+    return ((X - centre[0]) ** 2 + (Y - centre[1]) ** 2 <= (radius + half) ** 2) & near[:, None, None] & (np.abs(Z - centre[2]) < 1.0)
 
 
 def main(prefix, recon, truth, title):
@@ -88,18 +96,21 @@ def main(prefix, recon, truth, title):
     pct = np.where(head, 100 * b1 / np.maximum(b0, 1e-30), 0.0)
     tsnr = np.where(head, mean / np.maximum(sd, 1e-30), 0.0)
     centres, amps, radius, partners = tr["centres"], 100 * tr["amplitudes"], float(tr["radius"]), tr["partners"]
+    # the recovery's true axis: the simulator's own echo-train signal change of each patch where recorded (act.sim_change)
+    truth_pct = 100 * np.asarray(tr["sim_change"]) if "sim_change" in tr.files else amps
+    labels = [str(v) for v in tr["labels"]] if "labels" in tr.files else ["patch"] * len(amps)
     plane = float(tr["plane_z"])
     k = int(np.argmin(np.abs(z - plane)))
     three_d = len(z) > 8
     rec = []
-    for c, a in zip(centres, amps):
-        m = disc(z, y, x, c, radius)
-        rec.append(dict(true_pct=float(a), estimated_pct=float(pct[m].mean()), t_mean=float(t[m].mean()),
+    for c, a, s_, lab in zip(centres, amps, truth_pct, labels):
+        m = disc(z, y, x, c, radius, three_d)
+        rec.append(dict(nominal_pct=float(a), simulated_pct=float(s_), region=lab, estimated_pct=float(pct[m].mean()), t_mean=float(t[m].mean()),
                         t_max=float(t[m].max()), voxels=int(m.sum())))
     leak = []
     for c, a, parts in zip(centres, amps, partners):
         for q in parts:
-            m = disc(z, y, x, q, radius)
+            m = disc(z, y, x, q, radius, three_d)
             if m.any():
                 leak.append(dict(source_pct=float(a), partner_mm=[round(float(v), 1) for v in q],
                                  estimated_pct=float(pct[m].mean()), t_mean=float(t[m].mean())))
@@ -151,11 +162,17 @@ def main(prefix, recon, truth, title):
         fig.tight_layout(); fig.savefig(f"{prefix}_{name}.png", dpi=110); plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(4.6, 4.2))
-    ax.plot([0, max(amps) * 1.1], [0, max(amps) * 1.1], "k--", lw=0.8, label="identity")
-    ax.plot([r["true_pct"] for r in rec], [r["estimated_pct"] for r in rec], "o-", label="patch mean")
+    top = max(r["simulated_pct"] for r in rec) * 1.1
+    ax.plot([0, top], [0, top], "k--", lw=0.8, label="identity")
+    post = [r for r in rec if r["region"] != "frontal location check"]
+    ax.plot([r["simulated_pct"] for r in post], [r["estimated_pct"] for r in post], "o-", label="posterior patches")
+    for r in rec:
+        if r["region"] == "frontal location check":
+            ax.plot(r["simulated_pct"], r["estimated_pct"], "s", color="orange", label="frontal location check")
     ls = [l_ for l_ in leak]
-    ax.plot([l_["source_pct"] for l_ in ls], [l_["estimated_pct"] for l_ in ls], "x", color="magenta", label="at its alias partners")
-    ax.set_xlabel("true signal change (%)"); ax.set_ylabel("estimated signal change (%)")
+    sim_of = {float(r["nominal_pct"]): r["simulated_pct"] for r in rec}
+    ax.plot([sim_of.get(l_["source_pct"], l_["source_pct"]) for l_ in ls], [l_["estimated_pct"] for l_ in ls], "x", color="magenta", label="at its alias partners")
+    ax.set_xlabel("simulated signal change of the patch (%)"); ax.set_ylabel("estimated signal change (%)")
     ax.legend(fontsize=8); ax.set_title(textwrap.fill(f"{title}: recovery", 50), fontsize=9)
     fig.tight_layout(); fig.savefig(prefix + "_recovery.png", dpi=110); plt.close(fig)
 

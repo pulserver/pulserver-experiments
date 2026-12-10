@@ -9,8 +9,9 @@ partners in the other bands or partitions) lies on brain with no activation of i
 During an "on" volume a patch's entries carry a longer ``t2_prime``, so that their signal at the echo time rises by
 the amplitude: R2' drops by ln(1 + a) / TE. The relaxation reaches the signal through the
 simulator (``pulserver.virtual`` Fourier engine on blochsim's EPG): the scan is played by two players over the same
-sequence, motion, field drift, GIRF and coils, one with the resting tissue and one with the activated tissue, and each
-readout is taken from the player of its volume's state. R2' acts on a readout's own echo only (it is the reversible
+sequence, motion, field drift, GIRF and coils (``simulate_linear``): the whole head at rest, plus, on the readouts of
+the activated volumes, the patches' entries activated minus the same entries at rest (the signal is a sum over
+entries). R2' acts on a readout's own echo only (it is the reversible
 dephasing of that excitation), so the two players' longitudinal and spin-echo history is the same and the series is
 the one a scan with a changing R2' would acquire.
 
@@ -81,30 +82,42 @@ def place(t, p, te_s, plane_z_mm, field_t):
     on_plane = gm & (np.abs(pos[:, 2] - plane_z_mm) < 0.8)
     centre = pos[wm_like & (np.abs(pos[:, 2] - plane_z_mm) < 0.8)].mean(0)
     rmax = np.percentile(np.hypot(*(pos[on_plane][:, :2] - centre[:2]).T), 99)
-    cortical = np.flatnonzero(on_plane & (np.hypot(*(pos[:, :2] - centre[:2]).T) > 0.6 * rmax))
+    cortical = on_plane & (np.hypot(*(pos[:, :2] - centre[:2]).T) > 0.6 * rmax)
+    # the amplitude sweep in one low-field region: posterior (occipital / parietal, +y posterior) cortex whose water
+    # precesses within ACT_MAX_HZ (default 60 Hz) of the reference; and one patch at ACT_CHECK (default 2 %) in frontal
+    # cortex as a location check (ACT_CHECK=0: none)
+    freq = np.asarray(t.frequency, float)
+    calm = np.abs(freq) < float(os.environ.get("ACT_MAX_HZ", 60.0))
+    back = np.flatnonzero(cortical & calm & (pos[:, 1] - centre[1] > 0.3 * rmax))
+    front = np.flatnonzero(cortical & (pos[:, 1] - centre[1] < -0.3 * rmax))
     rng = np.random.default_rng(int(os.environ.get("ACT_SEED", 0)))
-    rng.shuffle(cortical)
-    chosen, taken = [], []
-    for i in cortical:
-        c = pos[i]
-        if any(np.linalg.norm(c - q) < 15 for q, _ in chosen):
-            continue
-        parts = partners(p, c)
-        ok = all(brain.query(np.asarray(q), distance_upper_bound=3.0)[0] < np.inf for q in parts)
-        ok = ok and all(np.linalg.norm(np.asarray(q) - s) > 6 for q in parts for s in taken)
-        ok = ok and all(np.linalg.norm(np.asarray(q) - c2) > 8 for q in parts for c2, _ in chosen)
-        ok = ok and all(np.linalg.norm(np.asarray(q2) - c) > 8 for c2, _ in chosen for q2 in partners(p, c2))
-        if not ok:
-            continue
-        chosen.append((c, amps[len(chosen)]))
-        taken.extend(np.asarray(q) for q in parts)
-        if len(chosen) == len(amps):
+    rng.shuffle(back); rng.shuffle(front)
+    check = float(os.environ.get("ACT_CHECK", 2)) / 100
+    wanted = [(a, "posterior") for a in amps] + ([(check, "frontal location check")] if check > 0 else [])
+    chosen, taken, labels = [], [], []
+    for amp, region in wanted:
+        for i in (back if region == "posterior" else front):
+            c = pos[i]
+            if any(np.linalg.norm(c - q) < 12 for q, _ in chosen):
+                continue
+            if np.abs(freq[np.linalg.norm(pos - c, axis=1) <= radius]).max(initial=0) > float(os.environ.get("ACT_MAX_HZ", 60.0)) and region == "posterior":
+                continue
+            parts = partners(p, c)
+            ok = all(brain.query(np.asarray(q), distance_upper_bound=3.0)[0] < np.inf for q in parts)
+            ok = ok and all(np.linalg.norm(np.asarray(q) - s) > 6 for q in parts for s in taken)
+            ok = ok and all(np.linalg.norm(np.asarray(q) - c2) > 8 for q in parts for c2, _ in chosen)
+            ok = ok and all(np.linalg.norm(np.asarray(q2) - c) > 8 for c2, _ in chosen for q2 in partners(p, c2))
+            if not ok:
+                continue
+            chosen.append((c, amp)); labels.append(region)
+            taken.extend(np.asarray(q) for q in parts)
             break
-    if len(chosen) < len(amps):
-        raise SystemExit(f"ACT: only {len(chosen)} of {len(amps)} patches placed")
+    if len(chosen) < len(wanted):
+        raise SystemExit(f"ACT: only {len(chosen)} of {len(wanted)} patches placed")
+    place.labels = labels
     members = [np.flatnonzero(gm & (np.linalg.norm(pos - c, axis=1) <= radius)) for c, _ in chosen]
-    for (c, a), m in zip(chosen, members):
-        print(f"ACT patch {100 * a:g} %: centre {np.round(c, 1).tolist()} mm, {m.size} grey-matter entries, partners "
+    for (c, a), m, label in zip(chosen, members, labels):
+        print(f"ACT patch {100 * a:g} % ({label}): centre {np.round(c, 1).tolist()} mm, {m.size} grey-matter entries, partners "
               f"{[np.round(q, 1).tolist() for q in partners(p, c)]}", flush=True)
     return chosen, members, radius
 
@@ -170,4 +183,62 @@ def simulate(seq, rest, active, on, tl, **kw):
             torch.cuda.empty_cache()
         except Exception:
             pass
+    return out
+
+
+def subset(t, index):
+    """The tissue of the entries ``index`` only (every per-entry field taken at them)."""
+    import dataclasses
+
+    n = len(t.positions)
+    return dataclasses.replace(t, **{f.name: np.asarray(getattr(t, f.name))[index] for f in dataclasses.fields(t)
+                                     if getattr(t, f.name) is not None and np.ndim(getattr(t, f.name))
+                                     and len(getattr(t, f.name)) == n})
+
+
+def simulate_linear(seq, rest, active, members, on, tl, **kw):
+    """Every readout in play order: the resting scan, plus in each "on" volume the change of the patches' signal.
+
+    The simulator's signal is a sum over the phantom's entries, so a scan of the resting tissue plus, on the readouts
+    of the activated volumes, (patches activated - patches at rest), both simulated with the patches' entries alone,
+    is the scan with the patches activated in those volumes. The whole head is played by one player; the patch
+    players hold a few hundred entries.
+    """
+    from pulserver.virtual._fourier import FourierPlayer
+
+    whole = FourierPlayer(seq, rest, ".pseg", **kw)
+    out = list(whole.readouts(0, whole.blocks))
+    del whole
+    if len(out) != on.size:
+        raise SystemExit(f"ACT: {len(out)} readouts for {on.size} in the timeline")
+    idx = np.concatenate(members)
+    still = FourierPlayer(seq, subset(rest, idx), ".pseg", **kw)
+    moved = FourierPlayer(seq, subset(active, idx), ".pseg", **kw)
+    edges = np.flatnonzero(np.diff(on.astype(np.int8))) + 1
+    for a, b in zip(np.r_[0, edges], np.r_[edges, on.size]):
+        if not on[a]:
+            continue
+        first, last = int(tl.readouts.block[a]), int(tl.readouts.block[b - 1]) + 1
+        added = 0.0
+        for i, (r1, r0) in enumerate(zip(moved.readouts(first, last), still.readouts(first, last))):
+            out[a + i] = out[a + i] + (r1 - r0)
+            added += float(np.linalg.norm(r1 - r0) ** 2)
+        whole_norm = float(np.sqrt(sum(np.linalg.norm(out[j]) ** 2 for j in range(a, b))))
+        print(f"ACT: readouts {a}:{b} (volume {a}): patch change |d| {np.sqrt(added):.3e} of |s| {whole_norm:.3e}", flush=True)
+    return out
+
+
+def sim_change(seq, rest, active, members, tl, volume, on_vol, **kw):
+    """Each patch's own signal change over its first "on" volume as the simulator plays it: |active| / |rest| - 1 of
+    the patch entries alone (an echo train spans echo times around TE, so this is below the nominal amplitude)."""
+    from pulserver.virtual._fourier import FourierPlayer
+
+    v = int(np.flatnonzero(on_vol)[0])
+    ro = np.flatnonzero(volume == v)
+    first, last = int(tl.readouts.block[ro[0]]), int(tl.readouts.block[ro[-1]]) + 1
+    out = []
+    for m in members:
+        r0 = np.concatenate([x.ravel() for x in FourierPlayer(seq, subset(rest, m), ".pseg", **kw).readouts(first, last)])
+        r1 = np.concatenate([x.ravel() for x in FourierPlayer(seq, subset(active, m), ".pseg", **kw).readouts(first, last)])
+        out.append(float(np.linalg.norm(r1) / np.linalg.norm(r0) - 1))
     return out

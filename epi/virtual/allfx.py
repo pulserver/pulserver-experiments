@@ -261,7 +261,7 @@ def main(name, out):
         p["fov_x"], p["fov_y"], p["n_x"], p["n_y"] = p["fov_y"], p["fov_x"], p["n_y"], p["n_x"]
         ROTATION = np.eye(3)
         print("PEAP: phase encoding A-P", flush=True)
-          # MB: the 2D protocol's multiband factor (1: the same slices single-band)
+    if p["dim"] == 2 and os.environ.get("MB"):          # MB: the 2D protocol's multiband factor (1: the same slices single-band)
         p["multiband"] = int(os.environ["MB"])
     if p["dim"] == 2 and os.environ.get("CENTRE_Z"):    # CENTRE_Z: the 2D band group's centre (BrainWeb z, mm)
         p["centre_z"] = float(os.environ["CENTRE_Z"])
@@ -306,11 +306,16 @@ def main(name, out):
         frames = int(os.environ.get("NFRAMES", 1))
         tl, volume, on_ro, on_vol = act.states(seq, frames)
         print(f"ACT: {frames} volumes, on: {np.flatnonzero(on_vol).tolist()}, TE {1e3 * te_act:.2f} ms", flush=True)
-        readouts = act.simulate(seq, t, act.activated(t, members, chosen, te_act), on_ro, tl,
-                                device=os.environ.get("DEVICE", "cpu"), girf=girf, rotation=ROTATION, motion=motion,
-                                physiology=physiology)
+        active = act.activated(t, members, chosen, te_act)
+        readouts = act.simulate_linear(seq, t, active, members, on_ro, tl,
+                                       device=os.environ.get("DEVICE", "cpu"), girf=girf, rotation=ROTATION, motion=motion,
+                                       physiology=physiology)
+        change = act.sim_change(seq, t, active, members, tl, volume, on_vol, device=os.environ.get("DEVICE", "cpu"),
+                                girf=girf, rotation=ROTATION, motion=motion, physiology=physiology)
+        print("ACT: simulator signal change per patch", [round(100 * c, 3) for c in change], "%", flush=True)
         np.savez(out + "_truth.npz", centres=np.array([c for c, _ in chosen]), amplitudes=np.array([a for _, a in chosen]),
                  radius=radius, partners=np.array([act.partners(p, c) for c, _ in chosen]), on=on_vol,
+                 sim_change=np.array(change), labels=np.array(act.place.labels),
                  drop=int(os.environ.get("ACT_DROP", 2)), te=te_act, plane_z=DGN_Z - p["centre_z"],
                  centre_z=p["centre_z"], dgn_z=DGN_Z, head_ap=HEAD_AP)
     else:
