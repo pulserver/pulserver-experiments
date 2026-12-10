@@ -129,6 +129,11 @@ def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
                   f"{np.sqrt(np.mean((best[2][mask] * mm_per_hz) ** 2)):.2f} mm", flush=True)
         else:
             print("true field grid", None if T is None else T.shape, "vs the pair stack", fitted.shape, flush=True)
+        if field_arm == "smooth":                        # the fitted field smoothed in plane (SMOOTH_VOX voxels sigma)
+            from scipy.ndimage import gaussian_filter
+            sv = float(os.environ.get("SMOOTH_VOX", 4.0))
+            print(f"smooth: fitted field smoothed in plane, sigma {sv} voxels", flush=True)
+            return gaussian_filter(fitted, sigma=(0, sv, sv))
         if field_arm == "true":
             if "true_hz" not in record:
                 print("FATAL: true field asked for but not placed on the pair's stack", flush=True)
