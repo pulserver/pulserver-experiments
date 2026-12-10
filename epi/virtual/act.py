@@ -50,7 +50,7 @@ def partners(p, point_mm):
     """
     ry, rz, shift, nz, fov_y, fov_z, zs = caipi(p)
     x, y, z = point_mm
-    if os.environ.get("PEAP"):                           # allfx PEAP: phase encoding along physical y (A-P)
+    if zs is not None and not os.environ.get("PELR"):    # a 2D protocol phase-encodes along physical y (A-P) unless PELR
         return [(q[1], q[0], q[2]) for q in partners_along(p, (y, x, z), ry, rz, shift, fov_y, fov_z, zs)]
     return partners_along(p, (x, y, z), ry, rz, shift, fov_y, fov_z, zs)
 

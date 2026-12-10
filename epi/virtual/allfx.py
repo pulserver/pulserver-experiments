@@ -112,7 +112,7 @@ DGN_Z = float(os.environ.get("DGN_Z", 5.0))          # mm, BrainWeb z through th
 #: (Matteo, 10 Dec 2026: MB4 in place of MB5, whose band separation at 12 virtual channels left a deep-grey residue).
 #: The simulation plays one band group; MB5 as before: MB=5 NSLICES=5 PITCH_MM=27.2 CENTRE_Z=5 TR=1.0.
 PITCH = 33.6e-3
-#: logical read -> physical y (A-P), phase -> physical -x (R-L): phase encoding L-R
+#: logical read -> physical y (A-P), phase -> physical -x (R-L): phase encoding L-R (the 3D protocols; 2D with PELR=1)
 ROTATION = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
 
 PROTOCOLS = {
@@ -132,11 +132,22 @@ PROTOCOLS = {
 }
 
 
+def pe_ap():
+    """Whether a 2D protocol phase-encodes A-P: the default (Matteo, 10 Dec 2026, as the 7T HCP protocol); PELR=1 for L-R."""
+    return not os.environ.get("PELR")
+
+
 def epi_chain(p):
     if p["dim"] == 2:
         keys = ("fov_x", "fov_y", "n_x", "n_y", "n_slices", "slice_thickness", "slice_spacing", "multiband", "ry",
                 "partial_fourier_y", "flip_angle_deg", "tr", "readout_bandwidth_hz")
-        return sequences.epi2D_sequence(H.SYSTEM, fat_saturation=True, n_frames=int(os.environ.get("NFRAMES", 1)), **{k: p[k] for k in keys})
+        # SPAIR=1: shared SPAIR (fat_inversion, SPAIR_SHOTS excitations per inversion, the sequence's own null wait) in
+        # place of the default CHESS fat saturation
+        fat = (dict(fat_saturation=False, fat_inversion=True, fat_inversion_shots=int(os.environ.get("SPAIR_SHOTS", 2)))
+               if os.environ.get("SPAIR") else dict(fat_saturation=True))
+        if os.environ.get("CHESS_PPM") and not os.environ.get("SPAIR"):   # CHESS_PPM: the CHESS passband (ppm)
+            fat["fat_saturation_bandwidth_ppm"] = float(os.environ["CHESS_PPM"])
+        return sequences.epi2D_sequence(H.SYSTEM, n_frames=int(os.environ.get("NFRAMES", 1)), **fat, **{k: p[k] for k in keys})
     fz, fy, fx = (1e-3 * v for v in p["fov"])
     nz, ny, nx = p["matrix"]
     return sequences.epi3D_sequence(H.SYSTEM, fov_x=fx, fov_y=fy, fov_z=fz, n_x=nx, n_y=ny, n_z=nz, ry=p["ry"],
@@ -217,6 +228,11 @@ def tissue(p, gre):
         keep = np.asarray(t.frequency) > -0.5 * 3.4 * H.SYSTEM.gamma * H.FIELD * 1e-6
         t = dataclasses.replace(t, **{f.name: np.asarray(getattr(t, f.name))[keep] for f in dataclasses.fields(t)
                                       if np.ndim(getattr(t, f.name)) and len(getattr(t, f.name)) == len(keep)})
+    if os.environ.get("NOWATER") and fat:               # NOWATER: the fat entries alone (water removed), with every effect
+        keep = np.asarray(t.frequency) < -0.5 * 3.4 * H.SYSTEM.gamma * H.FIELD * 1e-6
+        t = dataclasses.replace(t, **{f.name: np.asarray(getattr(t, f.name))[keep] for f in dataclasses.fields(t)
+                                      if np.ndim(getattr(t, f.name)) and len(getattr(t, f.name)) == len(keep)})
+        print(f"NOWATER: {int(keep.sum())} fat entries kept", flush=True)
     if os.environ.get("LOWSIG_HZ"):
         # LOWSIG_HZ: a phantom fix, not a recon mask: water entries precessing above this many Hz (the ethmoid / frontal
         # midline next to the sinus air, air cells and thin mucosa in a real head) carry no proton density
@@ -244,7 +260,7 @@ def fov_guard(p, t):
     held = q[rho > 0.02 * rho.max()]
     if p["dim"] == 2:
         pe, ro = p["fov_y"] * 1e3, p["fov_x"] * 1e3
-        if os.environ.get("PEAP"):                      # phase encoding A-P: the L-R extent is the readout's
+        if pe_ap():                                     # phase encoding A-P: the L-R extent is the readout's
             pe, ro = ro, pe
     else:
         pe, ro = p["fov"][1], p["fov"][2]
@@ -272,13 +288,13 @@ def main(name, out):
         p["ry"] = int(os.environ["RY"])
     if p["dim"] == 3 and os.environ.get("SHOTS"):
         p["shots"] = int(os.environ["SHOTS"])
-    if p["dim"] == 2 and os.environ.get("PEAP"):
-        # PEAP: phase encoding A-P (HCP 7T: AP/PA) on the same physical grid: readout L-R over the L-R extent, phase
+    if p["dim"] == 2 and pe_ap():
+        # phase encoding A-P (HCP 7T: AP/PA; the default, PELR=1 for L-R) on the same physical grid: readout L-R over the L-R extent, phase
         # encode A-P over the A-P extent; logical read -> physical x, phase -> physical y
         global ROTATION
         p["fov_x"], p["fov_y"], p["n_x"], p["n_y"] = p["fov_y"], p["fov_x"], p["n_y"], p["n_x"]
-        ROTATION = np.eye(3)
-        print("PEAP: phase encoding A-P", flush=True)
+        ROTATION = np.diag([-1.0, -1.0, 1.0]) if os.environ.get("PEPA") else np.eye(3)   # PEPA: 180 degrees about z, a proper rotation
+        print("PEAP: phase encoding " + ("P-A (phase encode and readout along -y, -x: blips reversed)" if os.environ.get("PEPA") else "A-P"), flush=True)
     if p["dim"] == 2 and os.environ.get("MB"):          # MB: the 2D protocol's multiband factor (1: the same slices single-band)
         p["multiband"] = int(os.environ["MB"])
     if p["dim"] == 2 and os.environ.get("CENTRE_Z"):    # CENTRE_Z: the 2D band group's centre (BrainWeb z, mm)
