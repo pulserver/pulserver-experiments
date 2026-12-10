@@ -94,13 +94,15 @@ def place(t, p, te_s, plane_z_mm, field_t):
     rng.shuffle(back); rng.shuffle(front)
     check = float(os.environ.get("ACT_CHECK", 2)) / 100
     wanted = [(a, "posterior") for a in amps] + ([(check, "frontal location check")] if check > 0 else [])
+    gm_idx = np.flatnonzero(gm)
+    gm_tree = cKDTree(pos[gm_idx])
     chosen, taken, labels = [], [], []
     for amp, region in wanted:
         for i in (back if region == "posterior" else front):
             c = pos[i]
             if any(np.linalg.norm(c - q) < 12 for q, _ in chosen):
                 continue
-            if np.abs(freq[np.linalg.norm(pos - c, axis=1) <= radius]).max(initial=0) > float(os.environ.get("ACT_MAX_HZ", 60.0)) and region == "posterior":
+            if region == "posterior" and np.abs(freq[gm_idx[gm_tree.query_ball_point(c, radius)]]).max(initial=0) > float(os.environ.get("ACT_MAX_HZ", 60.0)):
                 continue
             parts = partners(p, c)
             ok = all(brain.query(np.asarray(q), distance_upper_bound=3.0)[0] < np.inf for q in parts)
@@ -115,7 +117,7 @@ def place(t, p, te_s, plane_z_mm, field_t):
     if len(chosen) < len(wanted):
         raise SystemExit(f"ACT: only {len(chosen)} of {len(wanted)} patches placed")
     place.labels = labels
-    members = [np.flatnonzero(gm & (np.linalg.norm(pos - c, axis=1) <= radius)) for c, _ in chosen]
+    members = [np.sort(gm_idx[gm_tree.query_ball_point(c, radius)]) for c, _ in chosen]
     for (c, a), m, label in zip(chosen, members, labels):
         print(f"ACT patch {100 * a:g} % ({label}): centre {np.round(c, 1).tolist()} mm, {m.size} grey-matter entries, partners "
               f"{[np.round(q, 1).tolist() for q in partners(p, c)]}", flush=True)
