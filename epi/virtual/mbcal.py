@@ -38,6 +38,9 @@ def lstsq_fit(y, basis):
 
 
 def main(run, ref, prefix, arm):
+    if os.environ.get("CCBASIS"):
+        import ccbasis
+        ccbasis.install()
     import logging
     logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
     planes_fn = E.EpiRecon._planes_grappa_filled
@@ -81,6 +84,18 @@ def main(run, ref, prefix, arm):
               f"(relative difference to the acquired {float((syn - y.to(syn.dtype)).norm() / y.norm()):.3f})", flush=True)
         done.append(1)
         filled = planes_fn(self, synthetic, data, bands, device)
+        # reference: the same split-slice fit on band subsets of this group (bartorch.tools.slice_grappa_kernel /
+        # slice_grappa at the plugin's kernel and weight), each scored on its own SBRefs
+        from bartorch import tools
+        dev = filled.device
+        for name, idx in (("MB5", [0, 1, 2, 3, 4]), ("MB4", [1, 2, 3, 4]), ("MB3", [0, 2, 4])):
+            Sb = S[idx].to(dev, torch.complex64)
+            enc = F[kz][:, idx].T.contiguous().to(dev, torch.complex64)
+            coll = (enc[:, None, :, None] * Sb).sum(0)
+            kern = tools.slice_grappa_kernel(Sb, enc, tuple(E.EPI_GRAPPA_KERNEL), E.EPI_GRAPPA_LAMBDA)
+            sep = tools.slice_grappa(coll, kern, tuple(E.EPI_GRAPPA_KERNEL)) / enc[:, None, :, None]
+            fid = [round(float((sep[i] - Sb[i]).norm() / Sb[i].norm()), 4) for i in range(len(idx))]
+            print(f"MBCAL subset {name} bands {[positions[i] for i in idx]}: separated vs own SBRef {fid}", flush=True)
         # the separated, in-plane-filled bands against the SBRefs they were built from (acquired lines, and all lines)
         planes = bartorch.fft(filled.to(torch.complex64), (1,), inverse=True, unitary=True).to(torch.complex128)
         for b in range(nb):
