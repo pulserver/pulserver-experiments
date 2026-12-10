@@ -55,14 +55,16 @@ def series(path):
 
 
 def glm(Y, on):
-    """OLS of (T, ...) on [1, linear, quadratic drift, on]: (intercept, block slope, its t, residual std).
+    """OLS of (T, ...) on [Legendre drift up to DRIFT_ORDER (default 2: constant, linear, quadratic), on]: (intercept, block slope, its t, residual std).
 
     The drift terms (Legendre polynomials over the run) take the slow signal change the subject's drift and the
     field drift leave in every voxel, which a block design of a few cycles otherwise partly absorbs.
     """
+    import os
     T = Y.shape[0]
     u = np.linspace(-1, 1, T)
-    X = np.stack([np.ones(T), u, 1.5 * u ** 2 - 0.5, on.astype(float)], 1)
+    order = int(os.environ.get("DRIFT_ORDER", 2))       # DRIFT_ORDER: Legendre drift terms up to this order (default 2)
+    X = np.concatenate([np.polynomial.legendre.legvander(u, order), on.astype(float)[:, None]], 1)
     flat = Y.reshape(T, -1).astype(np.float64)
     beta, *_ = np.linalg.lstsq(X, flat, rcond=None)
     res = flat - X @ beta
