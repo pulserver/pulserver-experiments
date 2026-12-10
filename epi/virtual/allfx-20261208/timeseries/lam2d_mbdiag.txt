@@ -1,0 +1,11 @@
+EPI TE 64.32 ms
+EPI_UNFOLD grappa
+EPI_UNFOLD sense
+pulserver.recon EPI unit solved by SENSE unfolding: aliasing sets of 12 voxels (periods (2, 6, 1))
+pulserver.recon EPI unit solved by SENSE unfolding: aliasing sets of 1 voxels (periods (1, 1))
+pulserver.recon EPI unit solved by SENSE unfolding: aliasing sets of 1 voxels (periods (1, 1, 1))
+pulserver.recon EPI unit solved by SENSE unfolding: aliasing sets of 3 voxels (periods (3, 1))
+pulserver.recon slice 0, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 0; sources consulted: this unit: it holds no calibration readouts; this series, slice 0: geometry.position differs: stored (-0.4000000059604645, 0.4000000059604645, -8.0), this unit (-1.0, 1.0, -8.0) (estimated by wrapper from an unnamed measurement); this exam: no maps stored
+pulserver.recon slice 1, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 1; sources consulted: this unit: it holds no calibration readouts; this series, slice 1: geometry.position differs: stored (-0.4000000059604645, 0.4000000059604645, 8.0), this unit (-1.0, 1.0, 8.0) (estimated by wrapper from an unnamed measurement); this exam: no maps stored
+slice 0, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 0; sources consulted: this unit: it holds no calibration readouts; this series, slice 0: geometry.position differs: stored (-0.4000000059604645, 0.4000000059604645, -8.0), this unit (-1.0, 1.0, -8.0) (estimated by maps from an unnamed measurement); this exam: no maps stored
+slice 1, set 2: coil sensitivities fitted to the unit's own k-space centre, which unfolds no undersampling, since no coil sensitivities for slice 1; sources consulted: this unit: it holds no calibration readouts; this series, slice 1: geometry.position differs: stored (-0.4000000059604645, 0.4000000059604645, 8.0), this unit (-1.0, 1.0, 8.0) (estimated by maps from an unnamed measurement); this exam: no maps stored

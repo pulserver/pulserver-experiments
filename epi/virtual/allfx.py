@@ -337,6 +337,8 @@ def main(name, out):
         p["slice_spacing"] = 1e-3 * float(os.environ["PITCH_MM"]) - p["slice_thickness"]
     if p["dim"] == 2 and os.environ.get("TR"):          # TR: the 2D volume TR (s); "min" for the shortest the train allows
         p["tr"] = None if os.environ["TR"] == "min" else float(os.environ["TR"])
+    if p["dim"] == 2 and os.environ.get("TE2D"):        # TE2D: the 2D echo time (s), "min" for the shortest the train allows
+        p["te"] = None if os.environ["TE2D"] == "min" else float(os.environ["TE2D"])
     if p["dim"] == 2 and os.environ.get("RY2D"):        # RY2D: the 2D protocol's in-plane acceleration
         p["ry"] = int(os.environ["RY2D"])
     if p["dim"] == 2 and os.environ.get("PF"):          # PF: the 2D protocol's partial Fourier along PE (1: full k-space)

@@ -30,6 +30,11 @@ def main(run, ref, protocol, prefix, unfold):
     if os.environ.get("NOUNWARP"):                     # NOUNWARP: the images before the susceptibility unwarp
         E.undistorted = lambda image, *a, **k: image
         print("NOUNWARP: susceptibility unwarp skipped", flush=True)
+    if os.environ.get("GKERNEL"):                      # GKERNEL "ny,nx": the plugin's EPI_GRAPPA_KERNEL; GLAMBDA its EPI_GRAPPA_LAMBDA
+        E.EPI_GRAPPA_KERNEL = tuple(int(v) for v in os.environ["GKERNEL"].split(","))
+    if os.environ.get("GLAMBDA"):
+        E.EPI_GRAPPA_LAMBDA = float(os.environ["GLAMBDA"])
+    print("EPI_GRAPPA_KERNEL", E.EPI_GRAPPA_KERNEL, "EPI_GRAPPA_LAMBDA", E.EPI_GRAPPA_LAMBDA, flush=True)
     if os.environ.get("PFFILL"):                       # PFFILL: the plugin's PARTIAL_FOURIER_FILL (zero, margosian, pocs, ...)
         E.PARTIAL_FOURIER_FILL = os.environ["PFFILL"]
         print("PARTIAL_FOURIER_FILL", E.PARTIAL_FOURIER_FILL, flush=True)
