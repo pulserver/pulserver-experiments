@@ -65,6 +65,13 @@ if os.environ.get("OVERLAY_FOURIER"):
     print("overlay: _physiological from", os.environ["OVERLAY_FOURIER"], flush=True)
 from pypulseqpp import sequences  # noqa: E402
 
+if os.environ.get("CAIPI"):
+    # CAIPI: the 2D multiband blipped-CAIPI shift, in band partitions per ry lines (pypulseqpp caipi_shift), in place of
+    # the rule's choice; the band of line l is (mb // 2 + shift * l / ry) % mb, an in-plane alias shift of shift / mb FOV
+    import pypulseqpp.sequences.sequence.epi2D_sequence as _epi2d
+    _epi2d.caipi_shift = lambda ry, rz: int(os.environ["CAIPI"])
+    print("CAIPI shift", os.environ["CAIPI"], flush=True)
+
 if os.environ.get("FLEET_TE"):
     # harness-only: the FLEET calibration train at a given echo time (s) instead of its shortest; the body is
     # pypulseqpp 0.0.94's fleet_train with only ``te`` changed
