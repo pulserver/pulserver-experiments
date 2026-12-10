@@ -6,3 +6,11 @@ PEAP: phase encoding A-P
 EPI TE 27.76 ms
 EPI volume TR 21080.0 ms, time between excitations 620.00 ms
 ```
+
+hcp_ap_spair_fatdiff.png: each arm's EPI minus the fat-off EPI (volume 8, same scaling as render_loo, red/blue +-30 % of the fat-off 99th percentile), slices 33.6 mm below, at and 33.6 mm above the deep grey nuclei. Mean |EPI - GRE| over the eroded brain / its mean (posterior half in brackets):
+
+| slice | CHESS 2 ppm | shared SPAIR | fat off |
+|---|---|---|---|
+| -33.6 mm | 39.9 % (32.9 %) | 39.0 % (30.5 %) | 37.8 % (27.4 %) |
+| 0 | 14.6 % (12.7 %) | 15.0 % (12.9 %) | 15.4 % (13.4 %) |
+| +33.6 mm | 10.6 % (11.7 %) | 11.2 % (11.4 %) | 11.2 % (13.0 %) |
