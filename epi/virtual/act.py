@@ -3,7 +3,7 @@
 ``ACT=1`` in allfx.py. The patches are spheres of ``ACT_RADIUS_MM`` (default 2.5 mm) centred on cortical grey matter
 (``Tissue`` entries whose T1 is BrainWeb's grey-matter T1 at the field); every brain entry of a sphere carries the
 change, so a voxel the sphere covers changes by the amplitude. One patch per amplitude of ``ACT_AMPS``
-(default 0.25,0.5,1,2 %), on the plane through the deep grey nuclei, in the cortex. Each patch is placed so that every
+(default 1,2,4,8 %), on the plane through the deep grey nuclei, in the cortex. Each patch is placed so that every
 point it aliases onto (``partners``: the in-plane fold of R and, for a multiband group or a CAIPI slab, its lattice
 partners in the other bands or partitions) lies on brain with no activation of its own.
 
@@ -79,7 +79,7 @@ def place(t, p, te_s, plane_z_mm, field_t):
     """Patches on the plane: [(centre mm, amplitude)], their entries' indices, and the GM / brain masks used."""
     from scipy.spatial import cKDTree
 
-    amps = [float(a) / 100 for a in os.environ.get("ACT_AMPS", "0.25,0.5,1,2").split(",")]
+    amps = [float(a) / 100 for a in os.environ.get("ACT_AMPS", "1,2,4,8").split(",")]
     radius = float(os.environ.get("ACT_RADIUS_MM", 2.5))
     pos = np.asarray(t.positions) * 1e3
     t1 = np.asarray(t.t1)
@@ -93,12 +93,12 @@ def place(t, p, te_s, plane_z_mm, field_t):
     rmax = np.percentile(np.hypot(*(pos[on_plane][:, :2] - centre[:2]).T), 99)
     cortical = on_plane & (np.hypot(*(pos[:, :2] - centre[:2]).T) > 0.6 * rmax)
     # the amplitude sweep in one low-field region: posterior (occipital / parietal, +y posterior) cortex whose water
-    # precesses within ACT_MAX_HZ (default 60 Hz) of the reference; and one patch at ACT_CHECK (default 2 %) in frontal
+    # precesses within ACT_MAX_HZ (default 60 Hz) of the reference; and one patch at ACT_CHECK (default 4 %) in frontal
     # cortex as a location check (ACT_CHECK=0: none)
     freq = np.asarray(t.frequency, float)
     gm_idx = np.flatnonzero(gm)
     gm_tree = cKDTree(pos[gm_idx])
-    check = float(os.environ.get("ACT_CHECK", 2)) / 100
+    check = float(os.environ.get("ACT_CHECK", 4)) / 100
     wanted = [(a, "posterior") for a in amps] + ([(check, "frontal location check")] if check > 0 else [])
     # constraints relaxed step by step until every patch is placed: (field limit Hz, posterior / frontal offset as a
     # fraction of the brain radius, patch spacing mm, partner to partner mm, partner to patch mm)
