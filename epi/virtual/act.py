@@ -298,3 +298,34 @@ def sim_change(seq, rest, active, members, tl, volume, on_vol, **kw):
         r1 = np.concatenate([x.ravel() for x in FourierPlayer(seq, subset(active, m), ".pseg", **kw).readouts(first, last)])
         out.append(float(np.linalg.norm(r1) / np.linalg.norm(r0) - 1))
     return out
+
+
+def simulate_short(short, rest, active, members, tl_s, volume_s, volume, on_vol, **kw):
+    """Every readout of the long scan from a short one of the same chain (``ACT_BASE`` volumes): the prep and the
+    short scan's last volume, at rest, played once by the whole-head player; the patches' change (activated - at rest,
+    patch entries alone) over that same volume; the long scan's volume v is the last volume, plus the change where v
+    is on. Readouts in the long scan's play order (``volume``: its readouts' volumes, -1 for the prep)."""
+    from pulserver.virtual._fourier import FourierPlayer
+
+    last_v = int(volume_s.max())
+    ro = np.flatnonzero(volume_s == last_v)
+    first, last = int(tl_s.readouts.block[ro[0]]), int(tl_s.readouts.block[ro[-1]]) + 1
+    whole = FourierPlayer(short, rest, ".pseg", **kw)
+    played = list(whole.readouts(0, last))
+    del whole
+    prep = int(np.flatnonzero(volume_s == 0).min())
+    if np.flatnonzero(volume == 0).min() != prep:
+        raise SystemExit("ACT_BASE: the short and long scans' preps differ")
+    base = played[ro[0]:ro[-1] + 1]
+    idx = np.concatenate(members)
+    still = FourierPlayer(short, subset(rest, idx), ".pseg", **kw)
+    moved = FourierPlayer(short, subset(active, idx), ".pseg", **kw)
+    delta = [r1 - r0 for r1, r0 in zip(moved.readouts(first, last), still.readouts(first, last))]
+    out = played[:prep]
+    for v in range(int(volume.max()) + 1):
+        out += [b + d for b, d in zip(base, delta)] if on_vol[v] else list(base)
+    if len(out) != volume.size:
+        raise SystemExit(f"ACT_BASE: {len(out)} readouts for {volume.size}")
+    print(f"ACT_BASE: prep + volume {last_v} of a {last_v + 1}-volume scan played; {int(volume.max()) + 1} volumes "
+          f"built from it, the patch change added to {int(on_vol.sum())}", flush=True)
+    return out

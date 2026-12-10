@@ -372,10 +372,21 @@ def main(name, out):
         tl, volume, on_ro, on_vol = act.states(seq, frames)
         print(f"ACT: {frames} volumes, on: {np.flatnonzero(on_vol).tolist()}, TE {1e3 * te_act:.2f} ms", flush=True)
         active = act.activated(t, members, chosen, te_act)
-        base = int(os.environ["ACT_BASE"]) if os.environ.get("ACT_BASE") else None   # ACT_BASE: whole-head volumes simulated, the rest recycled
-        readouts = act.simulate_linear(seq, t, active, members, on_ro, tl, volume=volume, base=base,
-                                       device=os.environ.get("DEVICE", "cpu"), girf=girf, rotation=ROTATION, motion=motion,
-                                       physiology=physiology)
+        if os.environ.get("ACT_BASE"):
+            # ACT_BASE: a short scan of the same chain (ACT_BASE volumes) is played; its last volume stands for every
+            # volume of the long one (act.simulate_short): no motion/physiology variation between volumes
+            nb = int(os.environ["ACT_BASE"])
+            os.environ["NFRAMES"] = str(nb)
+            short, _, _ = H.design(epi_chain(p), Path(H.tempfile.mkdtemp(dir=H.ROOT)))
+            os.environ["NFRAMES"] = str(frames)
+            tl_s, volume_s, _, _ = act.states(short, nb)
+            readouts = act.simulate_short(short, t, active, members, tl_s, volume_s, volume, on_vol,
+                                          device=os.environ.get("DEVICE", "cpu"), girf=girf, rotation=ROTATION,
+                                          motion=motion, physiology=physiology)
+        else:
+            readouts = act.simulate_linear(seq, t, active, members, on_ro, tl,
+                                           device=os.environ.get("DEVICE", "cpu"), girf=girf, rotation=ROTATION,
+                                           motion=motion, physiology=physiology)
         change = act.sim_change(seq, t, active, members, tl, volume, on_vol, device=os.environ.get("DEVICE", "cpu"),
                                 girf=girf, rotation=ROTATION, motion=motion, physiology=physiology)
         print("ACT: simulator signal change per patch", [round(100 * c, 3) for c in change], "%", flush=True)
