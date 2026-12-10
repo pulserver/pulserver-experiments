@@ -226,6 +226,8 @@ def fov_guard(p, t):
     held = q[rho > 0.02 * rho.max()]
     if p["dim"] == 2:
         pe, ro = p["fov_y"] * 1e3, p["fov_x"] * 1e3
+        if os.environ.get("PEAP"):                      # phase encoding A-P: the L-R extent is the readout's
+            pe, ro = ro, pe
     else:
         pe, ro = p["fov"][1], p["fov"][2]
     for axis, name, fov in ((0, "L-R", pe), (1, "A-P", ro)):
@@ -252,7 +254,14 @@ def main(name, out):
         p["ry"] = int(os.environ["RY"])
     if p["dim"] == 3 and os.environ.get("SHOTS"):
         p["shots"] = int(os.environ["SHOTS"])
-    if p["dim"] == 2 and os.environ.get("MB"):          # MB: the 2D protocol's multiband factor (1: the same slices single-band)
+    if p["dim"] == 2 and os.environ.get("PEAP"):
+        # PEAP: phase encoding A-P (HCP 7T: AP/PA) on the same physical grid: readout L-R over the L-R extent, phase
+        # encode A-P over the A-P extent; logical read -> physical x, phase -> physical y
+        global ROTATION
+        p["fov_x"], p["fov_y"], p["n_x"], p["n_y"] = p["fov_y"], p["fov_x"], p["n_y"], p["n_x"]
+        ROTATION = np.eye(3)
+        print("PEAP: phase encoding A-P", flush=True)
+          # MB: the 2D protocol's multiband factor (1: the same slices single-band)
         p["multiband"] = int(os.environ["MB"])
     if p["dim"] == 2 and os.environ.get("CENTRE_Z"):    # CENTRE_Z: the 2D band group's centre (BrainWeb z, mm)
         p["centre_z"] = float(os.environ["CENTRE_Z"])
@@ -289,8 +298,24 @@ def main(name, out):
         a_resp, a_card = (float(v) for v in os.environ.get("PHYSIO", "4,1").split(","))
         physiology = virtual.PhysiologicalField([a_resp, a_card], [4.0, 1.0], seed=3)
     t0 = time.perf_counter()
-    readouts = virtual.simulate(seq, t, device=os.environ.get("DEVICE", "cpu"), girf=girf, rotation=ROTATION,
-                                motion=motion, physiology=physiology)
+    if os.environ.get("ACT") and not gre:
+        # ACT: block-design activation in cortical grey-matter patches through the tissue's R2' (act.py)
+        import act
+        te_act = epi_te(epi)
+        chosen, members, radius = act.place(t, p, te_act, DGN_Z - p["centre_z"], H.FIELD)
+        frames = int(os.environ.get("NFRAMES", 1))
+        tl, volume, on_ro, on_vol = act.states(seq, frames)
+        print(f"ACT: {frames} volumes, on: {np.flatnonzero(on_vol).tolist()}, TE {1e3 * te_act:.2f} ms", flush=True)
+        readouts = act.simulate(seq, t, act.activated(t, members, chosen, te_act), on_ro, tl,
+                                device=os.environ.get("DEVICE", "cpu"), girf=girf, rotation=ROTATION, motion=motion,
+                                physiology=physiology)
+        np.savez(out + "_truth.npz", centres=np.array([c for c, _ in chosen]), amplitudes=np.array([a for _, a in chosen]),
+                 radius=radius, partners=np.array([act.partners(p, c) for c, _ in chosen]), on=on_vol,
+                 drop=int(os.environ.get("ACT_DROP", 2)), te=te_act, plane_z=DGN_Z - p["centre_z"],
+                 centre_z=p["centre_z"], dgn_z=DGN_Z, head_ap=HEAD_AP)
+    else:
+        readouts = virtual.simulate(seq, t, device=os.environ.get("DEVICE", "cpu"), girf=girf, rotation=ROTATION,
+                                    motion=motion, physiology=physiology)
     sim_s = time.perf_counter() - t0
     print(f"simulated {len(readouts)} readouts in {sim_s:.0f} s", flush=True)
     std = 0.0
@@ -302,6 +327,11 @@ def main(name, out):
         print(f"noise std {std:.3e} (max|k| {kmax:.3e}, SNR {os.environ.get('SNR', '30')})", flush=True)
     raw = work / "raw.h5"
     virtual.record(raw, scan, did, readouts, frequency_hz=H.SYSTEM.gamma * H.FIELD, rotation=ROTATION)
+    if os.environ.get("NORECON"):                       # NORECON: the raw only (reconstructed elsewhere, e.g. unfoldarm.py)
+        np.savez_compressed(out + ".npz", images=np.array([], dtype=object), heads="[]", protocol=name,
+                            arm="gre" if gre else "epi", centre_z=p["centre_z"], head_ap=HEAD_AP, dgn_z=DGN_Z)
+        print("RAW", raw, "-> no recon (NORECON)", flush=True)
+        return
     from pulserver.recon.handlers import epi as E, pics
     # MAPCROP: the ESPIRiT-eigenvalue crop of the coil maps (pulserver EPI_MAP_CROP); off unless set (8 Dec: bartorch
     # 0.0.49's ecalib eigenvalue map did not finish in 20 CPU-minutes even on (12, 16, 64, 64); the 3D 2 mm recon hung there)

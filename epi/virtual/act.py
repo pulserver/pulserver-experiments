@@ -1,0 +1,173 @@
+"""Block-design activation for allfx.py: a BOLD-like R2* drop in small cortical grey-matter patches (diagnostic harness).
+
+``ACT=1`` in allfx.py. The patches are spheres of ``ACT_RADIUS_MM`` (default 2.5 mm) of grey-matter entries of the
+phantom (``Tissue`` entries whose T1 is BrainWeb's grey-matter T1 at the field), one per amplitude of ``ACT_AMPS``
+(default 0.25,0.5,1,2 %), on the plane through the deep grey nuclei, in the cortex. Each patch is placed so that every
+point it aliases onto (``partners``: the in-plane fold of R and, for a multiband group or a CAIPI slab, its lattice
+partners in the other bands or partitions) lies on brain with no activation of its own.
+
+During an "on" volume a patch's entries carry a longer ``t2_prime``, so that their signal at the echo time rises by
+the amplitude: R2' drops by ln(1 + a) / TE. The relaxation reaches the signal through the
+simulator (``pulserver.virtual`` Fourier engine on blochsim's EPG): the scan is played by two players over the same
+sequence, motion, field drift, GIRF and coils, one with the resting tissue and one with the activated tissue, and each
+readout is taken from the player of its volume's state. R2' acts on a readout's own echo only (it is the reversible
+dephasing of that excitation), so the two players' longitudinal and spin-echo history is the same and the series is
+the one a scan with a changing R2' would acquire.
+
+Block design: ``ACT_DROP`` volumes (default 2) left out for the steady state, then ``ACT_BLOCK`` (default 6) off and
+``ACT_BLOCK`` on, starting off. Writes OUT_truth.npz: patch centres, radius, amplitudes, the partners of each, every
+volume's state.
+"""
+import os
+
+import numpy as np
+
+#: BrainWeb grey matter T1 at 7 T, Rooney et al. (pulserver.virtual._brainweb T1_FITS): a * B0**b
+GM_T1_FIT = (0.857, 0.376)
+
+
+def caipi(p):
+    """(ry, rz, shift, n_z, fov_y mm, fov_z mm or None, band z positions mm or None) of a protocol's lattice."""
+    if p["dim"] == 2:
+        import pypulseqpp.sequences.sequence.epi2D_sequence as m
+        mb = int(p["multiband"])
+        pitch = 1e3 * (p["slice_spacing"] + p["slice_thickness"])
+        zs = [(i - (p["n_slices"] - 1) / 2) * pitch for i in range(p["n_slices"])]
+        return int(p["ry"]), mb, int(m.caipi_shift(int(p["ry"]), mb)) if mb > 1 else 0, mb, 1e3 * p["fov_y"], None, zs
+    import pypulseqpp.sequences.sequence.epi3D_sequence as m
+    ry, rz = int(p["ry"]), int(p["rz"])
+    return ry, rz, int(m.caipi_shift(ry, rz)), int(p["matrix"][0]), float(p["fov"][1]), float(p["fov"][0]), None
+
+
+def partners(p, point_mm):
+    """Physical points (mm) a point aliases onto under the protocol's lattice, the point itself excluded.
+
+    The sampled lattice (lines, partitions) is spanned by (ry, shift) and (0, rz); its aliases lie at partition offsets
+    m * Nz / rz and phase-encode offsets (n - shift * m / rz) * FOV_y / ry. Phase encode is physical x (allfx ROTATION);
+    a 2D multiband group's partitions are its bands, a slab's its partitions over FOV_z.
+    """
+    ry, rz, shift, nz, fov_y, fov_z, zs = caipi(p)
+    x, y, z = point_mm
+    out = []
+    if zs is not None:
+        b0 = int(np.argmin(np.abs(np.asarray(zs) - z)))
+    for m in range(rz):
+        for n in range(ry):
+            if m == 0 and n == 0:
+                continue
+            dx = (n - shift * m / rz) * fov_y / ry
+            px = ((x + dx + fov_y / 2) % fov_y) - fov_y / 2
+            if zs is not None:
+                pz = zs[(b0 + m) % len(zs)] if len(zs) == rz else z
+            else:
+                pz = ((z + m * fov_z / rz + fov_z / 2) % fov_z) - fov_z / 2
+            out.append((px, y, pz))
+    return out
+
+
+def place(t, p, te_s, plane_z_mm, field_t):
+    """Patches on the plane: [(centre mm, amplitude)], their entries' indices, and the GM / brain masks used."""
+    from scipy.spatial import cKDTree
+
+    amps = [float(a) / 100 for a in os.environ.get("ACT_AMPS", "0.25,0.5,1,2").split(",")]
+    radius = float(os.environ.get("ACT_RADIUS_MM", 2.5))
+    pos = np.asarray(t.positions) * 1e3
+    t1 = np.asarray(t.t1)
+    gm_t1 = GM_T1_FIT[0] * field_t ** GM_T1_FIT[1]
+    gm = np.abs(t1 - gm_t1) < 0.01 * gm_t1
+    wm_like = (t1 > 0.5) & (t1 < 2.5) & (np.asarray(t.density) > 0)                       # grey and white matter
+    print(f"ACT: grey matter T1 {gm_t1:.3f} s, {int(gm.sum())} entries; brain {int(wm_like.sum())}", flush=True)
+    brain = cKDTree(pos[wm_like])
+    on_plane = gm & (np.abs(pos[:, 2] - plane_z_mm) < 0.8)
+    centre = pos[wm_like & (np.abs(pos[:, 2] - plane_z_mm) < 0.8)].mean(0)
+    rmax = np.percentile(np.hypot(*(pos[on_plane][:, :2] - centre[:2]).T), 99)
+    cortical = np.flatnonzero(on_plane & (np.hypot(*(pos[:, :2] - centre[:2]).T) > 0.6 * rmax))
+    rng = np.random.default_rng(int(os.environ.get("ACT_SEED", 0)))
+    rng.shuffle(cortical)
+    chosen, taken = [], []
+    for i in cortical:
+        c = pos[i]
+        if any(np.linalg.norm(c - q) < 15 for q, _ in chosen):
+            continue
+        parts = partners(p, c)
+        ok = all(brain.query(np.asarray(q), distance_upper_bound=3.0)[0] < np.inf for q in parts)
+        ok = ok and all(np.linalg.norm(np.asarray(q) - s) > 6 for q in parts for s in taken)
+        ok = ok and all(np.linalg.norm(np.asarray(q) - c2) > 8 for q in parts for c2, _ in chosen)
+        ok = ok and all(np.linalg.norm(np.asarray(q2) - c) > 8 for c2, _ in chosen for q2 in partners(p, c2))
+        if not ok:
+            continue
+        chosen.append((c, amps[len(chosen)]))
+        taken.extend(np.asarray(q) for q in parts)
+        if len(chosen) == len(amps):
+            break
+    if len(chosen) < len(amps):
+        raise SystemExit(f"ACT: only {len(chosen)} of {len(amps)} patches placed")
+    members = [np.flatnonzero(gm & (np.linalg.norm(pos - c, axis=1) <= radius)) for c, _ in chosen]
+    for (c, a), m in zip(chosen, members):
+        print(f"ACT patch {100 * a:g} %: centre {np.round(c, 1).tolist()} mm, {m.size} grey-matter entries, partners "
+              f"{[np.round(q, 1).tolist() for q in partners(p, c)]}", flush=True)
+    return chosen, members, radius
+
+
+def activated(t, members, chosen, te_s):
+    """The tissue with each patch's R2' lowered so its signal at ``te_s`` rises by the patch's amplitude."""
+    import dataclasses
+
+    t2p = np.array(t.t2_prime, dtype=np.float64, copy=True)
+    for (_, a), m in zip(chosen, members):
+        r2p = 1.0 / t2p[m] - np.log1p(a) / te_s
+        if np.any(r2p <= 0):
+            raise SystemExit("ACT: amplitude too large for the patch's R2'")
+        t2p[m] = 1.0 / r2p
+    return dataclasses.replace(t, t2_prime=t2p)
+
+
+def states(seq, frames):
+    """Per readout of the sequence: the volume it belongs to (-1 before the scan) and whether that volume is on."""
+    from pulserver.virtual._timeline import Timeline
+
+    tl = Timeline(str(seq))
+    sub = tl.played["subsequence"][tl.readouts.block]
+    img = np.flatnonzero(sub == sub.max())
+    per = img.size // frames
+    if per * frames != img.size:
+        raise SystemExit(f"ACT: {img.size} imaging readouts are not {frames} equal volumes")
+    volume = np.full(sub.size, -1)
+    volume[img] = np.arange(img.size) // per
+    drop, block = int(os.environ.get("ACT_DROP", 2)), int(os.environ.get("ACT_BLOCK", 6))
+    on_vol = np.array([v >= drop and ((v - drop) // block) % 2 == 1 for v in range(frames)])
+    on = np.where(volume >= 0, on_vol[np.clip(volume, 0, None)], False)
+    return tl, volume, on, on_vol
+
+
+def simulate(seq, rest, active, on, tl, **kw):
+    """Every readout in play order, each from the resting or the activated player by ``on``.
+
+    The players run one after the other (resting first), each over the runs of readouts of its state, so only one
+    holds the phantom on the device at a time.
+    """
+    import gc
+
+    from pulserver.virtual._fourier import FourierPlayer
+
+    out = [None] * on.size
+    edges = np.flatnonzero(np.diff(on.astype(np.int8))) + 1
+    runs = list(zip(np.r_[0, edges], np.r_[edges, on.size]))
+    for state, tissue in ((False, rest), (True, active)):
+        player = FourierPlayer(seq, tissue, ".pseg", **kw)
+        for a, b in runs:
+            if bool(on[a]) != state:
+                continue
+            first, last = int(tl.readouts.block[a]), int(tl.readouts.block[b - 1]) + 1
+            got = list(player.readouts(first, last))
+            if len(got) != b - a:
+                raise SystemExit(f"ACT: readouts {a}:{b} gave {len(got)}")
+            out[a:b] = got
+        del player
+        gc.collect()
+        try:
+            import torch
+            torch.cuda.empty_cache()
+        except Exception:
+            pass
+    return out

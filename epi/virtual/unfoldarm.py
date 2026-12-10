@@ -27,6 +27,9 @@ from pulserver.recon.handlers import epi as E  # noqa: E402
 
 def main(run, ref, protocol, prefix, unfold):
     p = allfx.PROTOCOLS[protocol]
+    if os.environ.get("NOUNWARP"):                     # NOUNWARP: the images before the susceptibility unwarp
+        E.undistorted = lambda image, *a, **k: image
+        print("NOUNWARP: susceptibility unwarp skipped", flush=True)
     if unfold != "default":                             # default: the installed plugin's own EPI_UNFOLD
         E.EPI_UNFOLD = unfold
     import logging
@@ -98,7 +101,7 @@ def main(run, ref, protocol, prefix, unfold):
 
     seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
     images, seconds = H.recon(E.EpiRecon(shot_motion=p.get("shot_motion", True)), os.path.join(run, "raw.h5"), seq)
-    heads = [dict(series=int(i.getHead().image_series_index), slice=int(i.getHead().slice), rep=0,
+    heads = [dict(series=int(i.getHead().image_series_index), slice=int(i.getHead().slice), rep=int(i.getHead().repetition),
                   position=list(i.getHead().position), read=list(i.getHead().read_dir),
                   phase=list(i.getHead().phase_dir), slice_dir=list(i.getHead().slice_dir),
                   fov=list(i.getHead().field_of_view), matrix=list(i.getHead().matrix_size)) for i in images]
