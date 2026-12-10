@@ -179,10 +179,14 @@ def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
         def solved_warp(self, volume, maps, context, *a, **k):
             sampled = volume.abs().sum(0) > 0
             buf = getattr(held.get("data"), "data", None)
-            if volume.shape[1] > 8 and not bool(sampled.all()) and self.field is None and self.field_pair:
-                # the plugin estimates the field from the pair when the first later unit reaches recon(), after that
-                # unit's solve; estimate it here (the plugin's own _field_from_pair, which then finds no pair left)
-                self._field_from_pair(context)
+            if volume.shape[1] > 8 and not bool(sampled.all()) and self.field is None:
+                # the plugin holds the pair planes until the slab's maps exist and estimates the field when the first
+                # later unit reaches recon(), after that unit's solve; do both here with the plugin's own
+                # _release_pairs and _field_from_pair (recon() then finds nothing left to do)
+                if self.held_pairs:
+                    self._release_pairs(context)
+                if self.field_pair:
+                    self._field_from_pair(context)
             if volume.shape[1] > 8 and not bool(sampled.all()) and (self.field is None or buf is None):
                 print(f"WARPMAPS: slab {tuple(volume.shape)} NOT warped: field {self.field is not None}, "
                       f"buffer {buf is not None}", flush=True)
@@ -196,14 +200,17 @@ def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
                 if d is None:
                     print("WARPMAPS: no displacement:", why, flush=True)
                 else:
-                    disp = torch.from_numpy(np.ascontiguousarray(-sign * np.asarray(d) / (fov[0] / ny))).float()[..., None]
+                    # bartorch.tools.warp takes the trailing axes: (phase encode, readout), readout component zero
+                    dy = torch.from_numpy(np.ascontiguousarray(-sign * np.asarray(d) / (fov[0] / ny))).float()
+                    disp = torch.stack((dy, torch.zeros_like(dy)), dim=-1)
                     m = torch.as_tensor(maps)
                     shp = m.shape
                     m4 = m.reshape(shp[0], nz, ny, nx).to(torch.complex64).cpu()
-                    warped = torch.complex(_bt.warp(m4.real.contiguous(), disp, (-2,), order=3),
-                                           _bt.warp(m4.imag.contiguous(), disp, (-2,), order=3))
+                    warped = torch.complex(_bt.warp(m4.real.contiguous(), disp, (-2, -1), order=3),
+                                           _bt.warp(m4.imag.contiguous(), disp, (-2, -1), order=3))
                     print(f"WARPMAPS {sign:+g}: maps {tuple(shp)} warped along PE, |d| rms {float(np.sqrt(np.mean(np.asarray(d) ** 2))):.2f} mm "
-                          f"(max {float(np.abs(d).max()):.1f} mm)", flush=True)
+                          f"(max {float(np.abs(d).max()):.1f} mm = {float(dy.abs().max()):.2f} voxels), "
+                          f"maps changed by {float((warped - m4).abs().norm() / m4.abs().norm()):.3f} (relative)", flush=True)
                     maps = warped.reshape(shp).to(m.dtype).to(m.device)
             return solved_fn(self, volume, maps, context, *a, **k)
         E.EpiRecon.image, E.EpiRecon._solved = image_hold, solved_warp

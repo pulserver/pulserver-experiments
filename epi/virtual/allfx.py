@@ -125,12 +125,12 @@ def epi_chain(p):
     if p["dim"] == 2:
         keys = ("fov_x", "fov_y", "n_x", "n_y", "n_slices", "slice_thickness", "slice_spacing", "multiband", "ry",
                 "partial_fourier_y", "flip_angle_deg", "tr", "readout_bandwidth_hz")
-        return sequences.epi2D_sequence(H.SYSTEM, fat_saturation=True, n_frames=1, **{k: p[k] for k in keys})
+        return sequences.epi2D_sequence(H.SYSTEM, fat_saturation=True, n_frames=int(os.environ.get("NFRAMES", 1)), **{k: p[k] for k in keys})
     fz, fy, fx = (1e-3 * v for v in p["fov"])
     nz, ny, nx = p["matrix"]
     return sequences.epi3D_sequence(H.SYSTEM, fov_x=fx, fov_y=fy, fov_z=fz, n_x=nx, n_y=ny, n_z=nz, ry=p["ry"],
                                     rz=p["rz"], partial_fourier_y=float(os.environ.get("PF", p["pf"])), n_shots=p["shots"], te=None if os.environ.get("TEMIN") else p["te"],
-                                    flip_angle_deg=p["flip"], excitation="spsp", n_frames=1,
+                                    flip_angle_deg=p["flip"], excitation="spsp", n_frames=int(os.environ.get("NFRAMES", 1)),
                                     **({"z_oversampling": float(os.environ["ZOS"])} if os.environ.get("ZOS") else {}),
                                     **({"n_acs_y": int(os.environ["NACSY"])} if os.environ.get("NACSY") else {}),
                                     **({"field_pair_spin_echo": os.environ["SEPAIR"] == "1"} if os.environ.get("SEPAIR") else {}))
@@ -240,6 +240,8 @@ def main(name, out):
         p["ry"] = int(os.environ["RY"])
     if p["dim"] == 3 and os.environ.get("SHOTS"):
         p["shots"] = int(os.environ["SHOTS"])
+    if p["dim"] == 2 and os.environ.get("MB"):          # MB: the 2D protocol's multiband factor (1: the same slices single-band)
+        p["multiband"] = int(os.environ["MB"])
     gre = os.environ.get("ARM", "epi") == "gre"
     logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
     epi = epi_chain(p)
@@ -282,7 +284,12 @@ def main(name, out):
     # MAPCROP: the ESPIRiT-eigenvalue crop of the coil maps (pulserver EPI_MAP_CROP); off unless set (8 Dec: bartorch
     # 0.0.49's ecalib eigenvalue map did not finish in 20 CPU-minutes even on (12, 16, 64, 64); the 3D 2 mm recon hung there)
     E.EPI_MAP_CROP = float(os.environ["MAPCROP"]) if os.environ.get("MAPCROP") else None
-    print(f"EPI_MAP_CROP {E.EPI_MAP_CROP}", flush=True)
+    print(f"EPI_MAP_CROP {E.EPI_MAP_CROP} (no longer read by pulserver 0.4.66: its maps are bartorch.apps.nlinv_maps, uncropped)", flush=True)
+    # NOPOLE: the plugin's nlinv maps fitted without the phase-pole correction (pics.nlinv_estimate phase_pole=False)
+    if os.environ.get("NOPOLE") and hasattr(E, "nlinv_estimate"):
+        import functools
+        E.nlinv_estimate = functools.partial(E.nlinv_estimate, phase_pole=False)
+        print("NOPOLE: maps fitted without phase-pole correction", flush=True)
     # NLINVGPU (default on): the 3D calibration maps (epi_nlinv_estimate) fitted on the GPU (BART nlinv -g); on
     # aleatico2's CPU the 3D BART fit took most of an 80-minute recon (8 Dec)
     if os.environ.get("NLINVGPU", "1") == "1" and os.environ.get("DEVICE", "cpu").startswith("cuda"):

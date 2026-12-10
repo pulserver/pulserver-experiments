@@ -5,7 +5,8 @@ python unfoldarm.py RUN_DIR REF.npz PROTOCOL OUT_PREFIX UNFOLD      UNFOLD in se
 
 Reconstructs RUN_DIR by ``EpiRecon(shot_motion=...)`` as allfx.py does for PROTOCOL, with
 ``pulserver.recon.handlers.epi.EPI_UNFOLD`` set to UNFOLD. ``bartorch.tools.grappa_kernel`` and ``bartorch.tools.grappa``
-are timed where the plugin calls them; a GRAPPA arm whose slab was not filled (the plugin fills only a slab solved
+are timed where the plugin calls them, and so is every unit the plugin solves (``EpiRecon.image``), the
+calibration maps (``epi_nlinv_estimate``) and the field estimate (``_field_from_pair``): ``TIMESPLIT`` lines; a GRAPPA arm whose slab was not filled (the plugin fills only a slab solved
 without a shot-pose fit) is reported as such and exits 4. Writes OUT_PREFIX.npz as allfx.py does.
 """
 import glob
@@ -50,6 +51,32 @@ def main(run, ref, protocol, prefix, unfold):
         return out
     tools.grappa_kernel, tools.grappa = timed_fit, timed_fill
 
+    # timing split: every unit the plugin solves (EpiRecon.image, with its set/slice/repetition counters and k-space
+    # shape), the calibration maps inside it (epi_nlinv_estimate) and the field estimate from the pair
+    units, sync = [], (torch.cuda.synchronize if torch.cuda.is_available() else (lambda: None))
+    image_fn, estimate_fn, field_fn = E.EpiRecon.image, E.epi_nlinv_estimate, E.EpiRecon._field_from_pair
+    inner = dict(maps_s=0.0, field_s=0.0)
+
+    def timed(fn, key):
+        def wrapper(*a, **k):
+            sync(); t = time.perf_counter(); out = fn(*a, **k); sync()
+            inner[key] += time.perf_counter() - t
+            return out
+        return wrapper
+    E.epi_nlinv_estimate = timed(estimate_fn, "maps_s")
+    E.EpiRecon._field_from_pair = timed(field_fn, "field_s")
+
+    def timed_image(self, kspace, shape, context, data):
+        before = dict(inner); sync(); t = time.perf_counter()
+        out = image_fn(self, kspace, shape, context, data)
+        sync()
+        c = data.counters
+        units.append(dict(set=int(c.get("set", 0)), slice=int(c.get("slice", 0)), rep=int(c.get("repetition", 0)),
+                          shape=list(np.shape(kspace)), s=round(time.perf_counter() - t, 3),
+                          maps_s=round(inner["maps_s"] - before["maps_s"], 3)))
+        return out
+    E.EpiRecon.image = timed_image
+
     seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
     images, seconds = H.recon(E.EpiRecon(shot_motion=p.get("shot_motion", True)), os.path.join(run, "raw.h5"), seq)
     heads = [dict(series=int(i.getHead().image_series_index), slice=int(i.getHead().slice), rep=0,
@@ -64,6 +91,10 @@ def main(run, ref, protocol, prefix, unfold):
     if torch.cuda.is_available():
         stats["peak_vram_GiB"] = torch.cuda.max_memory_allocated() / 2**30
     print(f"{protocol} {unfold}: recon {seconds:.1f} s, {json.dumps(stats)} -> {prefix}.npz", flush=True)
+    stats.update(inner)
+    print("TIMESPLIT units", json.dumps(units), flush=True)
+    print(f"TIMESPLIT total {seconds:.1f} s, calibration maps {inner['maps_s']:.1f} s, field from pair {inner['field_s']:.1f} s, "
+          f"{len(units)} units solved in {sum(u['s'] for u in units):.1f} s", flush=True)
     if unfold == "grappa" and stats["applies"] == 0:
         print("GRAPPA NOT APPLIED: no slab was filled (shot-pose fit on, or no forward slab calibration)", flush=True)
         sys.exit(4)
