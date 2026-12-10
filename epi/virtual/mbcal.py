@@ -88,7 +88,8 @@ def main(run, ref, prefix, arm):
         # slice_grappa at the plugin's kernel and weight), each scored on its own SBRefs
         from bartorch import tools
         dev = filled.device
-        for name, idx in (("MB5", [0, 1, 2, 3, 4]), ("MB4", [1, 2, 3, 4]), ("MB3", [0, 2, 4])):
+        groups = ((f"MB{nb}", list(range(nb))),) + ((("MB4", [1, 2, 3, 4]), ("MB3", [0, 2, 4])) if nb == 5 else ())
+        for name, idx in groups:
             Sb = S[idx].to(dev, torch.complex64)
             enc = F[kz][:, idx].T.contiguous().to(dev, torch.complex64)
             coll = (enc[:, None, :, None] * Sb).sum(0)

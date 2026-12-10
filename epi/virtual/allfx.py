@@ -176,7 +176,8 @@ def gre_chain(p, te, epi):
 def slice_positions(p):
     """Physical z (m) of each 2D slice, or the 3D slab's extent, relative to the isocentre."""
     if p["dim"] == 2:
-        return [(i - (p["n_slices"] - 1) / 2) * PITCH for i in range(p["n_slices"])]
+        pitch = p["slice_spacing"] + p["slice_thickness"]
+        return [(i - (p["n_slices"] - 1) / 2) * pitch for i in range(p["n_slices"])]
     half = 0.5e-3 * p["fov"][0]
     return [-half, half]
 
@@ -249,6 +250,14 @@ def main(name, out):
         p["shots"] = int(os.environ["SHOTS"])
     if p["dim"] == 2 and os.environ.get("MB"):          # MB: the 2D protocol's multiband factor (1: the same slices single-band)
         p["multiband"] = int(os.environ["MB"])
+    if p["dim"] == 2 and os.environ.get("CENTRE_Z"):    # CENTRE_Z: the 2D band group's centre (BrainWeb z, mm)
+        p["centre_z"] = float(os.environ["CENTRE_Z"])
+    if p["dim"] == 2 and os.environ.get("NSLICES"):     # NSLICES, PITCH_MM: the 2D slices and their centre-to-centre pitch
+        p["n_slices"] = int(os.environ["NSLICES"])
+    if p["dim"] == 2 and os.environ.get("PITCH_MM"):
+        p["slice_spacing"] = 1e-3 * float(os.environ["PITCH_MM"]) - p["slice_thickness"]
+    if p["dim"] == 2 and os.environ.get("TR"):          # TR: the 2D volume TR (s); "min" for the shortest the train allows
+        p["tr"] = None if os.environ["TR"] == "min" else float(os.environ["TR"])
     if p["dim"] == 2 and os.environ.get("PF"):          # PF: the 2D protocol's partial Fourier along PE (1: full k-space)
         p["partial_fourier_y"] = float(os.environ["PF"])
     gre = os.environ.get("ARM", "epi") == "gre"
