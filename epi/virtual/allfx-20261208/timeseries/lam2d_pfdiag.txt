@@ -1,0 +1,2 @@
+EPI TE 36.72 ms
+EPI TE 49.92 ms
