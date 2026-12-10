@@ -165,8 +165,8 @@ def epi_chain(p):
                 fat["fat_saturation_bandwidth_ppm"] = float(os.environ["CHESS_PPM"])
         else:
             fat = dict(fat_saturation=False, fat_inversion=True)
-            if os.environ.get("SPAIR_SHOTS"):
-                fat["fat_inversion_shots"] = int(os.environ["SPAIR_SHOTS"])
+            if os.environ.get("SPAIR_SHOTS") or os.environ.get("FATSHARE"):   # FATSHARE (= SPAIR_SHOTS): shots per inversion
+                fat["fat_inversion_shots"] = int(os.environ.get("FATSHARE") or os.environ["SPAIR_SHOTS"])
         return sequences.epi2D_sequence(H.SYSTEM, n_frames=int(os.environ.get("NFRAMES", 1)), **fat, **{k: p[k] for k in keys},
                                         **({"te": p["te"]} if p.get("te") else {}))
     fz, fy, fx = (1e-3 * v for v in p["fov"])
@@ -303,6 +303,8 @@ def main(name, out):
     # 3D geometry overrides (diagnostics): FOVZ (mm) and NZ (partitions) of the slab, RZ the partition undersampling
     if p["dim"] == 3 and os.environ.get("FOVZ"):
         p["fov"] = (float(os.environ["FOVZ"]), *p["fov"][1:])
+    if p["dim"] == 3 and os.environ.get("MATRIX"):      # MATRIX: "nz,ny,nx" of the 3D protocol (small profiling cases)
+        p["matrix"] = tuple(int(v) for v in os.environ["MATRIX"].split(","))
     if p["dim"] == 3 and os.environ.get("NZ"):
         p["matrix"] = (int(os.environ["NZ"]), *p["matrix"][1:])
     if p["dim"] == 3 and os.environ.get("RZ"):

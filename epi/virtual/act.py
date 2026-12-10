@@ -260,6 +260,17 @@ def simulate_linear(seq, rest, active, members, on, tl, volume=None, base=None, 
     still = FourierPlayer(seq, subset(rest, idx), ".pseg", **kw)
     moved = FourierPlayer(seq, subset(active, idx), ".pseg", **kw)
     edges = np.flatnonzero(np.diff(on.astype(np.int8))) + 1
+    if base is not None:
+        # with recycled volumes, the patches' change is simulated over the first "on" volume only and added, readout
+        # for readout, to every "on" volume (its motion/physiology state is that volume's)
+        ro = np.flatnonzero((volume == volume[np.flatnonzero(on)[0]]))
+        first, last = int(tl.readouts.block[ro[0]]), int(tl.readouts.block[ro[-1]]) + 1
+        delta = [r1 - r0 for r1, r0 in zip(moved.readouts(first, last), still.readouts(first, last))]
+        start, per = int(np.flatnonzero(volume == 0).min()), ro.size
+        for i in np.flatnonzero(on):
+            out[i] = out[i] + delta[(i - start) % per]
+        print(f"ACT_BASE: patch change from volume {int(volume[ro[0]])} added to {int(np.count_nonzero(on)) // per} on volumes", flush=True)
+        return out
     for a, b in zip(np.r_[0, edges], np.r_[edges, on.size]):
         if not on[a]:
             continue
