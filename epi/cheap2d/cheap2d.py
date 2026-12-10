@@ -50,8 +50,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # L-R -90..90 mm) with FOV_MARGIN to spare on every side, whatever a published protocol prescribes; the resolution is the
 # protocol's.
 PROTOCOLS = {
-    "hcp": dict(fov=(249.6, 217.6), matrix=(156, 136), centre=(17.0, 0.0), pe="LR", slices=85, thickness=1.6, mb=5, ry=2,
-                te=0.0245, tr=1.0, flip=45.0, z0=10.0),
+    "hcp": dict(fov=(249.6, 217.6), matrix=(156, 136), centre=(17.0, 0.0), pe="LR", slices=84, thickness=1.6, mb=4, ry=2,
+                te=0.0245, tr=1.24, flip=45.0, z0=10.0),
 }
 #: Least distance (mm) from any signal of the object to the FOV edge; a run with less is refused.
 FOV_MARGIN = 15.0

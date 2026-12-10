@@ -108,15 +108,19 @@ if os.environ.get("SPSP_TBW") or os.environ.get("SLABCOV"):
 FOV_MARGIN = 15.0
 HEAD_AP = float(os.environ.get("HEAD_AP", 17.0))     # mm, BrainWeb A-P of the head's middle
 DGN_Z = float(os.environ.get("DGN_Z", 5.0))          # mm, BrainWeb z through the deep grey nuclei
-PITCH = 27.2e-3
+#: HCP 2D band pitch: MB4 x R2 over 84 contiguous 1.6 mm slices is 21 band groups, bands 21 x 1.6 = 33.6 mm apart
+#: (Matteo, 10 Dec 2026: MB4 in place of MB5, whose band separation at 12 virtual channels left a deep-grey residue).
+#: The simulation plays one band group; MB5 as before: MB=5 NSLICES=5 PITCH_MM=27.2 CENTRE_Z=5 TR=1.0.
+PITCH = 33.6e-3
 #: logical read -> physical y (A-P), phase -> physical -x (R-L): phase encoding L-R
 ROTATION = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
 
 PROTOCOLS = {
-    # 2D HCP-style: 1.6 mm, MB5 x R2, PF 7/8, one band group of 5 slices 27.2 mm apart
-    "hcp": dict(dim=2, fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=5, slice_thickness=1.6e-3,
-                slice_spacing=PITCH - 1.6e-3, multiband=5, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0,
-                tr=1.0, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z),
+    # 2D HCP-style: 1.6 mm, MB4 x R2, PF 7/8, one band group of 4 slices 33.6 mm apart (84-slice whole brain, 21 groups,
+    # TR 1.24 s = 21/17 of the 1 s MB5 TR), its second band from the top on the deep grey nuclei
+    "hcp": dict(dim=2, fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=4, slice_thickness=1.6e-3,
+                slice_spacing=PITCH - 1.6e-3, multiband=4, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0,
+                tr=1.24, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 0.5e3 * PITCH),
     # 3D (cheap3d geometry): fov (z, pe, ro) mm, matrix (z, pe, ro)
     "caipi2mm": dict(dim=3, fov=(180, 256, 256), matrix=(90, 128, 128), ry=2, rz=4, pf=1.0, shots=1, te=0.027,
                      flip=11.0, centre_z=float(os.environ.get("SLAB_Z", 18.0))),

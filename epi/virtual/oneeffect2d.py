@@ -52,10 +52,10 @@ from pypulseqpp import sequences  # noqa: E402
 FOV_MARGIN = 15.0
 SLAB_Z = float(os.environ.get("SLAB_Z", 18.0))       # mm, physical z of the band group's centre in the BrainWeb frame
 HEAD_AP = float(os.environ.get("HEAD_AP", 17.0))     # mm, physical A-P of the head's middle in the BrainWeb frame
-PITCH = 27.2e-3
-HCP = dict(fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=5, slice_thickness=1.6e-3,
-           slice_spacing=PITCH - 1.6e-3, multiband=5, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0,
-           tr=1.0, n_frames=1, n_dummy=0, readout_bandwidth_hz=1.4e6)
+PITCH = 33.6e-3                                      # MB4 x R2, 84 slices: 21 groups, bands 33.6 mm apart (10 Dec 2026)
+HCP = dict(fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=4, slice_thickness=1.6e-3,
+           slice_spacing=PITCH - 1.6e-3, multiband=4, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0,
+           tr=1.24, n_frames=1, n_dummy=0, readout_bandwidth_hz=1.4e6)
 #: logical read -> physical y (A-P), phase -> physical -x (R-L): phase encoding L-R
 if os.environ.get("PROTOCOL") == "seg":
     HCP.update(n_slices=2, multiband=2, n_shots=3, partial_fourier_y=6 / 8, n_frames=2)
