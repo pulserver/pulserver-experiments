@@ -121,6 +121,21 @@ PROTOCOLS = {
     "hcp": dict(dim=2, fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=4, slice_thickness=1.6e-3,
                 slice_spacing=PITCH - 1.6e-3, multiband=4, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0,
                 tr=1.24, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 0.5e3 * PITCH),
+    # 2D laminar (lam2d.md: Moerel et al. 2018 NeuroImage, Gau et al. 2020 eLife): 0.8 mm isotropic GE-EPI, R3 x MB2,
+    # TE 25 ms, flip 90, volume TR 2.4 s; PF 5/8 (6/8 puts TE at 36.7 ms on this system's echo spacing); 40 contiguous
+    # 0.8 mm slices over lam3d's 32 mm slab (20 band groups), one band group of 2 slices 16 mm apart simulated; phase
+    # encoding L-R as lam3d; grid 0.8 mm over lam3d's 216 x 248 mm
+    "lam2d": dict(dim=2, fov_x=248e-3, fov_y=216e-3, n_x=310, n_y=270, n_slices=2, slice_thickness=0.8e-3,
+                  slice_spacing=16e-3 - 0.8e-3, multiband=2, ry=3, partial_fourier_y=5 / 8, flip_angle_deg=90.0,
+                  tr=2.4, te=0.025, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z, pe="LR",
+                  gre_ro=2.0),   # 310 read samples break the ADC sample divisor (as lam3d): GRE oversampled 2x
+    # 2D columnar (col2d.md: Feinberg et al. 2018 NeuroImage, Zhang et al. 2010 Exp Brain Res): 0.5 mm in-plane, 1 mm
+    # slices, MB2, PF 5/8 (Feinberg), flip 67, volume TR 3 s, shortest TE; 30 contiguous 1 mm slices over 30 mm (15
+    # band groups), one band group of 2 slices 15 mm apart simulated; whole-head FOV (head coil) as col32, so R4
+    # single shot (col32's in-plane R) in place of Feinberg's R2 over an 80 mm surface-coil FOV; phase encoding L-R
+    "col2d": dict(dim=2, fov_x=248e-3, fov_y=216e-3, n_x=496, n_y=432, n_slices=2, slice_thickness=1.0e-3,
+                  slice_spacing=15e-3 - 1.0e-3, multiband=2, ry=4, partial_fourier_y=5 / 8, flip_angle_deg=67.0,
+                  tr=3.0, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z, pe="LR"),
     # 3D (cheap3d geometry): fov (z, pe, ro) mm, matrix (z, pe, ro)
     "caipi2mm": dict(dim=3, fov=(180, 256, 256), matrix=(90, 128, 128), ry=2, rz=4, pf=1.0, shots=1, te=0.027,
                      flip=11.0, centre_z=float(os.environ.get("SLAB_Z", 18.0))),
@@ -152,7 +167,8 @@ def epi_chain(p):
             fat = dict(fat_saturation=False, fat_inversion=True)
             if os.environ.get("SPAIR_SHOTS"):
                 fat["fat_inversion_shots"] = int(os.environ["SPAIR_SHOTS"])
-        return sequences.epi2D_sequence(H.SYSTEM, n_frames=int(os.environ.get("NFRAMES", 1)), **fat, **{k: p[k] for k in keys})
+        return sequences.epi2D_sequence(H.SYSTEM, n_frames=int(os.environ.get("NFRAMES", 1)), **fat, **{k: p[k] for k in keys},
+                                        **({"te": p["te"]} if p.get("te") else {}))
     fz, fy, fx = (1e-3 * v for v in p["fov"])
     nz, ny, nx = p["matrix"]
     return sequences.epi3D_sequence(H.SYSTEM, fov_x=fx, fov_y=fy, fov_z=fz, n_x=nx, n_y=ny, n_z=nz, ry=p["ry"],
@@ -182,7 +198,7 @@ def gre_chain(p, te, epi):
         return [sequences.gre2D_sequence(
             H.SYSTEM, fov_x=p["fov_x"], fov_y=p["fov_y"], n_x=p["n_x"], n_y=p["n_y"], n_slices=p["n_slices"],
             slice_thickness=p["slice_thickness"], slice_spacing=p["slice_spacing"], flip_angle_deg=p["flip_angle_deg"],
-            te=te, tr=p["tr"], readout_bandwidth_hz=float(os.environ.get("GRE_BW", 5.0e5)))]
+            te=te, tr=p["tr"], readout_oversampling=p.get("gre_ro", 1.0), readout_bandwidth_hz=float(os.environ.get("GRE_BW", 5.0e5)))]
     fz, fy, fx = (1e-3 * v for v in p["fov"])
     nz, ny, nx = p["matrix"]
     tr = excitation_tr(epi)
@@ -282,6 +298,8 @@ def grid_voxels(p):
 
 def main(name, out):
     p = dict(PROTOCOLS[name])
+    if p.get("pe") == "LR":                              # a 2D protocol defined with L-R phase encoding (lam2d, col2d)
+        os.environ["PELR"] = "1"
     # 3D geometry overrides (diagnostics): FOVZ (mm) and NZ (partitions) of the slab, RZ the partition undersampling
     if p["dim"] == 3 and os.environ.get("FOVZ"):
         p["fov"] = (float(os.environ["FOVZ"]), *p["fov"][1:])
