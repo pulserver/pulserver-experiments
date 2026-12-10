@@ -221,7 +221,7 @@ def subset(t, index):
                                      and len(getattr(t, f.name)) == n})
 
 
-def simulate_linear(seq, rest, active, members, on, tl, **kw):
+def simulate_linear(seq, rest, active, members, on, tl, volume=None, base=None, **kw):
     """Every readout in play order: the resting scan, plus in each "on" volume the change of the patches' signal.
 
     The simulator's signal is a sum over the phantom's entries, so a scan of the resting tissue plus, on the readouts
@@ -232,7 +232,27 @@ def simulate_linear(seq, rest, active, members, on, tl, **kw):
     from pulserver.virtual._fourier import FourierPlayer
 
     whole = FourierPlayer(seq, rest, ".pseg", **kw)
-    out = list(whole.readouts(0, whole.blocks))
+    if base is None:
+        out = list(whole.readouts(0, whole.blocks))
+    else:
+        # base volumes (ACT_BASE): the whole head is played up to the end of volume base - 1; every later imaging
+        # volume v is a copy of the steady-state base volume drop + (v - drop) % (base - drop), readout for readout,
+        # so its motion, physiology and drift states recycle those of the base volumes
+        drop = int(os.environ.get("ACT_DROP", 2))
+        last = int(np.flatnonzero(volume == base - 1).max())
+        if np.any(volume[last + 1:] < 0):
+            raise SystemExit("ACT_BASE: readouts outside the imaging volumes after the base volumes")
+        out = list(whole.readouts(0, int(tl.readouts.block[last]) + 1))
+        if len(out) != last + 1:
+            raise SystemExit(f"ACT_BASE: {len(out)} readouts for {last + 1}")
+        per = int(np.count_nonzero(volume == 0))
+        start = int(np.flatnonzero(volume == 0).min())
+        for i in range(last + 1, on.size):
+            v, j = int(volume[i]), (i - start) % per
+            b = drop + (v - drop) % (base - drop)
+            out.append(out[start + b * per + j])
+        print(f"ACT_BASE: {base} simulated volumes, {int(volume.max()) + 1 - base} recycled from volumes "
+              f"{drop}-{base - 1}", flush=True)
     del whole
     if len(out) != on.size:
         raise SystemExit(f"ACT: {len(out)} readouts for {on.size} in the timeline")

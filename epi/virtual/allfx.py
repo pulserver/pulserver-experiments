@@ -364,7 +364,8 @@ def main(name, out):
         tl, volume, on_ro, on_vol = act.states(seq, frames)
         print(f"ACT: {frames} volumes, on: {np.flatnonzero(on_vol).tolist()}, TE {1e3 * te_act:.2f} ms", flush=True)
         active = act.activated(t, members, chosen, te_act)
-        readouts = act.simulate_linear(seq, t, active, members, on_ro, tl,
+        base = int(os.environ["ACT_BASE"]) if os.environ.get("ACT_BASE") else None   # ACT_BASE: whole-head volumes simulated, the rest recycled
+        readouts = act.simulate_linear(seq, t, active, members, on_ro, tl, volume=volume, base=base,
                                        device=os.environ.get("DEVICE", "cpu"), girf=girf, rotation=ROTATION, motion=motion,
                                        physiology=physiology)
         change = act.sim_change(seq, t, active, members, tl, volume, on_vol, device=os.environ.get("DEVICE", "cpu"),
