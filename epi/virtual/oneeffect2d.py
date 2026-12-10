@@ -65,7 +65,7 @@ if os.environ.get("PF"):                             # partial Fourier fraction 
     HCP.update(partial_fourier_y=float(os.environ["PF"]))
 NAV = os.environ.get("NAV", "1") != "0"
 ROTATION = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
-if os.environ.get("PE") == "AP":                     # unrotated: read along physical x (L-R), phase along y (A-P)
+if os.environ.get("PE", "AP") == "AP":               # the default (10 Dec 2026, as the 7T HCP protocol); PE=LR for L-R. Unrotated: read along physical x (L-R), phase along y (A-P)
     ROTATION = None
     HCP.update(fov_x=217.6e-3, fov_y=249.6e-3, n_x=136, n_y=156)
 

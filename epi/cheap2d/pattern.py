@@ -11,8 +11,8 @@ from pypulseqpp import sequences
 
 PROTOCOLS = {
     # HCP 7T fMRI resolution: 1.6 mm, iPAT 2, PF 7/8 (Vu et al., NeuroImage 2017), at MB4 (10 Dec 2026: MB5 band separation at 12 VC left a deep-grey residue), over a FOV that
-    # holds the simulated head with margin (cheap2d.FOV_MARGIN), rectangular, phase encoding L-R. Eight slices (two band groups) suffice for the lattice.
-    "hcp": dict(fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=8, slice_thickness=1.6e-3,
+    # holds the simulated head with margin (cheap2d.FOV_MARGIN), rectangular, phase encoding A-P (10 Dec 2026, as the 7T HCP protocol). Eight slices (two band groups) suffice for the lattice.
+    "hcp": dict(fov_x=217.6e-3, fov_y=249.6e-3, n_x=136, n_y=156, n_slices=8, slice_thickness=1.6e-3,
                 multiband=4, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0, n_dummy=0),
 }
 

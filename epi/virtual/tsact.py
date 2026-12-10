@@ -10,10 +10,14 @@ simulated R2' change is instantaneous), numpy.linalg.lstsq; signal change = slop
 error, tSNR = mean / residual std. This GLM is a harness metric, not reconstruction. Patch masks are the image voxels
 whose centre lies within the patch radius plus half a voxel of the true centre; partners likewise.
 
+REALIGN=1: every volume rigidly realigned to the first kept one before the fit (bartorch register_affine /
+affine_transform; a 2D stack slice by slice in plane), and the motion parameters added as nuisance regressors.
+
 Writes OUT_PREFIX_axial.png (and _sagittal.png, _coronal.png for a slab), OUT_PREFIX_recovery.png,
 OUT_PREFIX_leakage.png and OUT_PREFIX.json (per-patch recovery and per-partner leakage values, for the notes).
 """
 import json
+import os
 import sys
 import textwrap
 
@@ -54,7 +58,35 @@ def series(path):
     return out, axes[2], axes[1], axes[0]
 
 
-def glm(Y, on):
+def realign(V, three_d):
+    """Every volume rigidly registered to the first kept one (bartorch.tools.register_affine, mutual information) and
+    resampled onto it (bartorch.tools.affine_transform, cubic); a 2D stack slice by slice in plane. Returns the
+    realigned series and the motion regressors (T, p): per registration its translations (grid FOV units) and the
+    rotation angles read off the rigid matrix (rad)."""
+    import torch
+    from bartorch import tools as bt_tools
+
+    ref = torch.from_numpy(np.ascontiguousarray(V[0]))
+    out, params = np.empty_like(V), []
+    for v in range(V.shape[0]):
+        cur = torch.from_numpy(np.ascontiguousarray(V[v]))
+        row = []
+        if three_d:
+            m = bt_tools.register_affine(ref, cur, transform="rigid")
+            out[v] = bt_tools.affine_transform(cur, m, axes=(-3, -2, -1), order=3).numpy()
+            A = m[:, :3].numpy()
+            row += list(m[:, 3].numpy()) + [np.arctan2(A[2, 1], A[2, 2]), -np.arcsin(np.clip(A[2, 0], -1, 1)), np.arctan2(A[1, 0], A[0, 0])]
+        else:
+            for k in range(V.shape[1]):
+                m = bt_tools.register_affine(ref[k], cur[k], transform="rigid")
+                out[v, k] = bt_tools.affine_transform(cur[k], m, axes=(-2, -1), order=3).numpy()
+                row += list(m[:, 2].numpy()) + [np.arctan2(m[1, 0].item(), m[0, 0].item())]
+        params.append(row)
+    P = np.asarray(params, float)
+    return out.astype(V.dtype), P - P.mean(0)
+
+
+def glm(Y, on, nuisance=None):
     """OLS of (T, ...) on [Legendre drift up to DRIFT_ORDER (default 2: constant, linear, quadratic), on]: (intercept, block slope, its t, residual std).
 
     The drift terms (Legendre polynomials over the run) take the slow signal change the subject's drift and the
@@ -64,7 +96,8 @@ def glm(Y, on):
     T = Y.shape[0]
     u = np.linspace(-1, 1, T)
     order = int(os.environ.get("DRIFT_ORDER", 2))       # DRIFT_ORDER: Legendre drift terms up to this order (default 2)
-    X = np.concatenate([np.polynomial.legendre.legvander(u, order), on.astype(float)[:, None]], 1)
+    X = np.concatenate([np.polynomial.legendre.legvander(u, order)] + ([nuisance] if nuisance is not None else [])
+                       + [on.astype(float)[:, None]], 1)
     flat = Y.reshape(T, -1).astype(np.float64)
     beta, *_ = np.linalg.lstsq(X, flat, rcond=None)
     res = flat - X @ beta
@@ -92,7 +125,12 @@ def main(prefix, recon, truth, title):
     drop = int(tr["drop"])
     on = np.asarray(tr["on"])[drop:V.shape[0]]
     V = V[drop:]
-    b0, b1, t, sd = glm(V, on)
+    nuisance = None
+    if os.environ.get("REALIGN"):                        # REALIGN=1: realigned series, motion regressors in the GLM
+        V, nuisance = realign(V, len(z) > 8)
+        print(f"REALIGN: {nuisance.shape[1]} motion regressors, max |translation| "
+              f"{float(np.abs(nuisance).max()):.4f} (FOV units / rad)", flush=True)
+    b0, b1, t, sd = glm(V, on, nuisance)
     mean = V.mean(0)
     head = mean > 0.08 * np.percentile(mean, 99)
     pct = np.where(head, 100 * b1 / np.maximum(b0, 1e-30), 0.0)
