@@ -141,12 +141,17 @@ def epi_chain(p):
     if p["dim"] == 2:
         keys = ("fov_x", "fov_y", "n_x", "n_y", "n_slices", "slice_thickness", "slice_spacing", "multiband", "ry",
                 "partial_fourier_y", "flip_angle_deg", "tr", "readout_bandwidth_hz")
-        # SPAIR=1: shared SPAIR (fat_inversion, SPAIR_SHOTS excitations per inversion, the sequence's own null wait) in
-        # place of the default CHESS fat saturation
-        fat = (dict(fat_saturation=False, fat_inversion=True, fat_inversion_shots=int(os.environ.get("SPAIR_SHOTS", 2)))
-               if os.environ.get("SPAIR") else dict(fat_saturation=True))
-        if os.environ.get("CHESS_PPM") and not os.environ.get("SPAIR"):   # CHESS_PPM: the CHESS passband (ppm)
-            fat["fat_saturation_bandwidth_ppm"] = float(os.environ["CHESS_PPM"])
+        # 2D fat suppression: shared SPAIR (fat_inversion, pypulseqpp's default excitations per inversion, SPAIR_SHOTS to
+        # override; the sequence's own null wait), the 2D default from 10 Dec 2026 (Matteo: chosen for 7 T B1+);
+        # CHESS=1 for CHESS fat saturation, CHESS_PPM its passband (ppm)
+        if os.environ.get("CHESS") or os.environ.get("CHESS_PPM"):
+            fat = dict(fat_saturation=True)
+            if os.environ.get("CHESS_PPM"):
+                fat["fat_saturation_bandwidth_ppm"] = float(os.environ["CHESS_PPM"])
+        else:
+            fat = dict(fat_saturation=False, fat_inversion=True)
+            if os.environ.get("SPAIR_SHOTS"):
+                fat["fat_inversion_shots"] = int(os.environ["SPAIR_SHOTS"])
         return sequences.epi2D_sequence(H.SYSTEM, n_frames=int(os.environ.get("NFRAMES", 1)), **fat, **{k: p[k] for k in keys})
     fz, fy, fx = (1e-3 * v for v in p["fov"])
     nz, ny, nx = p["matrix"]

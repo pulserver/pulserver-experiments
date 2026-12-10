@@ -47,10 +47,11 @@ def main(prefix, *offsets):
     f = np.linspace(-2000, 600, 1301)
 
     def band(ppm=None):
+        os.environ["CHESS"] = "1"                                                           # the 2D default is SPAIR
         if ppm is not None:
             os.environ["CHESS_PPM"] = str(ppm)
         signal, dt, centre = fat_pulse(p)
-        os.environ.pop("CHESS_PPM", None)
+        os.environ.pop("CHESS_PPM", None); os.environ.pop("CHESS", None)
         drive = torch.from_numpy(2 * np.pi * signal * dt).to(torch.complex128)             # rad per sample
         turn = torch.from_numpy(2 * np.pi * (f - centre) * dt)                              # rad per sample, per spin
         a, b = bs.compose_spinor(drive, turn)

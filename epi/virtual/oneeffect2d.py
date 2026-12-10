@@ -77,7 +77,7 @@ def chain(effect):
             slice_thickness=HCP["slice_thickness"], slice_spacing=HCP["slice_spacing"], flip_angle_deg=15.0,
             te=float(os.environ.get("GRE_TE", 0.0245)), tr=float(os.environ.get("GRE_TR", 0.25)),
             readout_bandwidth_hz=float(os.environ.get("GRE_BW", 5.0e5)), n_dummy=0)
-    protocol = dict(HCP, fat_saturation=effect in ("fat", "all"), phase_reference=not NAV, navigator_lines=None if NAV else 0)
+    protocol = dict(HCP, fat_inversion=effect in ("fat", "all"), phase_reference=not NAV, navigator_lines=None if NAV else 0)
     if os.environ.get("SEPAIR"):                         # spin-echo (1) or gradient-echo (0) field pair, where the sequence offers the choice
         protocol["field_pair_spin_echo"] = os.environ["SEPAIR"] == "1"
     return sequences.epi2D_sequence(H.SYSTEM, **protocol)
