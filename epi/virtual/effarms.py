@@ -83,15 +83,25 @@ def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
         print(f"true field binned in {time.perf_counter() - t0:.0f} s, grid {T.shape}", flush=True)
     estimate_field = E.susceptibility_field
 
-    def field(image, reverse, voxel, device=None, **jac):
-        caller = inspect.currentframe().f_back.f_locals
+    def field(*a, **k):
+        try:
+            return field_of(*a, **k)
+        except Exception as error:                       # the plugin catches it and sends the images uncorrected
+            if field_arm == "true":
+                import traceback; traceback.print_exc()
+                print("FATAL: true field arm failed:", error, flush=True)
+                os._exit(3)
+            raise
+
+    def field_of(image, reverse, voxel, device=None, **jac):
+        caller = inspect.currentframe().f_back.f_back.f_locals
         recon, space = caller["self"], caller["space"]
         mm_per_hz = recon.pair_geometry.pair_mm_per_hz(1e3 * float(space.recon_fov[-2]))
         fitted = np.asarray(estimate_field(image, reverse, voxel, device, **jac))
         record.update(fitted_mm=fitted, fitted_hz=fitted / mm_per_hz, image=np.abs(np.asarray(image)),
                       reverse=np.abs(np.asarray(reverse)), mm_per_hz=mm_per_hz)
         nonlocal T
-        if T is not None and T.shape[0] != fitted.shape[0]:
+        if T is not None and (T.shape[0] != fitted.shape[0] or T.shape[1] > fitted.shape[1] or T.shape[2] > fitted.shape[2]):
             planes = caller.get("planes")
             zs = [float(pl[0]) for pl in planes]
             fov = [1e3 * float(v) for v in space.recon_fov][-2:]

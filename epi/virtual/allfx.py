@@ -242,6 +242,8 @@ def main(name, out):
         p["shots"] = int(os.environ["SHOTS"])
     if p["dim"] == 2 and os.environ.get("MB"):          # MB: the 2D protocol's multiband factor (1: the same slices single-band)
         p["multiband"] = int(os.environ["MB"])
+    if p["dim"] == 2 and os.environ.get("PF"):          # PF: the 2D protocol's partial Fourier along PE (1: full k-space)
+        p["partial_fourier_y"] = float(os.environ["PF"])
     gre = os.environ.get("ARM", "epi") == "gre"
     logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
     epi = epi_chain(p)
