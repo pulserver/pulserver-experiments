@@ -1,7 +1,8 @@
 """Block-design activation for allfx.py: a BOLD-like R2* drop in small cortical grey-matter patches (diagnostic harness).
 
-``ACT=1`` in allfx.py. The patches are spheres of ``ACT_RADIUS_MM`` (default 2.5 mm) of grey-matter entries of the
-phantom (``Tissue`` entries whose T1 is BrainWeb's grey-matter T1 at the field), one per amplitude of ``ACT_AMPS``
+``ACT=1`` in allfx.py. The patches are spheres of ``ACT_RADIUS_MM`` (default 2.5 mm) centred on cortical grey matter
+(``Tissue`` entries whose T1 is BrainWeb's grey-matter T1 at the field); every brain entry of a sphere carries the
+change, so a voxel the sphere covers changes by the amplitude. One patch per amplitude of ``ACT_AMPS``
 (default 0.25,0.5,1,2 %), on the plane through the deep grey nuclei, in the cortex. Each patch is placed so that every
 point it aliases onto (``partners``: the in-plane fold of R and, for a multiband group or a CAIPI slab, its lattice
 partners in the other bands or partitions) lies on brain with no activation of its own.
@@ -49,6 +50,14 @@ def partners(p, point_mm):
     """
     ry, rz, shift, nz, fov_y, fov_z, zs = caipi(p)
     x, y, z = point_mm
+    if os.environ.get("PEAP"):                           # allfx PEAP: phase encoding along physical y (A-P)
+        return [(q[1], q[0], q[2]) for q in partners_along(p, (y, x, z), ry, rz, shift, fov_y, fov_z, zs)]
+    return partners_along(p, (x, y, z), ry, rz, shift, fov_y, fov_z, zs)
+
+
+def partners_along(p, point_mm, ry, rz, shift, fov_y, fov_z, zs):
+    """``partners`` with the phase encode along the first coordinate of ``point_mm``."""
+    x, y, z = point_mm
     out = []
     if zs is not None:
         b0 = int(np.argmin(np.abs(np.asarray(zs) - z)))
@@ -87,39 +96,53 @@ def place(t, p, te_s, plane_z_mm, field_t):
     # precesses within ACT_MAX_HZ (default 60 Hz) of the reference; and one patch at ACT_CHECK (default 2 %) in frontal
     # cortex as a location check (ACT_CHECK=0: none)
     freq = np.asarray(t.frequency, float)
-    calm = np.abs(freq) < float(os.environ.get("ACT_MAX_HZ", 60.0))
-    back = np.flatnonzero(cortical & calm & (pos[:, 1] - centre[1] > 0.3 * rmax))
-    front = np.flatnonzero(cortical & (pos[:, 1] - centre[1] < -0.3 * rmax))
-    rng = np.random.default_rng(int(os.environ.get("ACT_SEED", 0)))
-    rng.shuffle(back); rng.shuffle(front)
-    check = float(os.environ.get("ACT_CHECK", 2)) / 100
-    wanted = [(a, "posterior") for a in amps] + ([(check, "frontal location check")] if check > 0 else [])
     gm_idx = np.flatnonzero(gm)
     gm_tree = cKDTree(pos[gm_idx])
-    chosen, taken, labels = [], [], []
-    for amp, region in wanted:
-        for i in (back if region == "posterior" else front):
-            c = pos[i]
-            if any(np.linalg.norm(c - q) < 12 for q, _ in chosen):
-                continue
-            if region == "posterior" and np.abs(freq[gm_idx[gm_tree.query_ball_point(c, radius)]]).max(initial=0) > float(os.environ.get("ACT_MAX_HZ", 60.0)):
-                continue
-            parts = partners(p, c)
-            ok = all(brain.query(np.asarray(q), distance_upper_bound=3.0)[0] < np.inf for q in parts)
-            ok = ok and all(np.linalg.norm(np.asarray(q) - s) > 6 for q in parts for s in taken)
-            ok = ok and all(np.linalg.norm(np.asarray(q) - c2) > 8 for q in parts for c2, _ in chosen)
-            ok = ok and all(np.linalg.norm(np.asarray(q2) - c) > 8 for c2, _ in chosen for q2 in partners(p, c2))
-            if not ok:
-                continue
-            chosen.append((c, amp)); labels.append(region)
-            taken.extend(np.asarray(q) for q in parts)
+    check = float(os.environ.get("ACT_CHECK", 2)) / 100
+    wanted = [(a, "posterior") for a in amps] + ([(check, "frontal location check")] if check > 0 else [])
+    # constraints relaxed step by step until every patch is placed: (field limit Hz, posterior / frontal offset as a
+    # fraction of the brain radius, patch spacing mm, partner to partner mm, partner to patch mm)
+    # the last two levels let a partner fall outside the brain (a slab's lattice partners reach its edges and the head's
+    # outside; leakage is then measured on background): partners must only avoid every patch and each other
+    levels = [(60, 0.3, 12, 6, 8, True), (80, 0.2, 10, 5, 7, True), (100, 0.1, 8, 4, 6, True), (150, 0.0, 8, 3, 5, True),
+              (100, 0.1, 8, 4, 6, False), (150, 0.0, 8, 3, 5, False)]
+    for level, (max_hz, off, spacing, pp, pc, on_brain) in enumerate(levels):
+        calm = np.abs(freq) < max_hz
+        back = np.flatnonzero(cortical & calm & (pos[:, 1] - centre[1] > off * rmax))
+        front = np.flatnonzero(cortical & (pos[:, 1] - centre[1] < -max(off, 0.2) * rmax))
+        rng = np.random.default_rng(int(os.environ.get("ACT_SEED", 0)))
+        rng.shuffle(back); rng.shuffle(front)
+        chosen, taken, labels = [], [], []
+        for amp, region in wanted:
+            for i in (back if region == "posterior" else front)[:20000]:
+                c = pos[i]
+                if any(np.linalg.norm(c - q) < spacing for q, _ in chosen):
+                    continue
+                if region == "posterior" and np.abs(freq[gm_idx[gm_tree.query_ball_point(c, radius)]]).max(initial=0) > max_hz:
+                    continue
+                parts = partners(p, c)
+                ok = (not on_brain) or all(brain.query(np.asarray(q), distance_upper_bound=3.0)[0] < np.inf for q in parts)
+                ok = ok and all(np.linalg.norm(np.asarray(q) - s_) > pp for q in parts for s_ in taken)
+                ok = ok and all(np.linalg.norm(np.asarray(q) - c2) > pc for q in parts for c2, _ in chosen)
+                ok = ok and all(np.linalg.norm(np.asarray(q2) - c) > pc for c2, _ in chosen for q2 in partners(p, c2))
+                if not ok:
+                    continue
+                chosen.append((c, amp)); labels.append(region)
+                taken.extend(np.asarray(q) for q in parts)
+                break
+        if len(chosen) == len(wanted):
+            print(f"ACT: placed at constraint level {level}: field < {max_hz} Hz, offset {off} of the brain radius, "
+                  f"spacing {spacing} mm, partners {pp} / {pc} mm apart, partners on brain required: {on_brain}", flush=True)
             break
     if len(chosen) < len(wanted):
         raise SystemExit(f"ACT: only {len(chosen)} of {len(wanted)} patches placed")
     place.labels = labels
-    members = [np.sort(gm_idx[gm_tree.query_ball_point(c, radius)]) for c, _ in chosen]
+    # every brain entry of the sphere carries the R2' change (grey and white matter alike), so a voxel the sphere
+    # covers changes by the amplitude: a voxel-level BOLD-equivalent change, not one diluted by partial volume
+    brain_idx = np.flatnonzero(wm_like)
+    members = [np.sort(brain_idx[brain.query_ball_point(c, radius)]) for c, _ in chosen]
     for (c, a), m, label in zip(chosen, members, labels):
-        print(f"ACT patch {100 * a:g} % ({label}): centre {np.round(c, 1).tolist()} mm, {m.size} grey-matter entries, partners "
+        print(f"ACT patch {100 * a:g} % ({label}): centre {np.round(c, 1).tolist()} mm, {m.size} brain entries, partners "
               f"{[np.round(q, 1).tolist() for q in partners(p, c)]}", flush=True)
     return chosen, members, radius
 
