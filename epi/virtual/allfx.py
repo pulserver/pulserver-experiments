@@ -117,10 +117,11 @@ ROTATION = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
 
 PROTOCOLS = {
     # 2D HCP-style: 1.6 mm, MB4 x R2, PF 7/8, one band group of 4 slices 33.6 mm apart (84-slice whole brain, 21 groups,
-    # TR 1.24 s = 21/17 of the 1 s MB5 TR), its second band from the top on the deep grey nuclei
+    # TR 1.35 s: the whole A-P stack with shared SPAIR, 6 shots per inversion, Matteo 10 Dec 2026), its second band
+    # from the top on the deep grey nuclei
     "hcp": dict(dim=2, fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=4, slice_thickness=1.6e-3,
                 slice_spacing=PITCH - 1.6e-3, multiband=4, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0,
-                tr=1.24, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 0.5e3 * PITCH),
+                tr=1.35, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 0.5e3 * PITCH),
     # 2D laminar (lam2d.md: Moerel et al. 2018 NeuroImage, Gau et al. 2020 eLife): 0.8 mm isotropic GE-EPI, R3 x MB2,
     # TE 25 ms, flip 90, volume TR 2.4 s; PF 5/8 (6/8 puts TE at 36.7 ms on this system's echo spacing); 40 contiguous
     # 0.8 mm slices over lam3d's 32 mm slab (20 band groups), one band group of 2 slices 16 mm apart simulated; phase
@@ -165,8 +166,8 @@ def epi_chain(p):
                 fat["fat_saturation_bandwidth_ppm"] = float(os.environ["CHESS_PPM"])
         else:
             fat = dict(fat_saturation=False, fat_inversion=True)
-            if os.environ.get("SPAIR_SHOTS") or os.environ.get("FATSHARE"):   # FATSHARE (= SPAIR_SHOTS): shots per inversion
-                fat["fat_inversion_shots"] = int(os.environ.get("FATSHARE") or os.environ["SPAIR_SHOTS"])
+            # FATSHARE (= SPAIR_SHOTS): shots per inversion; 6 by default (Matteo, 10 Dec 2026: HCP A-P 84 slices at TR 1.35 s)
+            fat["fat_inversion_shots"] = int(os.environ.get("FATSHARE") or os.environ.get("SPAIR_SHOTS") or 6)
         return sequences.epi2D_sequence(H.SYSTEM, n_frames=int(os.environ.get("NFRAMES", 1)), **fat, **{k: p[k] for k in keys},
                                         **({"te": p["te"]} if p.get("te") else {}))
     fz, fy, fx = (1e-3 * v for v in p["fov"])
