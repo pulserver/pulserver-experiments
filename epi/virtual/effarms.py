@@ -67,6 +67,9 @@ def true_on_pair(p, epi_npz, zs_mm, shape, fov_mm):
 
 def main(run, epi_npz, protocol, prefix, field_arm, maps_arm):
     E.EPI_MAP_CROP = None
+    if os.environ.get("UNFOLD"):                         # UNFOLD: the plugin's EPI_UNFOLD (grappa, sense)
+        E.EPI_UNFOLD = os.environ["UNFOLD"]
+        print("EPI_UNFOLD", E.EPI_UNFOLD, flush=True)
     p = dict(allfx.PROTOCOLS[protocol])
 
     if os.environ.get("T4EMU") == "1" and torch.cuda.is_available():
