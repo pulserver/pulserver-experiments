@@ -217,6 +217,24 @@ def tissue(p, gre):
         keep = np.asarray(t.frequency) > -0.5 * 3.4 * H.SYSTEM.gamma * H.FIELD * 1e-6
         t = dataclasses.replace(t, **{f.name: np.asarray(getattr(t, f.name))[keep] for f in dataclasses.fields(t)
                                       if np.ndim(getattr(t, f.name)) and len(getattr(t, f.name)) == len(keep)})
+    if os.environ.get("LOWSIG_HZ"):
+        # LOWSIG_HZ: a phantom fix, not a recon mask: water entries precessing above this many Hz (the ethmoid / frontal
+        # midline next to the sinus air, air cells and thin mucosa in a real head) carry no proton density
+        f = np.asarray(t.frequency, float)
+        water = f > -0.5 * 3.4 * H.SYSTEM.gamma * H.FIELD * 1e-6
+        hot = water & (f > float(os.environ["LOWSIG_HZ"]))
+        rho = np.abs(np.asarray(t.density, float))
+        print(f"LOWSIG: {int(hot.sum())} water entries above {os.environ['LOWSIG_HZ']} Hz carry "
+              f"{100 * rho[hot].sum() / rho[water].sum():.2f} % of the water signal of the simulated region; zeroed", flush=True)
+        if p["dim"] == 2:
+            pos = np.asarray(t.positions) * 1e3
+            for z_ in slice_positions(p):
+                in_slice = water & (np.abs(pos[:, 2] - 1e3 * z_) <= 0.5e3 * p["slice_thickness"])
+                print(f"LOWSIG slice {1e3 * z_:+.1f} mm: {100 * rho[in_slice & hot].sum() / max(rho[in_slice].sum(), 1e-30):.2f} % of its "
+                      f"water signal above {os.environ['LOWSIG_HZ']} Hz", flush=True)
+        dens = np.array(t.density, copy=True)
+        dens[hot] = 0
+        t = dataclasses.replace(t, density=dens)
     return t
 
 
