@@ -1,0 +1,8 @@
+lam2d_epi_sp8dgn: atoms 415683 effects off: none | split into 6 points across the 0.724 mm slab it is excited in | simulated 1080 readouts in 65 s
+lam2d_gre_sp8dgn: atoms 384722 effects off: none | split into 6 points across the 0.75 mm slab it is excited in | simulated 540 readouts in 12 s
+lam2d_epi_sp8inf: atoms 426769 effects off: none | split into 6 points across the 0.724 mm slab it is excited in | simulated 1080 readouts in 89 s
+hcp_epi_sp8: atoms 1316921 effects off: none | split into 3 points across the 1.45 mm slab it is excited in | simulated 2008 readouts in 118 s
+hcp_gre_sp8: atoms 1117945 effects off: none | split into 3 points across the 1.55 mm slab it is excited in | simulated 624 readouts in 14 s
+hcp_epi_sp8c2: atoms 1316921 effects off: none | split into 3 points across the 1.45 mm slab it is excited in | simulated 2008 readouts in 106 s
+lam2d_epi_cl8dgn: atoms 415683 effects off: none |  | simulated 1080 readouts in 22 s
+hcp_epi_cl8: atoms 1316921 effects off: none |  | simulated 2008 readouts in 72 s

@@ -1,0 +1,18 @@
+{
+ "close-out, 1 mm entries": {
+  "anterior": 1.077,
+  "posterior": 0.431
+ },
+ "PR 484 split, 1 mm entries": {
+  "anterior": 0.968,
+  "posterior": 0.969
+ },
+ "motion, 0.5 mm entries (no physiology)": {
+  "anterior": 1.003,
+  "posterior": 0.966
+ },
+ "still, 0.5 mm entries": {
+  "anterior": 0.956,
+  "posterior": 0.956
+ }
+}
