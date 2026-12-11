@@ -12,3 +12,8 @@ Every arm: allfx all effects ON (subject motion, respiration and cardiac field, 
 | col32 0.5 mm | 25.6 mm slab on the deep grey nuclei (reaches +10 mm), and a slab moved to DGN-33.6 | inferior repositioned |
 
 zoom_tiles.png: native pixels (zoomtiles.py, 48 mm tiles x4) of occipital cortex and both insulae at the deep grey nuclei, GRE | EPI, all six.
+
+Flips (each arm's EPI and its GRE share it): HCP 45, 3D 2 mm 11, col2d 67, lam3d at the deep grey nuclei 15 (simulated before the
+Ernst-angle presets of 11 Dec); lam2d 75, lam3d inferior 18, col32 16 (Ernst). col32's inferior slab: 3 volumes (4 do not fit the
+A40's memory at that level). FOV guard margin 14 mm (the inferior head sits 14.8 mm from lam3d's read FOV edge). Every
+column is scaled to its own GRE's brain 99th percentile (render_loo NORMCOL).
