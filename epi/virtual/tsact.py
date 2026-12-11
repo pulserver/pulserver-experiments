@@ -172,7 +172,9 @@ def main(prefix, recon, truth, title):
 
     def views():
         """(name, slicer of a (z, y, x) array, plane_of a point -> (row mm, col mm) or None, row axis, col axis)."""
-        yield ("axial", lambda A: A[k], lambda q: (q[1], q[0]) if abs(q[2] - z[k]) < 1.0 else None, y, x)
+        # a 3D patch is a sphere: marked on every partition it reaches; a 2D one on its own slice
+        reach = radius + 0.5 * abs(z[1] - z[0]) if three_d else 1.0
+        yield ("axial", lambda A: A[k], lambda q: (q[1], q[0]) if abs(q[2] - z[k]) < reach else None, y, x)
         if three_d:
             c = centres[int(np.argmax(amps))]
             i = int(np.argmin(np.abs(x - c[0])))

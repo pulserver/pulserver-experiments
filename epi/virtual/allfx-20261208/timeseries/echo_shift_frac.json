@@ -1,0 +1,42 @@
+{
+ "lam2d R3 PF 5/8, TE 25 ms": {
+  "pe_voxel_mm": 0.8,
+  "te_ms": 25.0,
+  "pf": 0.625,
+  "margin_of_kmax": 0.25,
+  "median_abs_shift": 0.026194963455200195,
+  "p90": 0.126521053314209,
+  "p99": 0.5443531990051269,
+  "brain_fraction_beyond_margin": 0.03198932155021633
+ },
+ "lam2d R4 PF 6/8, TE 29.5 ms": {
+  "pe_voxel_mm": 0.8,
+  "te_ms": 29.5,
+  "pf": 0.75,
+  "margin_of_kmax": 0.5,
+  "median_abs_shift": 0.03091005687713623,
+  "p90": 0.1492948429107666,
+  "p99": 0.6423367748260499,
+  "brain_fraction_beyond_margin": 0.0141305348430452
+ },
+ "lam2d R4 PF 5/8, TE ~25 ms": {
+  "pe_voxel_mm": 0.8,
+  "te_ms": 25.0,
+  "pf": 0.625,
+  "margin_of_kmax": 0.25,
+  "median_abs_shift": 0.026194963455200195,
+  "p90": 0.126521053314209,
+  "p99": 0.5443531990051269,
+  "brain_fraction_beyond_margin": 0.03198932155021633
+ },
+ "col2d R4 PF 5/8, TE 35 ms": {
+  "pe_voxel_mm": 0.5,
+  "te_ms": 35.1,
+  "pf": 0.625,
+  "margin_of_kmax": 0.25,
+  "median_abs_shift": 0.022986080431938172,
+  "p90": 0.11102222428321838,
+  "p99": 0.47766993212699893,
+  "brain_fraction_beyond_margin": 0.024762956825922857
+ }
+}
