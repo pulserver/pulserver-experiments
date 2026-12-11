@@ -117,17 +117,17 @@ ROTATION = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
 
 PROTOCOLS = {
     # 2D HCP-style: 1.6 mm, MB4 x R2, PF 7/8, one band group of 4 slices 33.6 mm apart (84-slice whole brain, 21 groups,
-    # TR 1.35 s, CHESS: the whole A-P stack, Matteo 10 Dec 2026), its second band
+    # TR 1.37 s: the shortest the whole 84-slice A-P stack takes with CHESS, 11 Dec 2026), its second band
     # from the top on the deep grey nuclei
     "hcp": dict(dim=2, fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=4, slice_thickness=1.6e-3,
                 slice_spacing=PITCH - 1.6e-3, multiband=4, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0,
-                tr=1.35, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 0.5e3 * PITCH),
+                tr=1.37, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 0.5e3 * PITCH),
     # 2D laminar (Moerel et al. 2018 NeuroImage; Gau et al. 2020 eLife): 0.8 mm isotropic GE-EPI, R4 x MB2, PF 6/8 at the
-    # shortest TE (29.5 ms), flip 90, volume TR 2.4 s (Matteo, 10 Dec 2026: R3 x MB2 at PF 5/8 rippled under the field,
+    # shortest TE (29.5 ms), flip 75 (Ernst at TR 2.4 s, Matteo 11 Dec 2026), volume TR 2.4 s (R3 x MB2 at PF 5/8 rippled under the field,
     # lam2d_pfdiag_dgn.png); 40 contiguous 0.8 mm slices over lam3d's 32 mm slab (20 band groups), one band group of
     # 2 slices 16 mm apart simulated, the second on the deep grey nuclei; phase encoding L-R as lam3d
     "lam2d": dict(dim=2, fov_x=248e-3, fov_y=216e-3, n_x=310, n_y=270, n_slices=2, slice_thickness=0.8e-3,
-                  slice_spacing=16e-3 - 0.8e-3, multiband=2, ry=4, partial_fourier_y=6 / 8, flip_angle_deg=90.0,
+                  slice_spacing=16e-3 - 0.8e-3, multiband=2, ry=4, partial_fourier_y=6 / 8, flip_angle_deg=75.0,
                   tr=2.4, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 8.0, pe="LR",
                   gre_ro=2.0),   # 310 read samples break the ADC sample divisor (as lam3d): GRE oversampled 2x
     # 2D columnar (col2d.md: Feinberg et al. 2018 NeuroImage, Zhang et al. 2010 Exp Brain Res): 0.5 mm in-plane, 1 mm
