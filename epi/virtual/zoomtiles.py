@@ -26,6 +26,9 @@ def main(out, gre_path, epi_path, zoom=4):
     zoom, tile_mm = int(zoom), float(os.environ.get("TILE_MM", 48.0))
     G, z, y, x, dg = volume(gre_path)
     E, *_ = volume(epi_path)
+    if os.environ.get("REGISTER"):                       # REGISTER: the EPI rigidly registered onto its GRE first (render08.registered)
+        from render08 import registered
+        G = np.nan_to_num(G); E = registered(G, E)
     head3 = G > 0.08 * np.percentile(G, 99)
     E = E * float((E[head3] @ G[head3]) / (E[head3] @ E[head3]))
     z0 = float(dg["dgn_z"]) - float(dg["centre_z"])

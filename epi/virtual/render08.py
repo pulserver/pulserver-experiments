@@ -113,3 +113,23 @@ def main(out, gre_path, epi_path, title=""):
 
 if __name__ == "__main__":
     main(*sys.argv[1:4], *(sys.argv[4:5] or [""]))
+
+
+def registered(G, E):
+    """E rigidly registered onto G before any differencing (bartorch.tools.register_affine, mutual information, then
+    affine_transform, cubic): a slab (more than 8 partitions) in 3D, a 2D stack slice by slice in plane; slices of G
+    without signal are left as they are. Magnitudes in, magnitude out."""
+    import torch
+    from bartorch import tools as bt_tools
+
+    G = np.nan_to_num(np.abs(G)).astype(np.float32); E = np.nan_to_num(np.abs(E)).astype(np.float32)
+    if G.shape[0] > 8:
+        m = bt_tools.register_affine(torch.from_numpy(G), torch.from_numpy(E), transform="rigid")
+        return np.abs(bt_tools.affine_transform(torch.from_numpy(E), m, axes=(-3, -2, -1), order=3).numpy()).astype(np.float32)
+    out = E.copy()
+    for k in range(G.shape[0]):
+        if G[k].max() <= 0 or E[k].max() <= 0:
+            continue
+        m = bt_tools.register_affine(torch.from_numpy(G[k]), torch.from_numpy(E[k]), transform="rigid")
+        out[k] = np.abs(bt_tools.affine_transform(torch.from_numpy(E[k]), m, axes=(-2, -1), order=3).numpy())
+    return out

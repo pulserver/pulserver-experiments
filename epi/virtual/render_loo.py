@@ -30,6 +30,9 @@ def arm(gre_path, epi_path, z0off=None):
     G, z, y, x, dg = volume(gre_path)
     E, *_ = volume(epi_path)
     G, E = np.nan_to_num(G), np.nan_to_num(E)            # slices played on no tissue (KEEPZ) reconstruct as NaN
+    if os.environ.get("REGISTER"):                       # REGISTER: the EPI rigidly registered onto its GRE first (render08.registered)
+        from render08 import registered
+        E = registered(G, E)
     head = G > 0.08 * np.percentile(G, 99)
     E = E * float((E[head] @ G[head]) / (E[head] @ E[head]))
     z0 = float(dg["dgn_z"]) - float(dg["centre_z"]) + (float(z0off) if z0off not in (None, "") else float(os.environ.get("Z0OFF", 0.0)))   # Z0OFF: axial plane offset (mm); a column's own 4th field overrides it
