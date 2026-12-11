@@ -42,6 +42,9 @@ def main(run, ref, protocol, prefix, unfold):
         _t.estimate_epi_phase = functools.partial(_t.estimate_epi_phase, polynomial_order=order)
         _t.estimate_epi_echo_phase = functools.partial(_t.estimate_epi_echo_phase, polynomial_order=order)
         print("EPIPHASEORDER", order, flush=True)
+    if os.environ.get("NOPAIRTEMPLATE"):                # NOPAIRTEMPLATE: segmented 2D without the field-pair shot-phase template
+        E.EpiRecon._pair_template = lambda self, data, volume: None   # (the pair's matrix differs from the scan's: pulserver reshapes it as the scan's)
+        print("NOPAIRTEMPLATE", flush=True)
     if os.environ.get("PFFILL"):                       # PFFILL: the plugin's PARTIAL_FOURIER_FILL (zero, margosian, pocs, ...)
         E.PARTIAL_FOURIER_FILL = os.environ["PFFILL"]
         print("PARTIAL_FOURIER_FILL", E.PARTIAL_FOURIER_FILL, flush=True)
