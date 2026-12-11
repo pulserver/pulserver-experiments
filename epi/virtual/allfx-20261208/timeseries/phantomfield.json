@@ -1,0 +1,86 @@
+{
+ "-33.6 mm": {
+  "brain": {
+   "field_hz": {
+    "50": 89.3,
+    "90": 207.4,
+    "99": 288.5
+   },
+   "inplane_hz_per_mm": {
+    "50": 6.1,
+    "90": 23.1,
+    "99": 84.3
+   },
+   "throughslice_hz_per_mm": null
+  },
+  "posterior": {
+   "field_hz": {
+    "50": 48.9,
+    "90": 173.8,
+    "99": 262.9
+   },
+   "inplane_hz_per_mm": {
+    "50": 3.7,
+    "90": 8.8,
+    "99": 32.1
+   },
+   "throughslice_hz_per_mm": null
+  }
+ },
+ "-20.0 mm": {
+  "brain": {
+   "field_hz": {
+    "50": 45.1,
+    "90": 125.9,
+    "99": 231.1
+   },
+   "inplane_hz_per_mm": {
+    "50": 3.2,
+    "90": 9.0,
+    "99": 19.3
+   },
+   "throughslice_hz_per_mm": null
+  },
+  "posterior": {
+   "field_hz": {
+    "50": 23.4,
+    "90": 70.2,
+    "99": 92.8
+   },
+   "inplane_hz_per_mm": {
+    "50": 1.7,
+    "90": 3.8,
+    "99": 7.9
+   },
+   "throughslice_hz_per_mm": null
+  }
+ },
+ "+0.0 mm": {
+  "brain": {
+   "field_hz": {
+    "50": 10.7,
+    "90": 51.2,
+    "99": 280.1
+   },
+   "inplane_hz_per_mm": {
+    "50": 1.2,
+    "90": 5.9,
+    "99": 25.4
+   },
+   "throughslice_hz_per_mm": null
+  },
+  "posterior": {
+   "field_hz": {
+    "50": 3.7,
+    "90": 18.3,
+    "99": 43.1
+   },
+   "inplane_hz_per_mm": {
+    "50": 0.5,
+    "90": 2.3,
+    "99": 5.3
+   },
+   "throughslice_hz_per_mm": null
+  }
+ }
+}
