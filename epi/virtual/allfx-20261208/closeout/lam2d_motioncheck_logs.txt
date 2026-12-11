@@ -1,0 +1,2 @@
+MOTIONSTART imaging at t0 = 31.726 s (chain file 4)
+	Command being timed: "python allfx.py lam2d /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/lam2d_epi_cl8motion"

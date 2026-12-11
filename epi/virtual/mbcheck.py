@@ -1,6 +1,6 @@
 """lam2d posterior darkening: the close-out MB2 arm beside MB1 and MB2 with the field off (diagnostic).
 
-python mbcheck.py OUT_PREFIX "label|GRE.npz|EPI.npz" ...
+[TITLE=...] python mbcheck.py OUT_PREFIX "label|GRE.npz|EPI.npz" ...
 
 Deep grey nuclei plane, last volume. Per arm: EPI / GRE (EPI rigidly registered onto its own GRE, render08.registered:
 bartorch register_affine + affine_transform; scaled onto it over the brain, least squares, no shift), the EPI windowed
@@ -8,6 +8,7 @@ at 10 % of the brain maximum (ghosts), and the A-P profile of the ratio (median 
 anterior (y -60..-10 mm) and posterior (y +20..+70 mm) go to OUT_PREFIX.json.
 """
 import json
+import os
 import sys
 
 import matplotlib
@@ -44,7 +45,7 @@ def main(prefix, *specs):
             a.set_xticks([]); a.set_yticks([])
     ax[0, -1].invert_yaxis(); ax[0, -1].set_xlim(0.2, 1.6); ax[0, -1].legend(fontsize=6); ax[0, -1].set_title("A-P profiles of EPI / GRE", fontsize=8)
     ax[1, -1].axis("off")
-    fig.suptitle("lam2d deep grey nuclei, last of 8 volumes: close-out MB2 against MB1 and MB2 with the field off", fontsize=9)
+    fig.suptitle(os.environ.get("TITLE", "lam2d deep grey nuclei, last of 8 volumes: close-out MB2 against MB1 and MB2 with the field off"), fontsize=9)
     fig.tight_layout(); fig.savefig(prefix + ".png", dpi=110)
     json.dump(out, open(prefix + ".json", "w"), indent=1); print(json.dumps(out, indent=1), flush=True)
 
