@@ -17,3 +17,4 @@ Flips (each arm's EPI and its GRE share it): HCP 45, 3D 2 mm 11, col2d 67, lam3d
 Ernst-angle presets of 11 Dec); lam2d 75, lam3d inferior 18, col32 16 (Ernst). col32's inferior slab: 3 volumes (4 do not fit the
 A40's memory at that level). FOV guard margin 14 mm (the inferior head sits 14.8 mm from lam3d's read FOV edge). Every
 column is scaled to its own GRE's brain 99th percentile (render_loo NORMCOL).
+Inferior slabs (A40 memory): lam3d 3 volumes, pad 4 mm; col32 2 volumes, SLAB_PAD=0.002.
