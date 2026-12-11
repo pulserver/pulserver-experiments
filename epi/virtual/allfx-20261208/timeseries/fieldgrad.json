@@ -1,0 +1,66 @@
+{
+ "threshold_hz_per_mm": 8.361204013377927,
+ "te_ms": 29.9,
+ "voxel_mm": 0.5,
+ "pf": 0.625,
+ "deep grey nuclei": {
+  "plane_z_mm": 5.0,
+  "occipital_pixels": 987,
+  "posterior_is_low_y": false,
+  "grad_ap_abs_median": 1.1166222095489502,
+  "grad_ap_abs_p95": 3.9293599486350974,
+  "grad_ap_frac_over_threshold_pos": 0.00303951367781155,
+  "grad_ap_frac_over_threshold_neg": 0.0,
+  "grad_ap_frac_over_threshold_abs": 0.00303951367781155,
+  "grad_lr_abs_median": 0.2016756534576416,
+  "grad_lr_abs_p95": 3.0545511960983265,
+  "grad_lr_frac_over_threshold_pos": 0.0,
+  "grad_lr_frac_over_threshold_neg": 0.0,
+  "grad_lr_frac_over_threshold_abs": 0.0,
+  "Feinberg: PE A-P, FOV 80 mm, R2": {
+   "margin_lines": 10.0,
+   "shift_p95_lines": 4.699514498567576,
+   "frac_beyond_margin_either_sign": 0.00303951367781155
+  },
+  "whole-head col2d: FOV 216 mm, R4, gradient A-P": {
+   "margin_lines": 13.5,
+   "shift_p95_lines": 6.344344573066228,
+   "frac_beyond_margin_either_sign": 0.00303951367781155
+  },
+  "whole-head col2d: its own PE L-R, FOV 216 mm, R4": {
+   "margin_lines": 13.5,
+   "shift_p95_lines": 4.931878361220358,
+   "frac_beyond_margin_either_sign": 0.0
+  }
+ },
+ "calcarine": {
+  "plane_z_mm": 3.0,
+  "occipital_pixels": 916,
+  "posterior_is_low_y": false,
+  "grad_ap_abs_median": 0.9156952537596226,
+  "grad_ap_abs_p95": 3.5114961713552475,
+  "grad_ap_frac_over_threshold_pos": 0.0,
+  "grad_ap_frac_over_threshold_neg": 0.0,
+  "grad_ap_frac_over_threshold_abs": 0.0,
+  "grad_lr_abs_median": 0.19545960426330566,
+  "grad_lr_abs_p95": 2.938757300376892,
+  "grad_lr_frac_over_threshold_pos": 0.0,
+  "grad_lr_frac_over_threshold_neg": 0.0,
+  "grad_lr_frac_over_threshold_abs": 0.0,
+  "Feinberg: PE A-P, FOV 80 mm, R2": {
+   "margin_lines": 10.0,
+   "shift_p95_lines": 4.199749420940876,
+   "frac_beyond_margin_either_sign": 0.0
+  },
+  "whole-head col2d: FOV 216 mm, R4, gradient A-P": {
+   "margin_lines": 13.5,
+   "shift_p95_lines": 5.6696617182701825,
+   "frac_beyond_margin_either_sign": 0.0
+  },
+  "whole-head col2d: its own PE L-R, FOV 216 mm, R4": {
+   "margin_lines": 13.5,
+   "shift_p95_lines": 4.74491753718853,
+   "frac_beyond_margin_either_sign": 0.0
+  }
+ }
+}
