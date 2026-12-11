@@ -336,6 +336,11 @@ def main(name, out):
         p["slice_spacing"] = 1e-3 * float(os.environ["PITCH_MM"]) - p["slice_thickness"]
     if p["dim"] == 2 and os.environ.get("TR"):          # TR: the 2D volume TR (s); "min" for the shortest the train allows
         p["tr"] = None if os.environ["TR"] == "min" else float(os.environ["TR"])
+    if p["dim"] == 2 and os.environ.get("FLIP2D"):      # FLIP2D: the 2D flip angle (degrees), EPI and its GRE ideal
+        p["flip_angle_deg"] = float(os.environ["FLIP2D"])
+    if p["dim"] == 2 and os.environ.get("GRESPOIL"):    # GRESPOIL: the 2D GRE ideal's readout spoiling (cycles per voxel)
+        import pypulseqpp.sequences.sequence.gre2D_sequence as _gre2d
+        _gre2d.SPOILING_CYCLES = float(os.environ["GRESPOIL"])
     if p["dim"] == 2 and os.environ.get("TE2D"):        # TE2D: the 2D echo time (s), "min" for the shortest the train allows
         p["te"] = None if os.environ["TE2D"] == "min" else float(os.environ["TE2D"])
     if p["dim"] == 2 and os.environ.get("RY2D"):        # RY2D: the 2D protocol's in-plane acceleration
@@ -354,6 +359,14 @@ def main(name, out):
         sys.exit(0)                                      # timing only: no phantom, no simulation
     seqs = gre_chain(p, te, epi) if gre else epi
     t = tissue(p, gre)
+    if os.environ.get("FIELDSCALE"):                    # FIELDSCALE: the susceptibility field scaled (fat keeps its chemical shift)
+        import dataclasses
+        k = float(os.environ["FIELDSCALE"])
+        f = np.asarray(t.frequency, float)
+        cs = -3.45e-6 * H.SYSTEM.gamma * H.FIELD
+        fat_e = f < 0.5 * cs
+        t = dataclasses.replace(t, frequency=np.where(fat_e, cs + k * (f - cs), k * f).astype(np.asarray(t.frequency).dtype))
+        print(f"FIELDSCALE {k}: susceptibility field scaled", flush=True)
     print("atoms", len(t.positions), "effects off:", [k for k in ("NOMOTION", "NOPHYSIO", "NOGIRF", "NOFAT", "PLAINFIELD", "NOFIELD",
                                                              "ONLYNOISE", "NONOISE") if os.environ.get(k)] or "none", flush=True)
     fov_guard(p, t)
