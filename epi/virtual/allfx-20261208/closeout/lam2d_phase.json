@@ -1,0 +1,82 @@
+{
+ "deep grey nuclei plane": {
+  "SBRef": {
+   "match_r": 0.803,
+   "anterior_median": 0.98,
+   "posterior_median": 0.926
+  },
+  "single-band calibration": {
+   "match_r": 0.818,
+   "anterior_median": 1.072,
+   "posterior_median": 0.893
+  },
+  "MB after unfold": {
+   "match_r": 0.883,
+   "anterior_median": 1.085,
+   "posterior_median": 0.397
+  },
+  "final (phase corr. on)": {
+   "match_r": 1.0,
+   "anterior_median": 1.077,
+   "posterior_median": 0.431
+  },
+  "SBRef, phase corr. off": {
+   "match_r": 0.801,
+   "anterior_median": 0.976,
+   "posterior_median": 0.947
+  },
+  "MB after unfold, phase corr. off": {
+   "match_r": 0.882,
+   "anterior_median": 1.069,
+   "posterior_median": 0.403
+  },
+  "final, phase corr. off": {
+   "match_r": 1.0,
+   "anterior_median": 1.088,
+   "posterior_median": 0.422
+  }
+ },
+ "MB2 partner (DGN -16 mm)": {
+  "SBRef": {
+   "match_r": 0.693,
+   "anterior_median": 0.829,
+   "posterior_median": 0.994
+  },
+  "single-band calibration": {
+   "match_r": 0.706,
+   "anterior_median": 0.94,
+   "posterior_median": 1.037
+  },
+  "MB after unfold": {
+   "match_r": 0.793,
+   "anterior_median": 0.962,
+   "posterior_median": 0.477
+  },
+  "final (phase corr. on)": {
+   "match_r": 1.0,
+   "anterior_median": 1.1,
+   "posterior_median": 0.496
+  },
+  "SBRef, phase corr. off": {
+   "match_r": 0.693,
+   "anterior_median": 0.842,
+   "posterior_median": 0.984
+  },
+  "MB after unfold, phase corr. off": {
+   "match_r": 0.793,
+   "anterior_median": 0.969,
+   "posterior_median": 0.471
+  },
+  "final, phase corr. off": {
+   "match_r": 1.0,
+   "anterior_median": 1.093,
+   "posterior_median": 0.493
+  }
+ },
+ "odd_even_phase": {
+  "lines": 671,
+  "linear_term_rad_p50": 0.04685976742839231,
+  "linear_term_rad_max": 0.19092564643266222,
+  "constant_wrapped_rad_p50": 0.10610141227257133
+ }
+}

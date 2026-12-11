@@ -1,0 +1,4 @@
+lam2d close-out raw, recon only on pulserver main (T4 emulation), final image over the registered GRE, median of the
+brain's A-P profile over anterior (y -60..-10 mm) and posterior (y +20..+70 mm):
+GRAPPA unfold (default): DGN plane anterior 1.077 posterior 0.431; MB2 partner anterior 1.100 posterior 0.496
+SENSE unfold:            DGN plane anterior 1.075 posterior 0.428; MB2 partner anterior 1.078 posterior 0.517

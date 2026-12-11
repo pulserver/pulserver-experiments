@@ -147,7 +147,57 @@ def main(run, ref, protocol, prefix, unfold):
                 setattr(E, nm, dumped(nm, getattr(E, nm)))
         for nm in ("_maps", "_pair_template"):
             setattr(E.EpiRecon, nm, dumped(nm, getattr(E.EpiRecon, nm), method=True))
+        # every solved unit's image (EpiRecon.image), named by its set, slice and repetition (set 4: SBRef, 0: imaging)
+        image_inner = E.EpiRecon.image
+
+        def image_dumped(self, kspace, shape, context, data):
+            out = image_inner(self, kspace, shape, context, data)
+            try:
+                _save_image(out, data)
+            except Exception as error:                  # noqa: BLE001  (a diagnostic must not stop the recon)
+                print("DUMP image failed:", repr(error), flush=True)
+            return out
+
+        def _save_image(out, data):
+            c = data.counters
+            arr = out[0] if isinstance(out, (tuple, list)) else out
+            if host(arr) is not None:
+                np.savez_compressed(os.path.join(dump_dir, f"image_set{int(c.get('set', 0) or 0)}_slice{int(c.get('slice', 0) or 0)}_rep{int(c.get('repetition', 0) or 0):02d}.npz"), out0=host(arr))
+            else:
+                print("DUMP image: not an array:", type(arr), flush=True)
+        E.EpiRecon.image = image_dumped
+        # the odd/even phase fitted to each slice's reference train (EpiPhaseCorrection.references: echo -> coefficients)
+        close_inner = E.EpiPhaseCorrection._close_references
+
+        def close_dumped(self):
+            close_inner(self)
+            for location, (table, last) in self.references.items():
+                echoes = sorted(table)
+                np.savez_compressed(os.path.join(dump_dir, f"oddeven_slice{int(location)}.npz"), echoes=np.array(echoes),
+                                    coefficients=np.stack([host(table[e]) if host(table[e]) is not None else np.asarray(table[e]) for e in echoes]))
+        E.EpiPhaseCorrection._close_references = close_dumped
+        # the odd/even phase every reversed line is corrected with (EpiPhaseCorrection._corrected's phase), in call order
+        phases_seen = []
+        corrected_dump_inner = E.EpiPhaseCorrection._corrected
+
+        def corrected_dumped(self, data, reverse, phase):
+            if reverse and phase is not None and host(phase) is not None:
+                phases_seen.append(np.asarray(host(phase), dtype=np.float64).ravel())
+            return corrected_dump_inner(self, data, reverse, phase)
+        E.EpiPhaseCorrection._corrected = corrected_dumped
+        import atexit
+
+        def phases_out():
+            if phases_seen:
+                n = max(len(p) for p in phases_seen)
+                np.savez_compressed(os.path.join(dump_dir, "oddeven_lines.npz"),
+                                    coefficients=np.stack([np.pad(p, (0, n - len(p))) for p in phases_seen]))
+        atexit.register(phases_out)
         print("DUMP to", dump_dir, flush=True)
+    if os.environ.get("NOPHASECORR"):                   # NOPHASECORR: reversed lines flipped only, no odd/even phase removed (diagnostic)
+        corrected_inner = E.EpiPhaseCorrection._corrected
+        E.EpiPhaseCorrection._corrected = lambda self, data, reverse, phase: corrected_inner(self, data, reverse, None)
+        print("NOPHASECORR: odd/even phase correction off", flush=True)
     seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
     T0 = time.perf_counter()
     if os.environ.get("PROFILE"):                       # PROFILE: the recon under cProfile, its stats written to PREFIX.prof
