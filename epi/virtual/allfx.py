@@ -361,6 +361,14 @@ def main(name, out):
         sys.exit(0)                                      # timing only: no phantom, no simulation
     seqs = gre_chain(p, te, epi) if gre else epi
     t = tissue(p, gre)
+    if os.environ.get("FIELDCAP"):                      # FIELDCAP (Hz): the susceptibility field clipped to +-FIELDCAP (fat keeps its shift)
+        import dataclasses
+        cap = float(os.environ["FIELDCAP"])
+        f = np.asarray(t.frequency, float)
+        cs = -3.45e-6 * H.SYSTEM.gamma * H.FIELD
+        fat_e = f < 0.5 * cs
+        t = dataclasses.replace(t, frequency=np.where(fat_e, cs + np.clip(f - cs, -cap, cap), np.clip(f, -cap, cap)).astype(np.asarray(t.frequency).dtype))
+        print(f"FIELDCAP {cap} Hz: susceptibility field clipped", flush=True)
     if os.environ.get("FIELDSCALE"):                    # FIELDSCALE: the susceptibility field scaled (fat keeps its chemical shift)
         import dataclasses
         k = float(os.environ["FIELDSCALE"])
