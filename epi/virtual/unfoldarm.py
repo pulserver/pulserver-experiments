@@ -250,6 +250,9 @@ def main(run, ref, protocol, prefix, unfold):
             print(f"PACE: {len(times)} readout times over {float(times[-1] - times[0]):.1f} s", flush=True)
         import atexit
         atexit.register(lambda: json.dump(tl, open(os.environ["TIMELINE"], "w")))
+    if os.environ.get("SWITCH"):                        # SWITCH: sys.setswitchinterval (s) for the recon (CPython's default 0.005)
+        sys.setswitchinterval(float(os.environ["SWITCH"]))
+        print("switch interval", sys.getswitchinterval(), flush=True)
     seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
     T0 = time.perf_counter()
     if os.environ.get("PROFILE"):                       # PROFILE: the recon under cProfile, its stats written to PREFIX.prof

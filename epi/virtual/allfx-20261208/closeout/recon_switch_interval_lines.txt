@@ -1,0 +1,12 @@
+switch interval 0.00019999999999999998
+caipi2mm default: recon 86.9 s, {"fit_s": 0.3670518680009991, "fits": 1, "apply_s": 0.2822
+switch interval 0.00019999999999999998
+caipi2mm default: recon 97.0 s, {"fit_s": 0.3661955608986318, "fits": 1, "apply_s": 0.2832
+switch interval 0.001
+caipi2mm default: recon 87.3 s, {"fit_s": 0.3626077671069652, "fits": 1, "apply_s": 0.2802
+switch interval 0.001
+caipi2mm default: recon 94.9 s, {"fit_s": 0.36351871117949486, "fits": 1, "apply_s": 0.281
+switch interval 0.005
+caipi2mm default: recon 89.2 s, {"fit_s": 0.3667530620004982, "fits": 1, "apply_s": 0.2811
+switch interval 0.005
+caipi2mm default: recon 94.7 s, {"fit_s": 0.36222090921364725, "fits": 1, "apply_s": 0.283
