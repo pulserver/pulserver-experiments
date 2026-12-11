@@ -1,0 +1,3 @@
+r2pf58: EPI TE 30.72 ms
+r3pf58nn: EPI TE 23.52 ms
+temin: EPI TE 19.92 ms
