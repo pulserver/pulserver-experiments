@@ -23,3 +23,4 @@ Inferior slabs (A40 memory): lam3d 3 volumes, pad 4 mm; col32 2 volumes, SLAB_PA
 ## 11 Dec rerun: Ernst flips, registered
 
 Every arm now at the grey-matter Ernst flip of its TR (HCP 62, 3D 2 mm 13.5, lam2d 75, lam3d 18, col2d 79, col32 16); the arms first simulated at other flips (HCP, 3D 2 mm, col2d, lam3d at the deep grey nuclei) were simulated again. Before differencing, every EPI is rigidly registered onto its own GRE (bartorch.tools.register_affine, mutual information; affine_transform, cubic; render08.registered): a slab in 3D, a 2D stack slice by slice in plane. The difference row is therefore the residual after a rigid alignment: distortion, blur, ghosting and contrast, not bulk position. The zoom tiles use the same registration.
+col32 frontal column: a slab centred on the frontal plane (CENTRE_Z 15 mm), 4 volumes, pad 4 mm.
