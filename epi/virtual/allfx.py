@@ -262,6 +262,11 @@ def tissue(p, gre):
         spacing = float(os.environ.get("BWSP", 1e-3 if pitch >= 1e-3 else 5e-4))
     t = bw.tissue(spacing, field_t=H.FIELD, coil=head, region=near)
     t = dataclasses.replace(t, positions=t.positions + shift)
+    if os.environ.get("CUT_AP_MIN_MM"):                 # CUT_AP_MIN_MM: tissue at scanner A-P below this (mm; +y posterior) removed, field kept as computed on the whole head
+        keep = np.asarray(t.positions)[:, 1] * 1e3 >= float(os.environ["CUT_AP_MIN_MM"])
+        t = dataclasses.replace(t, **{f.name: np.asarray(getattr(t, f.name))[keep] for f in dataclasses.fields(t)
+                                      if np.ndim(getattr(t, f.name)) and len(getattr(t, f.name)) == len(keep)})
+        print(f"CUT_AP_MIN_MM {os.environ['CUT_AP_MIN_MM']}: {int(keep.sum())} of {len(keep)} entries kept", flush=True)
     if not fat:                                          # the scalp fat removed (its entries precess near -3.4 ppm)
         keep = np.asarray(t.frequency) > -0.5 * 3.4 * H.SYSTEM.gamma * H.FIELD * 1e-6
         t = dataclasses.replace(t, **{f.name: np.asarray(getattr(t, f.name))[keep] for f in dataclasses.fields(t)
