@@ -1,0 +1,14 @@
+# Like-for-like 2D against 3D, 11 Dec 2026
+
+Every arm: allfx all effects ON (subject motion, respiration and cardiac field, GIRF, B1+ map, susceptibility field with the 2nd-order shim, fat, coils, thermal noise), 4 volumes, the last rendered against a GRE ideal of the same geometry at the same TE and TR; 12 VC GRAPPA (pulserver main + PR 474). 2D fat suppression CHESS 3 ppm; 3D the spectral-spatial excitation. One reference grey scale (the first column's GRE) per figure for the difference (x5) and the 10 % ghost window.
+
+| protocol | coverage simulated | planes |
+|---|---|---|
+| HCP 2D 1.6 mm MB4 x R2 A-P | one band group (4 slices 33.6 mm apart) per arm: default group (DGN-33.6, DGN, +33.6, +67.2) and a group moved +10 mm | frontal from the moved group; deep grey and inferior from the default |
+| 3D 2 mm | whole-brain slab 180 mm at SLAB_Z 18 | all three |
+| lam2d 0.8 mm | one band group (2 slices 16 mm apart) per arm, three placements (deep grey, +10 mm, inferior) | inferior is outside lam2d's 32 mm coverage: repositioned |
+| lam3d 0.8 mm | 32 mm slab on the deep grey nuclei (reaches +10 mm), and a slab moved to DGN-33.6 | inferior repositioned |
+| col2d 0.5 mm | one band group (2 slices 15 mm apart) per arm, three placements | inferior outside the 30 mm coverage: repositioned |
+| col32 0.5 mm | 25.6 mm slab on the deep grey nuclei (reaches +10 mm), and a slab moved to DGN-33.6 | inferior repositioned |
+
+zoom_tiles.png: native pixels (zoomtiles.py, 48 mm tiles x4) of occipital cortex and both insulae at the deep grey nuclei, GRE | EPI, all six.
