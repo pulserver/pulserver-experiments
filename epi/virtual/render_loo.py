@@ -29,6 +29,7 @@ ERODE_MM = float(__import__("os").environ.get("ERODE_MM", 6.0))
 def arm(gre_path, epi_path):
     G, z, y, x, dg = volume(gre_path)
     E, *_ = volume(epi_path)
+    G, E = np.nan_to_num(G), np.nan_to_num(E)            # slices played on no tissue (KEEPZ) reconstruct as NaN
     head = G > 0.08 * np.percentile(G, 99)
     E = E * float((E[head] @ G[head]) / (E[head] @ E[head]))
     z0 = float(dg["dgn_z"]) - float(dg["centre_z"]) + float(os.environ.get("Z0OFF", 0.0))   # Z0OFF: axial plane offset (mm)

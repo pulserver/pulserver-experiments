@@ -117,7 +117,7 @@ ROTATION = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
 
 PROTOCOLS = {
     # 2D HCP-style: 1.6 mm, MB4 x R2, PF 7/8, one band group of 4 slices 33.6 mm apart (84-slice whole brain, 21 groups,
-    # TR 1.35 s: the whole A-P stack with shared SPAIR, 6 shots per inversion, Matteo 10 Dec 2026), its second band
+    # TR 1.35 s, CHESS: the whole A-P stack, Matteo 10 Dec 2026), its second band
     # from the top on the deep grey nuclei
     "hcp": dict(dim=2, fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=4, slice_thickness=1.6e-3,
                 slice_spacing=PITCH - 1.6e-3, multiband=4, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0,
@@ -157,17 +157,16 @@ def epi_chain(p):
     if p["dim"] == 2:
         keys = ("fov_x", "fov_y", "n_x", "n_y", "n_slices", "slice_thickness", "slice_spacing", "multiband", "ry",
                 "partial_fourier_y", "flip_angle_deg", "tr", "readout_bandwidth_hz")
-        # 2D fat suppression: shared SPAIR (fat_inversion, pypulseqpp's default excitations per inversion, SPAIR_SHOTS to
-        # override; the sequence's own null wait), the 2D default from 10 Dec 2026 (Matteo: chosen for 7 T B1+);
-        # CHESS=1 for CHESS fat saturation, CHESS_PPM its passband (ppm)
-        if os.environ.get("CHESS") or os.environ.get("CHESS_PPM"):
+        # 2D fat suppression: CHESS (fat saturation, CHESS_PPM its passband in ppm), the 2D default (Matteo, 10 Dec 2026:
+        # shared SPAIR leaves up to half the fat at the ends of a sharing packet, fatnull.py); FATSHARE=k (or
+        # SPAIR_SHOTS=k) for shared SPAIR with k shots per inversion
+        if os.environ.get("FATSHARE") or os.environ.get("SPAIR_SHOTS"):
+            fat = dict(fat_saturation=False, fat_inversion=True,
+                       fat_inversion_shots=int(os.environ.get("FATSHARE") or os.environ["SPAIR_SHOTS"]))
+        else:
             fat = dict(fat_saturation=True)
             if os.environ.get("CHESS_PPM"):
                 fat["fat_saturation_bandwidth_ppm"] = float(os.environ["CHESS_PPM"])
-        else:
-            fat = dict(fat_saturation=False, fat_inversion=True)
-            # FATSHARE (= SPAIR_SHOTS): shots per inversion; 6 by default (Matteo, 10 Dec 2026: HCP A-P 84 slices at TR 1.35 s)
-            fat["fat_inversion_shots"] = int(os.environ.get("FATSHARE") or os.environ.get("SPAIR_SHOTS") or 6)
         return sequences.epi2D_sequence(H.SYSTEM, n_frames=int(os.environ.get("NFRAMES", 1)), **fat, **{k: p[k] for k in keys},
                                         **({"te": p["te"]} if p.get("te") else {}))
     fz, fy, fx = (1e-3 * v for v in p["fov"])
