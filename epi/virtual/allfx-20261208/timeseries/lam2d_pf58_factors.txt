@@ -1,0 +1,3 @@
+nx312: EPI TE 25.00 ms
+temin: EPI TE 19.92 ms
+f67: EPI TE 25.00 ms

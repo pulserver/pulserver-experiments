@@ -336,6 +336,8 @@ def main(name, out):
         p["slice_spacing"] = 1e-3 * float(os.environ["PITCH_MM"]) - p["slice_thickness"]
     if p["dim"] == 2 and os.environ.get("TR"):          # TR: the 2D volume TR (s); "min" for the shortest the train allows
         p["tr"] = None if os.environ["TR"] == "min" else float(os.environ["TR"])
+    if p["dim"] == 2 and os.environ.get("NX2D"):        # NX2D: the 2D read matrix (fov_x kept; before the A-P swap)
+        p["n_x"] = int(os.environ["NX2D"])
     if p["dim"] == 2 and os.environ.get("FLIP2D"):      # FLIP2D: the 2D flip angle (degrees), EPI and its GRE ideal
         p["flip_angle_deg"] = float(os.environ["FLIP2D"])
     if p["dim"] == 2 and os.environ.get("GRESPOIL"):    # GRESPOIL: the 2D GRE ideal's readout spoiling (cycles per voxel)
