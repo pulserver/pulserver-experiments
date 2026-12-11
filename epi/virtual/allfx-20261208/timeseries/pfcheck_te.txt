@@ -1,0 +1,6 @@
+lam2d_epi_r4pf68: EPI TE 29.52 ms
+lam2d_epi_r3pf58: EPI TE 25.00 ms
+col2d_epi_pf68: EPI TE 59.16 ms
+col2d_epi_pf58: EPI TE 35.08 ms
+hcp_epi_pf78: EPI TE 27.76 ms
+hcp_epi_pf1: EPI TE 34.96 ms
