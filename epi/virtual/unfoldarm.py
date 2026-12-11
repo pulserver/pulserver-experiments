@@ -198,6 +198,58 @@ def main(run, ref, protocol, prefix, unfold):
         corrected_inner = E.EpiPhaseCorrection._corrected
         E.EpiPhaseCorrection._corrected = lambda self, data, reverse, phase: corrected_inner(self, data, reverse, None)
         print("NOPHASECORR: odd/even phase correction off", flush=True)
+    if os.environ.get("TIMELINE"):
+        # TIMELINE: a JSON path; time.perf_counter stamps of every receive() (main thread), every unit submitted to the
+        # worker (_submitted: counters, backlog), every wait for the worker (_collected with wait > 0) and every
+        # EpiRecon.recon on the worker (start, end, counters). PACE: a .npy of per-readout scan times (s); the raw is
+        # replayed with each acquisition released at its scan time (offline._acquisitions paced).
+        import threading
+        from pulserver.recon import plugin as P
+        from pulserver.recon._runtime import offline as OFF
+        base = next(c for c in E.EpiRecon.__mro__ if "receive" in c.__dict__)
+        tl = dict(receive=[], submit=[], wait=[], recon=[], released=[])
+        receive_inner, submitted_inner, collected_inner, recon_inner = base.receive, base._submitted, base._collected, E.EpiRecon.recon
+
+        def counters(data):
+            c = getattr(data, "counters", {}) or {}
+            return {k: int(c.get(k, 0) or 0) for k in ("set", "slice", "repetition")}
+
+        def receive_t(self, acquisition, context):
+            t0 = time.perf_counter(); out = receive_inner(self, acquisition, context); tl["receive"].append((t0, time.perf_counter())); return out
+
+        def submitted_t(self, context, data):
+            t0 = time.perf_counter(); out = submitted_inner(self, context, data)
+            tl["submit"].append(dict(t=t0, t_end=time.perf_counter(), backlog=len(self._pending), **counters(data))); return out
+
+        def collected_t(self, wait=0):
+            t0 = time.perf_counter(); out = collected_inner(self, wait)
+            if wait > 0:
+                tl["wait"].append((t0, time.perf_counter(), int(wait)))
+            return out
+
+        def recon_t(self, context, branch, data):
+            t0 = time.perf_counter(); out = recon_inner(self, context, branch, data)
+            tl["recon"].append(dict(t0=t0, t1=time.perf_counter(), thread=threading.current_thread().name, **counters(data))); return out
+        base.receive, base._submitted, base._collected, E.EpiRecon.recon = receive_t, submitted_t, collected_t, recon_t
+        if os.environ.get("PACE"):
+            times = np.load(os.environ["PACE"])
+            acq_inner = OFF._acquisitions
+
+            def paced(dataset):
+                start = None
+                for k, acquisition in enumerate(acq_inner(dataset)):
+                    if start is None:
+                        start = time.perf_counter() - float(times[0])
+                    due = start + float(times[min(k, len(times) - 1)])
+                    lag = due - time.perf_counter()
+                    if lag > 0:
+                        time.sleep(lag)
+                    tl["released"].append(time.perf_counter())
+                    yield acquisition
+            OFF._acquisitions = paced
+            print(f"PACE: {len(times)} readout times over {float(times[-1] - times[0]):.1f} s", flush=True)
+        import atexit
+        atexit.register(lambda: json.dump(tl, open(os.environ["TIMELINE"], "w")))
     seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
     T0 = time.perf_counter()
     if os.environ.get("PROFILE"):                       # PROFILE: the recon under cProfile, its stats written to PREFIX.prof

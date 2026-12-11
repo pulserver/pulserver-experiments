@@ -1,0 +1,290 @@
+{
+ "3D 2 mm CAIPI, free": {
+  "volume_tr_s": 1.635,
+  "volumes": [
+   {
+    "rep": 0,
+    "receive_busy_s": 63.558352129068226,
+    "span_s": 76.42015502601862,
+    "solve_s": 11.53674312401563,
+    "blocked_s": 45.33812847756781,
+    "overlap": 0.6790806347549552,
+    "latency_s": 79.82170259207487,
+    "backlog": 1
+   },
+   {
+    "rep": 1,
+    "receive_busy_s": 2.2874573240987957,
+    "span_s": 3.3119799469131976,
+    "solve_s": 0.6691008962225169,
+    "blocked_s": 0.0,
+    "overlap": 0.6663122452670751,
+    "latency_s": 3.1258750041015446,
+    "backlog": 2
+   },
+   {
+    "rep": 2,
+    "receive_busy_s": 2.2084525499958545,
+    "span_s": 3.4348977759946138,
+    "solve_s": 0.6279619259294122,
+    "blocked_s": 0.0,
+    "overlap": 0.6792017737535447,
+    "latency_s": 0.6281284668948501,
+    "backlog": 1
+   },
+   {
+    "rep": 3,
+    "receive_busy_s": 2.3293047042097896,
+    "span_s": 2.717982192058116,
+    "solve_s": 0.5854071569629014,
+    "blocked_s": 0.0,
+    "overlap": 1.0,
+    "latency_s": 0.5855627008713782,
+    "backlog": 1
+   }
+  ],
+  "receive_calls": 34090,
+  "receive_ms_median_during_solve": 0.10278308764100075,
+  "receive_ms_median_no_solve": 0.09814300574362278,
+  "receive_ms_mean_during_solve": 3.310684328878488,
+  "receive_ms_mean_no_solve": 0.688120763767974,
+  "waits": 177,
+  "waited_s": 45.92379562766291
+ },
+ "3D 2 mm CAIPI, paced at scan time": {
+  "volume_tr_s": 1.635,
+  "volumes": [
+   {
+    "rep": 0,
+    "receive_busy_s": 64.30387479648925,
+    "span_s": 83.25912712700665,
+    "solve_s": 11.282497292384505,
+    "blocked_s": 46.08901469758712,
+    "overlap": 0.7087522378910909,
+    "latency_s": 78.51004203106277,
+    "backlog": 1
+   },
+   {
+    "rep": 1,
+    "receive_busy_s": 2.33009082544595,
+    "span_s": 3.209033928113058,
+    "solve_s": 0.6300697699189186,
+    "blocked_s": 0.0,
+    "overlap": 0.6638218783457754,
+    "latency_s": 3.062669711885974,
+    "backlog": 2
+   },
+   {
+    "rep": 2,
+    "receive_busy_s": 2.169672377407551,
+    "span_s": 3.2134260730817914,
+    "solve_s": 0.6226157520432025,
+    "blocked_s": 0.0,
+    "overlap": 0.713730819956393,
+    "latency_s": 0.6227619179990143,
+    "backlog": 1
+   },
+   {
+    "rep": 3,
+    "receive_busy_s": 2.2576484906021506,
+    "span_s": 2.447389171924442,
+    "solve_s": 0.5783397930208594,
+    "blocked_s": 0.0,
+    "overlap": 1.0,
+    "latency_s": 0.5785128439310938,
+    "backlog": 1
+   }
+  ],
+  "receive_calls": 34090,
+  "receive_ms_median_during_solve": 0.10332511737942696,
+  "receive_ms_median_no_solve": 0.0984914368018508,
+  "receive_ms_mean_during_solve": 3.3019595470955574,
+  "receive_ms_mean_no_solve": 0.688451079177255,
+  "waits": 177,
+  "waited_s": 46.66765568358824
+ },
+ "HCP 2D one band group, free": {
+  "volume_tr_s": 1.37,
+  "volumes": [
+   {
+    "rep": 0,
+    "receive_busy_s": 22.7252415206749,
+    "span_s": 23.095454225083813,
+    "solve_s": 16.901674328139052,
+    "blocked_s": 20.537105154246092,
+    "overlap": 0.9748003152324235,
+    "latency_s": 31.531330754980445,
+    "backlog": 2
+   },
+   {
+    "rep": 1,
+    "receive_busy_s": 0.24170613219030201,
+    "span_s": 0.5003651378210634,
+    "solve_s": 0.11109520914033055,
+    "blocked_s": 0.30978081189095974,
+    "overlap": 0.70399181985198,
+    "latency_s": 8.736708575161174,
+    "backlog": 2
+   },
+   {
+    "rep": 2,
+    "receive_busy_s": 8.43283579009585,
+    "span_s": 0.26039409218356013,
+    "solve_s": 0.09163259994238615,
+    "blocked_s": 0.17717791302129626,
+    "overlap": 0.7343619185757704,
+    "latency_s": 8.567994034849107,
+    "backlog": 2
+   },
+   {
+    "rep": 3,
+    "receive_busy_s": 0.07428942923434079,
+    "span_s": 8.465966433985159,
+    "solve_s": 0.09468072699382901,
+    "blocked_s": 8.367671784944832,
+    "overlap": 0.7511629503799165,
+    "latency_s": 0.19675458082929254,
+    "backlog": 2
+   },
+   {
+    "rep": 4,
+    "receive_busy_s": 0.06733881100080907,
+    "span_s": 0.09335451782681048,
+    "solve_s": 0.09209720999933779,
+    "blocked_s": 0.010471835033968091,
+    "overlap": 0.771334837913172,
+    "latency_s": 0.19554633321240544,
+    "backlog": 2
+   },
+   {
+    "rep": 5,
+    "receive_busy_s": 0.07320103608071804,
+    "span_s": 0.09262933302670717,
+    "solve_s": 0.08982292795553803,
+    "blocked_s": 0.00879417802207172,
+    "overlap": 0.7706444178723519,
+    "latency_s": 0.19279333297163248,
+    "backlog": 2
+   },
+   {
+    "rep": 6,
+    "receive_busy_s": 0.07130932272411883,
+    "span_s": 0.0940575790591538,
+    "solve_s": 0.07475419994443655,
+    "blocked_s": 0.010893783066421747,
+    "overlap": 1.0,
+    "latency_s": 0.1735373919364065,
+    "backlog": 2
+   },
+   {
+    "rep": 7,
+    "receive_busy_s": 0.2152161761187017,
+    "span_s": 0.08913643890991807,
+    "solve_s": 0.0731111099012196,
+    "blocked_s": 0.011238944018259645,
+    "overlap": 1.0,
+    "latency_s": 0.1575681040994823,
+    "backlog": 2
+   }
+  ],
+  "receive_calls": 2008,
+  "receive_ms_median_during_solve": 0.10267505422234535,
+  "receive_ms_median_no_solve": 0.09642704389989376,
+  "receive_ms_mean_during_solve": 33.285806344517404,
+  "receive_ms_mean_no_solve": 1.4382576465491228,
+  "waits": 12,
+  "waited_s": 29.590817282209173
+ },
+ "HCP 2D one band group, paced at scan time": {
+  "volume_tr_s": 1.37,
+  "volumes": [
+   {
+    "rep": 0,
+    "receive_busy_s": 22.9071573917754,
+    "span_s": 34.535275189904496,
+    "solve_s": 16.261709169950336,
+    "blocked_s": 20.844685530057177,
+    "overlap": 0.7515113014281594,
+    "latency_s": 36.86368951294571,
+    "backlog": 1
+   },
+   {
+    "rep": 1,
+    "receive_busy_s": 0.0659284524153918,
+    "span_s": 1.475914733018726,
+    "solve_s": 0.13565865298733115,
+    "blocked_s": 0.0,
+    "overlap": 0.7196966286477992,
+    "latency_s": 6.791013307869434,
+    "backlog": 2
+   },
+   {
+    "rep": 2,
+    "receive_busy_s": 5.450144302099943,
+    "span_s": 1.2830683200154454,
+    "solve_s": 0.10080206301063299,
+    "blocked_s": 0.0,
+    "overlap": 0.7026566984915313,
+    "latency_s": 5.6087947390042245,
+    "backlog": 2
+   },
+   {
+    "rep": 3,
+    "receive_busy_s": 0.09396240930072963,
+    "span_s": 5.485603244043887,
+    "solve_s": 0.09648067783564329,
+    "blocked_s": 5.3730520468670875,
+    "overlap": 0.7652894233977071,
+    "latency_s": 0.2197249038144946,
+    "backlog": 2
+   },
+   {
+    "rep": 4,
+    "receive_busy_s": 0.07135082967579365,
+    "span_s": 0.11765302694402635,
+    "solve_s": 0.09288065996952355,
+    "blocked_s": 0.022472988814115524,
+    "overlap": 0.758400885680673,
+    "latency_s": 0.19500502198934555,
+    "backlog": 2
+   },
+   {
+    "rep": 5,
+    "receive_busy_s": 0.07380456756800413,
+    "span_s": 0.09701399505138397,
+    "solve_s": 0.07612571609206498,
+    "blocked_s": 0.005707812961190939,
+    "overlap": 0.029441667948357356,
+    "latency_s": 0.17416804190725088,
+    "backlog": 2
+   },
+   {
+    "rep": 6,
+    "receive_busy_s": 0.07034037169069052,
+    "span_s": 0.09390518302097917,
+    "solve_s": 0.07527403417043388,
+    "blocked_s": 0.005226818146184087,
+    "overlap": 0.0,
+    "latency_s": 0.15558262495324016,
+    "backlog": 2
+   },
+   {
+    "rep": 7,
+    "receive_busy_s": 0.13764973264187574,
+    "span_s": 1.0452165079768747,
+    "solve_s": 0.08538247086107731,
+    "blocked_s": 0.004205553792417049,
+    "overlap": 1.0,
+    "latency_s": 0.08553653582930565,
+    "backlog": 1
+   }
+  ],
+  "receive_calls": 2008,
+  "receive_ms_median_during_solve": 0.10486808605492115,
+  "receive_ms_median_no_solve": 0.09769294410943985,
+  "receive_ms_mean_during_solve": 35.10188174334698,
+  "receive_ms_mean_no_solve": 1.514924129567397,
+  "waits": 9,
+  "waited_s": 26.34094148268923
+ }
+}
