@@ -1,0 +1,4 @@
+EPI TE 28.04 ms
+atoms 415683 effects off: none
+EPI TE 29.52 ms
+atoms 417825 effects off: ['NOFIELD']
