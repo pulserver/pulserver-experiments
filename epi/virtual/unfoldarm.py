@@ -118,6 +118,36 @@ def main(run, ref, protocol, prefix, unfold):
         return out
     E.EpiRecon.image = timed_image
 
+    if os.environ.get("DUMP"):
+        # DUMP: a directory; the recon's intermediate maps saved there call by call (diagnostic): the N4 receive fields
+        # (receive_field, body_coil_receive_field: input image and field), the coil maps (EpiRecon._maps), the
+        # susceptibility field from the pair (susceptibility_field), the unwarp (undistorted: image, field, result),
+        # the pair template (EpiRecon._pair_template) and the partial-Fourier fill (_partial_fourier_filled)
+        dump_dir = os.environ["DUMP"]; os.makedirs(dump_dir, exist_ok=True)
+        calls = {}
+
+        def host(a):
+            if isinstance(a, torch.Tensor):
+                a = a.detach().cpu().numpy()
+            return np.asarray(a) if isinstance(a, np.ndarray) else None
+
+        def dumped(name, fn, method=False):
+            def wrapper(*a, **k):
+                out = fn(*a, **k)
+                n = calls[name] = calls.get(name, 0) + 1
+                args = a[1:] if method else a
+                arrays = {f"arg{i}": host(v) for i, v in enumerate(args) if host(v) is not None}
+                outs = out if isinstance(out, tuple) else (out,)
+                arrays.update({f"out{i}": host(v) for i, v in enumerate(outs) if host(v) is not None})
+                np.savez_compressed(os.path.join(dump_dir, f"{name}_{n:03d}.npz"), **arrays)
+                return out
+            return wrapper
+        for nm in ("receive_field", "body_coil_receive_field", "susceptibility_field", "undistorted", "_partial_fourier_filled"):
+            if hasattr(E, nm):
+                setattr(E, nm, dumped(nm, getattr(E, nm)))
+        for nm in ("_maps", "_pair_template"):
+            setattr(E.EpiRecon, nm, dumped(nm, getattr(E.EpiRecon, nm), method=True))
+        print("DUMP to", dump_dir, flush=True)
     seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
     T0 = time.perf_counter()
     if os.environ.get("PROFILE"):                       # PROFILE: the recon under cProfile, its stats written to PREFIX.prof

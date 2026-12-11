@@ -1,0 +1,151 @@
+{
+ "deep grey nuclei plane": {
+  "recon_plane": 1,
+  "orientation_match_r": 0.9824744335278887,
+  "step_row": 164,
+  "step_y_mm": 8.0,
+  "step_row_iqr_over_columns": [
+   158.75,
+   166.0
+  ],
+  "ratio_profile_every_6_rows": {
+   "48": 0.122,
+   "54": 1.054,
+   "60": 1.32,
+   "66": 1.31,
+   "72": 1.32,
+   "78": 1.213,
+   "84": 1.198,
+   "90": 1.149,
+   "96": 1.142,
+   "102": 1.086,
+   "108": 1.094,
+   "114": 1.092,
+   "120": 1.065,
+   "126": 1.022,
+   "132": 0.999,
+   "138": 0.992,
+   "144": 0.935,
+   "150": 0.919,
+   "156": 0.884,
+   "162": 0.819,
+   "168": 0.768,
+   "174": 0.656,
+   "180": 0.567,
+   "186": 0.511,
+   "192": 0.461,
+   "198": 0.391,
+   "204": 0.352,
+   "210": 0.361,
+   "216": 0.366,
+   "222": 0.403,
+   "228": 0.436,
+   "234": 0.516,
+   "240": 0.586,
+   "246": 0.71,
+   "252": 0.882,
+   "258": 0.913,
+   "264": 0.339,
+   "276": 0.943
+  },
+  "unwarp displacement (pixels, PE)": {
+   "largest_jump_row": 51,
+   "at_step": false,
+   "jump_at_step_rel": 0.018368950860511685,
+   "largest_jump_rel": 0.45201109218510366
+  },
+  "pair field (pair grid, resampled)": {
+   "largest_jump_row": 51,
+   "at_step": false,
+   "jump_at_step_rel": 0.017775771461697964,
+   "largest_jump_rel": 0.45130751956927395
+  },
+  "coil maps, |RSS|": {
+   "largest_jump_row": 263,
+   "at_step": false,
+   "jump_at_step_rel": 0.0,
+   "largest_jump_rel": -2.384185793236071e-08
+  },
+  "N4 receive field (calibration)": {
+   "largest_jump_row": 72,
+   "at_step": false,
+   "jump_at_step_rel": 0.0027269305348235954,
+   "largest_jump_rel": -0.16783041051451988
+  }
+ },
+ "MB2 partner plane (DGN -16 mm)": {
+  "recon_plane": 0,
+  "orientation_match_r": 0.9871422228033248,
+  "step_row": 166,
+  "step_y_mm": 9.6,
+  "step_row_iqr_over_columns": [
+   161.0,
+   170.0
+  ],
+  "ratio_profile_every_6_rows": {
+   "36": 1.826,
+   "42": 1.734,
+   "54": 1.182,
+   "60": 1.254,
+   "66": 1.218,
+   "72": 1.191,
+   "78": 1.167,
+   "84": 1.194,
+   "90": 1.231,
+   "96": 1.168,
+   "102": 1.05,
+   "108": 1.061,
+   "114": 1.068,
+   "120": 1.106,
+   "126": 1.081,
+   "132": 1.059,
+   "138": 1.038,
+   "144": 1.019,
+   "150": 0.964,
+   "156": 0.907,
+   "162": 0.872,
+   "168": 0.806,
+   "174": 0.729,
+   "180": 0.666,
+   "186": 0.574,
+   "192": 0.503,
+   "198": 0.472,
+   "204": 0.451,
+   "210": 0.486,
+   "216": 0.496,
+   "222": 0.502,
+   "228": 0.488,
+   "234": 0.49,
+   "240": 0.45,
+   "246": 0.488,
+   "252": 0.4,
+   "258": 0.451,
+   "264": 0.975,
+   "270": 0.741
+  },
+  "unwarp displacement (pixels, PE)": {
+   "largest_jump_row": 47,
+   "at_step": false,
+   "jump_at_step_rel": -0.0033919293369770423,
+   "largest_jump_rel": 0.7407309422019024
+  },
+  "pair field (pair grid, resampled)": {
+   "largest_jump_row": 47,
+   "at_step": false,
+   "jump_at_step_rel": -0.005871717123021665,
+   "largest_jump_rel": 0.7903996675188835
+  },
+  "coil maps, |RSS|": {
+   "largest_jump_row": 55,
+   "at_step": false,
+   "jump_at_step_rel": -7.450580596923828e-09,
+   "largest_jump_rel": 3.5762786843029915e-08
+  },
+  "N4 receive field (calibration)": {
+   "largest_jump_row": 48,
+   "at_step": false,
+   "jump_at_step_rel": -9.397477698407538e-05,
+   "largest_jump_rel": -0.2595895270733254
+  }
+ }
+}
