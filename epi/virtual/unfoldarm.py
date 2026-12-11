@@ -120,7 +120,12 @@ def main(run, ref, protocol, prefix, unfold):
 
     seq = glob.glob(os.path.join(run, "store", "*", "*", "sequence.seq"))[0]
     T0 = time.perf_counter()
+    if os.environ.get("PROFILE"):                       # PROFILE: the recon under cProfile, its stats written to PREFIX.prof
+        import cProfile
+        prof = cProfile.Profile(); prof.enable()
     images, seconds = H.recon(E.EpiRecon(shot_motion=p.get("shot_motion", True)), os.path.join(run, "raw.h5"), seq)
+    if os.environ.get("PROFILE"):
+        prof.disable(); prof.dump_stats(prefix + ".prof")
     heads = [dict(series=int(i.getHead().image_series_index), slice=int(i.getHead().slice), rep=int(i.getHead().repetition),
                   position=list(i.getHead().position), read=list(i.getHead().read_dir),
                   phase=list(i.getHead().phase_dir), slice_dir=list(i.getHead().slice_dir),

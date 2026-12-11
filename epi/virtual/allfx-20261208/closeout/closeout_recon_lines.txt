@@ -1,0 +1,30 @@
+T4 emulation: 16 GiB device memory fraction, 16 threads
+caipi2mm default: recon 89.2 s, {"fit_s": 0.3615992988925427, "fits": 1, "apply_s": 0.2819960191845894, "applies": 4, "peak_rss_GiB": 4.096588134765625, "peak_vram_GiB": 2.505801200866699} -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/caipi2mm_cl_l4l.npz
+TIMESPLIT total 89.2 s, calibration maps 0.3 s, field from pair 1.4 s, 184 units solved in 64.1 s
+T4 emulation: 16 GiB device memory fraction, 16 threads
+caipi2mm default: recon 101.3 s, {"fit_s": 0.36611093301326036, "fits": 1, "apply_s": 0.30101748602464795, "applies": 4, "peak_rss_GiB": 4.0415191650390625, "peak_vram_GiB": 2.502718925476074} -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/caipi2mm_cl_prof.npz
+TIMESPLIT total 101.3 s, calibration maps 0.3 s, field from pair 1.6 s, 184 units solved in 64.9 s
+T4 emulation: 16 GiB device memory fraction, 16 threads
+col32 default: recon 57.2 s, {"fit_s": 0.6913789031095803, "fits": 1, "apply_s": 0.8943792807403952, "applies": 4, "peak_rss_GiB": 10.068729400634766, "peak_vram_GiB": 7.77150821685791} -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/col32_cl_l4ldgn.npz
+TIMESPLIT total 57.2 s, calibration maps 9.5 s, field from pair 0.3 s, 28 units solved in 23.3 s
+T4 emulation: 16 GiB device memory fraction, 16 threads
+col32 default: recon 51.3 s, {"fit_s": 0.6871105059981346, "fits": 1, "apply_s": 0.4394635541830212, "applies": 2, "peak_rss_GiB": 9.637874603271484, "peak_vram_GiB": 7.765311241149902} -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/col32_cl_l4linf.npz
+TIMESPLIT total 51.3 s, calibration maps 9.8 s, field from pair 0.3 s, 26 units solved in 19.3 s
+T4 emulation: 16 GiB device memory fraction, 16 threads
+hcp default: recon 35.0 s, {"fit_s": 0.3919104605447501, "fits": 8, "apply_s": 0.2096285440493375, "applies": 44, "peak_rss_GiB": 2.1471176147460938, "peak_vram_GiB": 0.4899454116821289} -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/hcp_cl_cl8c2.npz
+TIMESPLIT total 35.0 s, calibration maps 4.1 s, field from pair 0.4 s, 20 units solved in 9.4 s
+T4 emulation: 16 GiB device memory fraction, 16 threads
+hcp default: recon 31.9 s, {"fit_s": 0.3965703737922013, "fits": 8, "apply_s": 0.2110969906207174, "applies": 44, "peak_rss_GiB": 2.149555206298828, "peak_vram_GiB": 0.4899454116821289} -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/hcp_cl_cl8.npz
+TIMESPLIT total 31.9 s, calibration maps 1.9 s, field from pair 0.3 s, 20 units solved in 7.1 s
+T4 emulation: 16 GiB device memory fraction, 16 threads
+lam2d default: recon 21.1 s, {"fit_s": 0.18835073406808078, "fits": 3, "apply_s": 0.30581898079253733, "applies": 26, "peak_rss_GiB": 2.311145782470703, "peak_vram_GiB": 0.43730735778808594} -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/lam2d_cl_cl8dgn.npz
+TIMESPLIT total 21.1 s, calibration maps 2.2 s, field from pair 0.4 s, 14 units solved in 5.3 s
+T4 emulation: 16 GiB device memory fraction, 16 threads
+lam2d default: recon 19.5 s, {"fit_s": 0.19077101931907237, "fits": 3, "apply_s": 0.3082855816464871, "applies": 26, "peak_rss_GiB": 2.3125572204589844, "peak_vram_GiB": 0.43730735778808594} -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/lam2d_cl_cl8inf.npz
+TIMESPLIT total 19.5 s, calibration maps 2.0 s, field from pair 0.4 s, 14 units solved in 5.0 s
+T4 emulation: 16 GiB device memory fraction, 16 threads
+lam3d default: recon 59.0 s, {"fit_s": 0.4546580631285906, "fits": 1, "apply_s": 0.5625317860394716, "applies": 4, "peak_rss_GiB": 6.830192565917969, "peak_vram_GiB": 5.466981410980225} -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/lam3d_cl_l4ldgn.npz
+TIMESPLIT total 59.0 s, calibration maps 12.0 s, field from pair 0.4 s, 36 units solved in 36.3 s
+T4 emulation: 16 GiB device memory fraction, 16 threads
+lam3d default: recon 56.8 s, {"fit_s": 0.45595470792613924, "fits": 1, "apply_s": 0.4172629239037633, "applies": 3, "peak_rss_GiB": 7.326416015625, "peak_vram_GiB": 5.466981410980225} -> /home/local/IMAGO7/mcencini/M/epi3d-scratch/allfx/lam3d_cl_l4linf.npz
+TIMESPLIT total 56.8 s, calibration maps 13.2 s, field from pair 0.4 s, 35 units solved in 36.7 s

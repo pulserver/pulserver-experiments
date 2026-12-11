@@ -1,0 +1,72 @@
+[
+ {
+  "label": "HCP 2D 1.6 mm",
+  "sequence": "epi_2d_sbref",
+  "band_groups": 1,
+  "volume_tr_s": 1.37,
+  "volumes": 8,
+  "recon_total_s": 31.9,
+  "first_volume_ready_s": 23.516,
+  "per_volume_s": 0.09199999999999875,
+  "per_volume_solve_s": 0.068,
+  "per_volume_outside_solve_s": 0.023999999999998745,
+  "peak_rss_gib": 2.149555206298828,
+  "peak_vram_gib": 0.4899454116821289
+ },
+ {
+  "label": "lam2d 0.8 mm",
+  "sequence": "epi_2d_sbref",
+  "band_groups": 1,
+  "volume_tr_s": 2.4,
+  "volumes": 8,
+  "recon_total_s": 21.1,
+  "first_volume_ready_s": 16.13,
+  "per_volume_s": 0.11799999999999855,
+  "per_volume_solve_s": 0.096,
+  "per_volume_outside_solve_s": 0.02199999999999855,
+  "peak_rss_gib": 2.311145782470703,
+  "peak_vram_gib": 0.43730735778808594
+ },
+ {
+  "label": "3D 2 mm CAIPI",
+  "sequence": "epi_3d",
+  "band_groups": 1,
+  "volume_tr_s": 1.63482,
+  "volumes": 4,
+  "recon_total_s": 89.2,
+  "first_volume_ready_s": 80.511,
+  "per_volume_s": 2.597999999999999,
+  "per_volume_solve_s": 0.468,
+  "per_volume_outside_solve_s": 2.129999999999999,
+  "peak_rss_gib": 4.096588134765625,
+  "peak_vram_gib": 2.505801200866699
+ },
+ {
+  "label": "lam3d 0.8 mm",
+  "sequence": "epi_3d",
+  "band_groups": 1,
+  "volume_tr_s": 2.7474,
+  "volumes": 4,
+  "recon_total_s": 59.0,
+  "first_volume_ready_s": 17.646,
+  "per_volume_s": 3.2220000000000013,
+  "per_volume_solve_s": 0.959,
+  "per_volume_outside_solve_s": 2.2630000000000012,
+  "peak_rss_gib": 6.830192565917969,
+  "peak_vram_gib": 5.466981410980225
+ },
+ {
+  "label": "col32 0.5 mm",
+  "sequence": "epi_3d",
+  "band_groups": 1,
+  "volume_tr_s": 4.86432,
+  "volumes": 4,
+  "recon_total_s": 57.2,
+  "first_volume_ready_s": 26.947,
+  "per_volume_s": 4.795000000000002,
+  "per_volume_solve_s": 1.9,
+  "per_volume_outside_solve_s": 2.895000000000002,
+  "peak_rss_gib": 10.068729400634766,
+  "peak_vram_gib": 7.77150821685791
+ }
+]
