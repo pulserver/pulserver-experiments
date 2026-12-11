@@ -26,13 +26,13 @@ ERODE_MM = float(__import__("os").environ.get("ERODE_MM", 6.0))
 # BGROW: fraction for an extra background-windowed EPI row; VIEW: axial (default), or for a 3D protocol sagittal or coronal (render08.views); TITLE: the figure's title
 
 
-def arm(gre_path, epi_path):
+def arm(gre_path, epi_path, z0off=None):
     G, z, y, x, dg = volume(gre_path)
     E, *_ = volume(epi_path)
     G, E = np.nan_to_num(G), np.nan_to_num(E)            # slices played on no tissue (KEEPZ) reconstruct as NaN
     head = G > 0.08 * np.percentile(G, 99)
     E = E * float((E[head] @ G[head]) / (E[head] @ E[head]))
-    z0 = float(dg["dgn_z"]) - float(dg["centre_z"]) + float(os.environ.get("Z0OFF", 0.0))   # Z0OFF: axial plane offset (mm)
+    z0 = float(dg["dgn_z"]) - float(dg["centre_z"]) + (float(z0off) if z0off not in (None, "") else float(os.environ.get("Z0OFF", 0.0)))   # Z0OFF: axial plane offset (mm); a column's own 4th field overrides it
     view = os.environ.get("VIEW", "axial")
     g = dict(views(G, z, y, x, z0, len(z) > 8))[view]
     e = dict(views(E, z, y, x, z0, len(z) > 8))[view]
@@ -42,12 +42,15 @@ def arm(gre_path, epi_path):
     mask = nd.binary_fill_holes(nd.binary_closing(g > 0.08 * np.percentile(g, 99), iterations=3))
     pitch = abs(x[1] - x[0])
     brain = nd.binary_erosion(mask, iterations=max(1, int(round(ERODE_MM / pitch))))
+    if os.environ.get("NORMCOL"):                        # NORMCOL: every column on its own GRE's brain 99th percentile (protocols of different signal scale)
+        s = float(np.percentile(g[brain], 99)) if brain.any() else 1.0
+        g, e = g / s, e / s
     return g, e, np.where(brain, np.abs(e - g), 0.0), mask
 
 
 def main(out, *specs):
     cols = [s.split("|") for s in specs]
-    data = [(lab, *arm(g, e)) for lab, g, e in cols]
+    data = [(c[0], *arm(c[1], c[2], c[3] if len(c) > 3 else None)) for c in cols]
     top = np.percentile(data[0][1][data[0][4]], 99.5)
     bg = float(os.environ.get("BGROW", 0))     # BGROW: a fourth row, the EPI windowed to this fraction of the brain max (ghosts)
     rows = 4 if bg > 0 else 3

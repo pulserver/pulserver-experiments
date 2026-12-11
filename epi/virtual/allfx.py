@@ -105,7 +105,7 @@ if os.environ.get("SPSP_TBW") or os.environ.get("SLABCOV"):
         _epi3d.SLAB_COVERAGE = float(os.environ["SLABCOV"])
     print("excitation overrides: SPSP_TBW", os.environ.get("SPSP_TBW"), "SLABCOV", os.environ.get("SLABCOV"), flush=True)
 
-FOV_MARGIN = 15.0
+FOV_MARGIN = float(os.environ.get("FOV_MARGIN", 14.0))   # 14 mm: the inferior head (face, A-P) sits 14.8 mm from lam3d's 248 mm read FOV edge
 HEAD_AP = float(os.environ.get("HEAD_AP", 17.0))     # mm, BrainWeb A-P of the head's middle
 DGN_Z = float(os.environ.get("DGN_Z", 5.0))          # mm, BrainWeb z through the deep grey nuclei
 #: HCP 2D band pitch: MB4 x R2 over 84 contiguous 1.6 mm slices is 21 band groups, bands 21 x 1.6 = 33.6 mm apart
