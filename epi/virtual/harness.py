@@ -19,15 +19,17 @@ from pulserver.host._blocks import format_import
 from pulserver.host._server import answer
 from pulserver.host._store import new_scan
 
+GMAX = float(os.environ.get("GMAX", 40.0))     # GMAX (mT/m), SMAX (T/m/s): the design's gradient limits
+SMAX = float(os.environ.get("SMAX", 150.0))
 LIMITS = f"""[Limits]
-max_grad: 40.0
+max_grad: {GMAX}
 grad_unit: mT/m
-max_slew: 150.0
+max_slew: {SMAX}
 slew_unit: T/m/s
 B0: {FIELD}
 [Limits End]
 """
-SYSTEM = pp.Opts(max_grad=40, grad_unit="mT/m", max_slew=150, slew_unit="T/m/s", B0=FIELD)
+SYSTEM = pp.Opts(max_grad=GMAX, grad_unit="mT/m", max_slew=SMAX, slew_unit="T/m/s", B0=FIELD)
 ROOT = Path(__file__).parent / "runs"; ROOT.mkdir(exist_ok=True)
 
 def design(chain, work):

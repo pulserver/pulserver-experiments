@@ -1,0 +1,5 @@
+prod: EPI TE 29.52 ms
+grad: EPI TE 29.46 ms
+pf78: EPI TE 40.32 ms
+mb1: EPI TE 28.04 ms
+nofield: EPI TE 29.52 ms
