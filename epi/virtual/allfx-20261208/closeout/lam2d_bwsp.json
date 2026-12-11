@@ -1,0 +1,18 @@
+{
+ "motion, 1 mm entries": {
+  "anterior": 1.085,
+  "posterior": 0.433
+ },
+ "still, 1 mm entries": {
+  "anterior": 0.95,
+  "posterior": 0.938
+ },
+ "motion, 0.5 mm entries": {
+  "anterior": 1.003,
+  "posterior": 0.966
+ },
+ "still, 0.5 mm entries": {
+  "anterior": 0.956,
+  "posterior": 0.956
+ }
+}

@@ -1,0 +1,4 @@
+atoms 3325464 effects off: ['NOPHYSIO']
+simulated 1080 readouts in 69 s
+atoms 3325464 effects off: ['NOMOTION', 'NOPHYSIO']
+simulated 1080 readouts in 34 s
