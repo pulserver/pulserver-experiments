@@ -1,0 +1,116 @@
+{
+ "3D 2 mm CAIPI": {
+  "scan_s": 63.28037999993634,
+  "last_release_lag_s": 28.819,
+  "volumes": [
+   {
+    "rep": 0,
+    "slice": 0,
+    "input_lag_s": 0.009,
+    "latency_last_readout_to_image_s": 80.308
+   },
+   {
+    "rep": 0,
+    "slice": 0,
+    "input_lag_s": 24.851,
+    "latency_last_readout_to_image_s": 30.526
+   },
+   {
+    "rep": 1,
+    "slice": 0,
+    "input_lag_s": 26.41,
+    "latency_last_readout_to_image_s": 29.521
+   },
+   {
+    "rep": 2,
+    "slice": 0,
+    "input_lag_s": 28.002,
+    "latency_last_readout_to_image_s": 28.66
+   },
+   {
+    "rep": 3,
+    "slice": 0,
+    "input_lag_s": 28.819,
+    "latency_last_readout_to_image_s": 29.428
+   }
+  ]
+ },
+ "HCP 2D one band group": {
+  "scan_s": 44.097400000004484,
+  "last_release_lag_s": 0.0,
+  "volumes": [
+   {
+    "rep": 0,
+    "slice": 0,
+    "input_lag_s": 0.007,
+    "latency_last_readout_to_image_s": 37.56
+   },
+   {
+    "rep": 0,
+    "slice": 2,
+    "input_lag_s": 0.007,
+    "latency_last_readout_to_image_s": 0.702
+   },
+   {
+    "rep": 0,
+    "slice": 1,
+    "input_lag_s": 0.007,
+    "latency_last_readout_to_image_s": 0.703
+   },
+   {
+    "rep": 0,
+    "slice": 3,
+    "input_lag_s": 0.007,
+    "latency_last_readout_to_image_s": 0.704
+   },
+   {
+    "rep": 0,
+    "slice": 0,
+    "input_lag_s": 0.0,
+    "latency_last_readout_to_image_s": 8.159
+   },
+   {
+    "rep": 1,
+    "slice": 0,
+    "input_lag_s": 0.09,
+    "latency_last_readout_to_image_s": 6.925
+   },
+   {
+    "rep": 2,
+    "slice": 0,
+    "input_lag_s": 0.001,
+    "latency_last_readout_to_image_s": 5.656
+   },
+   {
+    "rep": 3,
+    "slice": 0,
+    "input_lag_s": 4.113,
+    "latency_last_readout_to_image_s": 4.383
+   },
+   {
+    "rep": 4,
+    "slice": 0,
+    "input_lag_s": 2.863,
+    "latency_last_readout_to_image_s": 3.106
+   },
+   {
+    "rep": 5,
+    "slice": 0,
+    "input_lag_s": 1.59,
+    "latency_last_readout_to_image_s": 1.812
+   },
+   {
+    "rep": 6,
+    "slice": 0,
+    "input_lag_s": 0.314,
+    "latency_last_readout_to_image_s": 0.517
+   },
+   {
+    "rep": 7,
+    "slice": 0,
+    "input_lag_s": 0.0,
+    "latency_last_readout_to_image_s": 0.122
+   }
+  ]
+ }
+}

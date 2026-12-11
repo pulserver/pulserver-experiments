@@ -1,0 +1,18 @@
+{
+ "MB2 close-out (PF zero-filled)": {
+  "anterior": 1.077,
+  "posterior": 0.431
+ },
+ "same raw, PF POCS": {
+  "anterior": 1.063,
+  "posterior": 0.425
+ },
+ "same raw, PF Margosian": {
+  "anterior": 1.075,
+  "posterior": 0.435
+ },
+ "motion and physiology off": {
+  "anterior": 0.95,
+  "posterior": 0.938
+ }
+}
