@@ -171,7 +171,8 @@ def epi_chain(p):
             if os.environ.get("CHESS_PPM"):
                 fat["fat_saturation_bandwidth_ppm"] = float(os.environ["CHESS_PPM"])
         return sequences.epi2D_sequence(H.SYSTEM, n_frames=int(os.environ.get("NFRAMES", 1)), **fat, **{k: p[k] for k in keys},
-                                        **({"te": p["te"]} if p.get("te") else {}))
+                                        **({"te": p["te"]} if p.get("te") else {}),
+                                        **({"n_shots": int(os.environ["SHOTS2D"])} if os.environ.get("SHOTS2D") else {}))   # SHOTS2D: segmented 2D train
     fz, fy, fx = (1e-3 * v for v in p["fov"])
     nz, ny, nx = p["matrix"]
     return sequences.epi3D_sequence(H.SYSTEM, fov_x=fx, fov_y=fy, fov_z=fz, n_x=nx, n_y=ny, n_z=nz, ry=p["ry"],

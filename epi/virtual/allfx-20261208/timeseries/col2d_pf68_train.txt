@@ -1,0 +1,2 @@
+still_2shot: EPI TE 36.82 ms
+still_r6: EPI TE 43.68 ms
