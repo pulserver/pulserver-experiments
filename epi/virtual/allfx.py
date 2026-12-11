@@ -116,11 +116,14 @@ PITCH = 33.6e-3
 ROTATION = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
 
 PROTOCOLS = {
+    # flips: the Ernst angle for grey matter at 7 T (T1 1.781 s, act.GM_T1_FIT) at each protocol's time between
+    # excitations of the same magnetisation (Matteo, 11 Dec 2026): HCP 62 (TR 1.37 s), lam2d 75 (2.4 s), col2d 79 (3.0 s),
+    # 3D 2 mm 13.5 (49.5 ms), lam3d 18 (91.6 ms), col32 16 (67.6 ms)
     # 2D HCP-style: 1.6 mm, MB4 x R2, PF 7/8, one band group of 4 slices 33.6 mm apart (84-slice whole brain, 21 groups,
     # TR 1.37 s: the shortest the whole 84-slice A-P stack takes with CHESS, 11 Dec 2026), its second band
     # from the top on the deep grey nuclei
     "hcp": dict(dim=2, fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=4, slice_thickness=1.6e-3,
-                slice_spacing=PITCH - 1.6e-3, multiband=4, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0,
+                slice_spacing=PITCH - 1.6e-3, multiband=4, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=62.0,
                 tr=1.37, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 0.5e3 * PITCH),
     # 2D laminar (Moerel et al. 2018 NeuroImage; Gau et al. 2020 eLife): 0.8 mm isotropic GE-EPI, R4 x MB2, PF 6/8 at the
     # shortest TE (29.5 ms), flip 75 (Ernst at TR 2.4 s, Matteo 11 Dec 2026), volume TR 2.4 s (R3 x MB2 at PF 5/8 rippled under the field,
@@ -135,16 +138,16 @@ PROTOCOLS = {
     # band groups), one band group of 2 slices 15 mm apart simulated; whole-head FOV (head coil) as col32, so R4
     # single shot (col32's in-plane R) in place of Feinberg's R2 over an 80 mm surface-coil FOV; phase encoding L-R
     "col2d": dict(dim=2, fov_x=248e-3, fov_y=216e-3, n_x=496, n_y=432, n_slices=2, slice_thickness=1.0e-3,
-                  slice_spacing=15e-3 - 1.0e-3, multiband=2, ry=4, partial_fourier_y=5 / 8, flip_angle_deg=67.0,
+                  slice_spacing=15e-3 - 1.0e-3, multiband=2, ry=4, partial_fourier_y=5 / 8, flip_angle_deg=79.0,
                   tr=3.0, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 7.5, pe="LR"),   # slice 2 on the deep grey nuclei
     # 3D (cheap3d geometry): fov (z, pe, ro) mm, matrix (z, pe, ro)
     "caipi2mm": dict(dim=3, fov=(180, 256, 256), matrix=(90, 128, 128), ry=2, rz=4, pf=1.0, shots=1, te=0.027,
-                     flip=11.0, centre_z=float(os.environ.get("SLAB_Z", 18.0))),
+                     flip=13.5, centre_z=float(os.environ.get("SLAB_Z", 18.0))),
     # lam3d: TE 28 ms (cheap3d) is shorter than its single-shot train allows at 500 kHz (35.4 ms): the shortest TE
     "lam3d": dict(dim=3, fov=(32, 216, 248), matrix=(40, 270, 310), ry=3, rz=2, pf=0.75, shots=1, te=None,
-                  flip=15.0, centre_z=DGN_Z, gre_ro=2.0),   # 310 read samples break the ADC sample divisor: GRE oversampled 2x
+                  flip=18.0, centre_z=DGN_Z, gre_ro=2.0),   # 310 read samples break the ADC sample divisor: GRE oversampled 2x
     "col32": dict(dim=3, fov=(25.6, 216, 248), matrix=(32, 432, 496), ry=4, rz=2, pf=0.75, shots=3, te=0.028,
-                  flip=15.0, centre_z=DGN_Z, shot_motion=False),
+                  flip=16.0, centre_z=DGN_Z, shot_motion=False),
 }
 
 

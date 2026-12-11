@@ -54,8 +54,8 @@ SLAB_Z = float(os.environ.get("SLAB_Z", 18.0))       # mm, physical z of the ban
 HEAD_AP = float(os.environ.get("HEAD_AP", 17.0))     # mm, physical A-P of the head's middle in the BrainWeb frame
 PITCH = 33.6e-3                                      # MB4 x R2, 84 slices: 21 groups, bands 33.6 mm apart (10 Dec 2026)
 HCP = dict(fov_x=249.6e-3, fov_y=217.6e-3, n_x=156, n_y=136, n_slices=4, slice_thickness=1.6e-3,
-           slice_spacing=PITCH - 1.6e-3, multiband=4, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=45.0,
-           tr=1.35, n_frames=1, n_dummy=0, readout_bandwidth_hz=1.4e6)
+           slice_spacing=PITCH - 1.6e-3, multiband=4, ry=2, partial_fourier_y=7 / 8, flip_angle_deg=62.0,
+           tr=1.37, n_frames=1, n_dummy=0, readout_bandwidth_hz=1.4e6)
 #: logical read -> physical y (A-P), phase -> physical -x (R-L): phase encoding L-R
 if os.environ.get("PROTOCOL") == "seg":
     HCP.update(n_slices=2, multiband=2, n_shots=3, partial_fourier_y=6 / 8, n_frames=2)
@@ -74,7 +74,7 @@ def chain(effect):
     if os.environ.get("REF") == "gre":                   # fully sampled Cartesian GRE of the same slices at the scan TE: the field
         return sequences.gre2D_sequence(               # arm's ideal (dephasing kept, no EPI distortion), read at high bandwidth
             H.SYSTEM, fov_x=HCP["fov_x"], fov_y=HCP["fov_y"], n_x=HCP["n_x"], n_y=HCP["n_y"], n_slices=HCP["n_slices"],
-            slice_thickness=HCP["slice_thickness"], slice_spacing=HCP["slice_spacing"], flip_angle_deg=15.0,
+            slice_thickness=HCP["slice_thickness"], slice_spacing=HCP["slice_spacing"], flip_angle_deg=30.0,   # Ernst for grey matter at GRE_TR 0.25 s
             te=float(os.environ.get("GRE_TE", 0.0245)), tr=float(os.environ.get("GRE_TR", 0.25)),
             readout_bandwidth_hz=float(os.environ.get("GRE_BW", 5.0e5)), n_dummy=0)
     protocol = dict(HCP, fat_saturation=effect in ("fat", "all"), phase_reference=not NAV, navigator_lines=None if NAV else 0)

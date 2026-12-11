@@ -51,7 +51,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # protocol's.
 PROTOCOLS = {
     "hcp": dict(fov=(249.6, 217.6), matrix=(156, 136), centre=(17.0, 0.0), pe="AP", slices=84, thickness=1.6, mb=4, ry=2,
-                te=0.0245, tr=1.35, flip=45.0, z0=10.0),
+                te=0.0245, tr=1.37, flip=62.0, z0=10.0),
 }
 #: Least distance (mm) from any signal of the object to the FOV edge; a run with less is refused.
 FOV_MARGIN = 15.0
