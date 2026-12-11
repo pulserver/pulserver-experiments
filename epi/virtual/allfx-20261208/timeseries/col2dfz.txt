@@ -1,0 +1,4 @@
+occ: EPI TE 29.92 ms
+occ_pf68: EPI TE 47.12 ms
+occ_32ch: EPI TE 29.92 ms
+occ_still: EPI TE 29.92 ms

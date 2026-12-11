@@ -140,6 +140,13 @@ PROTOCOLS = {
     "col2d": dict(dim=2, fov_x=248e-3, fov_y=216e-3, n_x=496, n_y=432, n_slices=2, slice_thickness=1.0e-3,
                   slice_spacing=15e-3 - 1.0e-3, multiband=2, ry=4, partial_fourier_y=5 / 8, flip_angle_deg=79.0,
                   tr=3.0, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 7.5, pe="LR"),   # slice 2 on the deep grey nuclei
+    # 2D columnar as Feinberg et al. 2018 (NeuroImage 164:155): 0.5 mm in plane over a reduced 90 x 80 mm FOV, phase
+    # encode A-P over 80 mm, 180 x 160, R2 x MB2, PF 5/8, flip 67 (Ernst at TR 3 s), 1 mm slices; received on the 8 most
+    # posterior HELMET loops (CHANNELS, a surface-coil stand-in); the FOV is centred at the isocentre, so the head folds
+    # into it along A-P (an off-centre FOV is the same k-space with the image shifted circularly)
+    "col2dfz": dict(dim=2, fov_x=80e-3, fov_y=90e-3, n_x=160, n_y=180, n_slices=2, slice_thickness=1.0e-3,
+                    slice_spacing=15e-3 - 1.0e-3, multiband=2, ry=2, partial_fourier_y=5 / 8, flip_angle_deg=67.0,
+                    tr=3.0, readout_bandwidth_hz=1.4e6, centre_z=DGN_Z - 7.5),
     # 3D (cheap3d geometry): fov (z, pe, ro) mm, matrix (z, pe, ro)
     "caipi2mm": dict(dim=3, fov=(180, 256, 256), matrix=(90, 128, 128), ry=2, rz=4, pf=1.0, shots=1, te=0.027,
                      flip=13.5, centre_z=float(os.environ.get("SLAB_Z", 18.0))),
@@ -286,6 +293,9 @@ def tissue(p, gre):
 
 
 def fov_guard(p, t):
+    if os.environ.get("FOVGUARD") == "0":               # FOVGUARD=0: a reduced FOV the head folds into, on purpose
+        print("FOV guard off", flush=True)
+        return
     q = np.asarray(t.positions) * 1e3
     rho = np.abs(np.asarray(t.density)).reshape(len(q), -1)[:, 0]
     held = q[rho > 0.02 * rho.max()]
@@ -440,6 +450,10 @@ def main(name, out):
         noise = virtual.ReceiveNoise.of_tissue(t, std, seed=int(os.environ.get("SEED", 0)))
         readouts = [r + noise(i, r.shape[-1]) for i, r in enumerate(readouts)]
         print(f"noise std {std:.3e} (max|k| {kmax:.3e}, SNR {os.environ.get('SNR', '30')})", flush=True)
+    if os.environ.get("CHANNELS"):                      # CHANNELS: the receive channels kept (indices of the coil's), after the noise of all channels (its correlation kept)
+        keep = [int(c) for c in os.environ["CHANNELS"].split(",")]
+        readouts = [r[keep] for r in readouts]
+        print(f"CHANNELS: {len(keep)} kept {keep}", flush=True)
     raw = work / "raw.h5"
     virtual.record(raw, scan, did, readouts, frequency_hz=H.SYSTEM.gamma * H.FIELD, rotation=ROTATION)
     if os.environ.get("NORECON"):                       # NORECON: the raw only (reconstructed elsewhere, e.g. unfoldarm.py)
