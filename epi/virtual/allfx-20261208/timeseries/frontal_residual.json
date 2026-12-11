@@ -1,0 +1,26 @@
+{
+ "HCP deep grey": {
+  "brain_voxels": 10077,
+  "displaced_over_1_voxel": 0.07164830802818299,
+  "displaced_and_in_dropout": 0.1883656509695291,
+  "dropout_fraction": 0.022923489133670736,
+  "displacement_p90_mm": 1.1561126136779782,
+  "displacement_p99_mm": 4.387172515869137
+ },
+ "HCP orbitofrontal / cerebellum": {
+  "brain_voxels": 9800,
+  "displaced_over_1_voxel": 0.578469387755102,
+  "displaced_and_in_dropout": 0.38119597812665373,
+  "dropout_fraction": 0.2645918367346939,
+  "displacement_p90_mm": 6.760666809082031,
+  "displacement_p99_mm": 12.606731056213379
+ },
+ "lam2d deep grey (R4 PF 6/8)": {
+  "brain_voxels": 42987,
+  "displaced_over_1_voxel": 0.7271733314723056,
+  "displaced_and_in_dropout": 0.013404139607792956,
+  "dropout_fraction": 0.010817223811850095,
+  "displacement_p90_mm": 5.532388839721681,
+  "displacement_p99_mm": 8.988490676879882
+ }
+}

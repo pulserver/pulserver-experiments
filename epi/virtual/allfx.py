@@ -328,6 +328,8 @@ def main(name, out):
         print("PEAP: phase encoding " + ("P-A (phase encode and readout along -y, -x: blips reversed)" if os.environ.get("PEPA") else "A-P"), flush=True)
     if p["dim"] == 2 and os.environ.get("MB"):          # MB: the 2D protocol's multiband factor (1: the same slices single-band)
         p["multiband"] = int(os.environ["MB"])
+    if p["dim"] == 3 and os.environ.get("CENTRE_Z"):    # CENTRE_Z: the 3D slab's centre (BrainWeb z, mm), repositioned
+        p["centre_z"] = float(os.environ["CENTRE_Z"])
     if p["dim"] == 2 and os.environ.get("CENTRE_Z"):    # CENTRE_Z: the 2D band group's centre (BrainWeb z, mm)
         p["centre_z"] = float(os.environ["CENTRE_Z"])
     if p["dim"] == 2 and os.environ.get("NSLICES"):     # NSLICES, PITCH_MM: the 2D slices and their centre-to-centre pitch
