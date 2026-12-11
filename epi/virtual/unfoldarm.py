@@ -35,6 +35,13 @@ def main(run, ref, protocol, prefix, unfold):
     if os.environ.get("GLAMBDA"):
         E.EPI_GRAPPA_LAMBDA = float(os.environ["GLAMBDA"])
     print("EPI_GRAPPA_KERNEL", E.EPI_GRAPPA_KERNEL, "EPI_GRAPPA_LAMBDA", E.EPI_GRAPPA_LAMBDA, flush=True)
+    if os.environ.get("EPIPHASEORDER"):                # EPIPHASEORDER: polynomial order of the odd/even phase fits (bartorch estimators)
+        import functools
+        from bartorch import tools as _t
+        order = int(os.environ["EPIPHASEORDER"])
+        _t.estimate_epi_phase = functools.partial(_t.estimate_epi_phase, polynomial_order=order)
+        _t.estimate_epi_echo_phase = functools.partial(_t.estimate_epi_echo_phase, polynomial_order=order)
+        print("EPIPHASEORDER", order, flush=True)
     if os.environ.get("PFFILL"):                       # PFFILL: the plugin's PARTIAL_FOURIER_FILL (zero, margosian, pocs, ...)
         E.PARTIAL_FOURIER_FILL = os.environ["PFFILL"]
         print("PARTIAL_FOURIER_FILL", E.PARTIAL_FOURIER_FILL, flush=True)
