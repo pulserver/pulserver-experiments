@@ -8,12 +8,12 @@ acceleration), sampled on the sequence's own CAIPI lattice with its partial Four
 ``pulserver EpiRecon._solved`` with maps from ``epi_nlinv_estimate`` and the full-k reference the scan plays.
 
 No B0, no T2* along the train, no ramp, no odd/even phase, no motion, no fat; thermal noise only with NOISE > 0. What is
-left against the same chain fully sampled (``sense_combined``) is unfolding, partial Fourier, compression and maps.
+left against the same chain fully sampled (``coil_combined``) is unfolding, partial Fourier, compression and maps.
 Each reduction is safe for that question because every removed effect enters through the data, not through the
 solve this run exercises; the grid, coils, acceleration and solver are those of the full protocol.
 
 python cheap3d.py PROTOCOL OUT_PREFIX     PROTOCOL in caipi2mm, lam3d, col32
-env: FRAMES, ACT, ACTX, ACTY (activation series, see series()), PFFILL (pulserver PARTIAL_FOURIER_FILL), DEVICE (cuda: solve on the GPU, reports peak VRAM), TRUEMAPS (solve with the compressed sensitivities that made the data instead of fitted maps), MAPCROP / MAPMARGIN (bartorch nlinv_maps crop and margin of the fitted maps), SLABCOV (share of FOVz excited, sharp edges; 0.9 as epi3D_sequence; 1 puts signal in the edge partitions), RY, RZ, PF, SHOTS override the protocol; WAV fixes the wavelet lambda (0: no wavelet solve); ITER the solve's iterations; START the conjugate-gradient start image's;
+env: FRAMES, ACT, ACTX, ACTY (activation series, see series()), DEVICE (cuda: solve on the GPU, reports peak VRAM), TRUEMAPS (solve with the compressed sensitivities that made the data instead of fitted maps), MAPCROP / MAPMARGIN (bartorch nlinv_maps crop and margin of the fitted maps), SLABCOV (share of FOVz excited, sharp edges; 0.9 as epi3D_sequence; 1 puts signal in the edge partitions), RY, RZ, PF, SHOTS override the protocol; WAV fixes the wavelet lambda (0: no wavelet solve); ITER the solve's iterations; START the conjugate-gradient start image's;
      NOISE (complex std relative to the 99th percentile coil-combined magnitude per k-space sample, 0),
      HELMET (helmet32.npz), THREADS, CGL2 (l2 floor of the CG start and PF fill), FIXSCALE=1 (every series frame solved with the first frame's data scalings, bartorch optim.data_scaling).
 """
@@ -206,18 +206,16 @@ def main(name, out):
         maps = torch.as_tensor(epi.epi_nlinv_estimate(kcal)).reshape(k.shape).to(torch.complex64)
     del kcal
     print(f"maps {time.time()-t:.0f} s", flush=True)
-    truth = epi.sense_combined(k, maps)
+    truth = epi.coil_combined(k, maps)
     mask = sampling(p)
     if os.environ.get("PHASE"):                            # data phase moved against the calibration and full-k reference
         k = bt.fft(bt.fft(k, (1, 2, 3), inverse=True, unitary=True) * data_phase(p, os.environ["PHASE"])[None], (1, 2, 3), unitary=True)
     vol = k * mask[None]
-    options = {"wavelet": float(os.environ["WAV"])} if os.environ.get("WAV") else {}
+    options = {}
     if os.environ.get("ITER"):
         options["iterations"] = int(os.environ["ITER"])
     if os.environ.get("L2"):                               # Tikhonov weight of the linear solve (EpiRecon l2)
         options["l2"] = float(os.environ["L2"])
-    if os.environ.get("START"):
-        options["start_iterations"] = int(os.environ["START"])
     for item in filter(None, os.environ.get("EPICONST", "").split(",")):   # NAME=value: an epi module constant
         name, value = item.split("=")
         setattr(epi, name, type(getattr(epi, name))(value))
@@ -225,8 +223,6 @@ def main(name, out):
     for item in filter(None, os.environ.get("PICSCONST", "").split(",")):  # NAME=value: a pics module constant ("None" is None)
         name, value = item.split("=")
         setattr(_pics_module, name, None if value == "None" else type(getattr(_pics_module, name))(value))
-    if os.environ.get("PFFILL"):                           # margosian (two wavelet solves for PF), pocs, constrained (one)
-        epi.PARTIAL_FOURIER_FILL = os.environ["PFFILL"]
     if os.environ.get("RANDSHIFT") == "0":                 # wavelet cycle-spin off (bartorch priors.Wavelet randshift)
         _init = bt.priors.Wavelet.__init__
         def _fixed(self, *a, **kw):
@@ -268,7 +264,7 @@ def main(name, out):
         motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise)
         return
     t = time.time()
-    img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, bands=False)
+    img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None)
     if device and device.startswith("cuda"):
         torch.cuda.synchronize()
         print(f"peak VRAM {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB", flush=True)
@@ -285,9 +281,7 @@ def main(name, out):
         print(f"textbook CG-SENSE {time.time()-t:.1f} s", flush=True)
     np.savez_compressed(out + ".npz", truth=truth.numpy(), recon=img.numpy(), obj=obj.numpy(), mask=mask[:, :, 0].numpy(),
                         voxel=np.array([p["fov"][i] / p["matrix"][i] for i in range(3)]))
-    linear = r._wavelet(vol) <= 0
-    steps, start = r._steps(True, linear) if linear else r._steps(True)
-    solve = (f"linear Tikhonov SENSE l2 {r.l2:g}, {steps} CG steps from zero" if linear else f"CG start {start} + FISTA {steps} iterations") + f", PF fill {epi.PARTIAL_FOURIER_FILL}" + ("" if not (os.environ.get("ITER") or os.environ.get("START")) else " (not the production stop)")
+    solve = f"linear Tikhonov SENSE l2 {r.l2:g} (closed-form unfold where the lattice allows, else {r.iterations} CG steps), PF lines zero" + ("" if not os.environ.get("ITER") else " (not the production stop)")
     if os.environ.get("PHASE"):
         solve += f"; data phase c,a_z,a_pe = {os.environ['PHASE']} rad vs reference"
     render(name, p, obj.abs().numpy(), truth.abs().numpy(), img.abs().numpy(), out + ".png", solve,
@@ -319,7 +313,7 @@ def series(name, p, out, r, ctx, obj, pos, first, k, sens_free, maps, mask, trut
             sc["i"] = 0
         t = time.time()
         kw = {"start_from": prev} if warm else {}
-        img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, bands=False, **kw)
+        img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, **kw)
         if ctx.device and str(ctx.device).startswith("cuda"):
             torch.cuda.synchronize()
         times.append(time.time() - t); images.append(img); prev = img
@@ -398,7 +392,7 @@ def warm_sweep(name, p, out, options, ctx, pos, first, k, maps, mask, truth, noi
     Z, X, Y = np.meshgrid(pos["z"] - pos["z"][len(pos["z"]) // 2], pos["x"] - cx, pos["y"] - cy, indexing="ij")
     patch = torch.from_numpy((Z ** 2 + X ** 2 + Y ** 2 <= 36.0).astype(np.float32))
     moved = bt.tools.fovshift(k, (0.0, shift, 0.0))                   # rigid PE shift of object (coils move with it)
-    k2 = moved + bt.fft(maps * (epi.sense_combined(moved, maps) * patch * act).to(torch.complex64)[None], (1, 2, 3), unitary=True)
+    k2 = moved + bt.fft(maps * (epi.coil_combined(moved, maps) * patch * act).to(torch.complex64)[None], (1, 2, 3), unitary=True)
     level = noise * float(torch.quantile(obj.abs().flatten()[::97], 0.99))
 
     def noisy(kk, seed):
@@ -407,14 +401,14 @@ def warm_sweep(name, p, out, options, ctx, pos, first, k, maps, mask, truth, noi
         g = torch.Generator().manual_seed(seed)
         return kk + level * (torch.randn(kk.shape, generator=g) + 1j * torch.randn(kk.shape, generator=g)).to(kk.dtype) / np.sqrt(2)
 
-    truths = [epi.sense_combined(k2, maps), epi.sense_combined(moved, maps)]
+    truths = [epi.coil_combined(k2, maps), epi.coil_combined(moved, maps)]
     vols = [noisy(k2, 2) * mask[None], noisy(moved, 3) * mask[None]]
     ref = truth if p["pf"] < 1 else None
 
     def solve(vol, cg, fista, start):
         r = epi.EpiRecon(**{**options, "iterations": fista, "start_iterations": cg})
         t = time.time()
-        img = r._solved(vol, maps, ctx, reference=ref, bands=False, **({"start_from": start} if start is not None else {}))
+        img = r._solved(vol, maps, ctx, reference=ref, **({"start_from": start} if start is not None else {}))
         if ctx.device and str(ctx.device).startswith("cuda"):
             torch.cuda.synchronize()
         return img, time.time() - t
@@ -574,7 +568,7 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
             g = torch.Generator().manual_seed(100 + f)
             vol = vol + (level / np.sqrt(2)) * torch.complex(torch.randn(vol.shape, generator=g), torch.randn(vol.shape, generator=g)) * mask[None]
         t = time.time()
-        img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, bands=False, motion=(masks, voxel) if joint_only else (masks, voxel, template))
+        img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, motion=(masks, voxel) if joint_only else (masks, voxel, template))
         dt = time.time() - t
         if template is None:
             template = img
@@ -585,7 +579,7 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
         print(f"frame {f}: solve {dt:.1f} s, {'joint fit (no template)' if f == 0 or joint else 'template = frame 0 image'}, cold", flush=True)
         if f == frames - 1:
             last_ideal = posed_ideal(rot, shift) if joint else None
-            rest = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, bands=False)   # same data, solved at rest
+            rest = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None)   # same data, solved at rest
     np.savez(out + "_motion.npz", played=np.array([np.concatenate([a.reshape(len(a), -1), b], 1) for a, b in played]),
              fitted=np.array([np.concatenate([a.reshape(len(a), -1), b], 1) if x is not None else np.full((p["shots"], 12), np.nan) for x in fitted for a, b in [x or (np.zeros((p["shots"], 3, 3)), np.zeros((p["shots"], 3)))]]),
              images=np.stack([i.abs().numpy() for i in images]), truth=truth.abs().numpy())

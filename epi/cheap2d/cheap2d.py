@@ -14,9 +14,10 @@ Three inputs, as the simplified scheme plays them:
   scan         the collapsed multiband lines.
 
 Rows:
-  ideal       every line of every band, combined with the calibration maps (``sense_combined``);
-  production  ``pulserver EpiRecon._solved(bands=True)`` with ``bartorch.apps.nlinv_maps`` of the calibration, the
-              partial-Fourier phase from the unit's own centre (no full-k reference), wavelet ``WAV``;
+  ideal       every line of every band, combined with the calibration maps (``coil_combined``);
+  production  RECON_PATH=grappa (default; the single-shot production path): split-slice GRAPPA from the SBRef, then
+              in-plane GRAPPA from the calibration (``EpiRecon._planes_grappa_filled``), combined by the maps
+              (``epi.coil_combined``); RECON_PATH=sense: ``EpiRecon._solved``; partial-Fourier lines left zero;
   textbook    split-slice GRAPPA kernels from the SBRef (``bartorch.tools.slice_grappa_kernel`` / ``slice_grappa``),
               in-plane SPIRiT by POCS from the calibration (``bartorch.tools.spirit_kernel``,
               ``bartorch.linop.spirit_consistency``, ``bartorch.optim.pocs``), per-coil POCS partial Fourier
@@ -28,7 +29,7 @@ python cheap2d.py PROTOCOL PATTERN.npz OUT_PREFIX
 env: DEVICE (cuda: solve on the GPU, reports peak VRAM), MAPS (nlinv: bartorch.apps.nlinv_maps of the calibration; epi: pulserver epi_nlinv_estimate; ecalib; drawn:
      every line of each band over its RSS; sbref: epi_nlinv_estimate on the SBRef lines; sbref_prod: pulserver full_resolution_maps; sbref_nlinv / sbref_drawn: the SBRef's lattice gaps
      filled by SPIRiT from the calibration, then nlinv / coil images over their RSS), TRUEMAPS=1 (solve with the sensitivities that made the data, inside the object), PFFULL=1 (lattice continued over
-     the partial-Fourier lines), ITER / START (solve and start-image steps), GROUP (band group, default the one through the deep grey nuclei), WAV (wavelet weight; unset = production default, the linear solve), L2 (EpiRecon l2, Tikhonov weight of the linear solve; unset = EPI_LINEAR_L2),
+     the partial-Fourier lines), ITER (SENSE CG steps), GROUP (band group, default the one through the deep grey nuclei), RECON_PATH (grappa: the single-shot production path, split-slice GRAPPA from the SBRef then in-plane GRAPPA from the calibration, EpiRecon._planes_grappa_filled + coil_combined; sense: EpiRecon._solved, the segmented path), L2 (EpiRecon l2, Tikhonov weight of the linear solve; unset = EPI_LINEAR_L2),
      CAL (calibration lines, 24), NOISE (complex std per sample and physical coil, relative to the 99th percentile object
      magnitude, 0; calibration, SBRef and every scan replica draw their own), REPS (scan replicas, unchanged and changed, 1;
      above 2 the change render adds tSNR and Welch-t maps), OVERSAMPLE (object and coils on a grid that many times finer, the
@@ -341,7 +342,7 @@ def main(name, pattern, out):
                 kl[:, torch.as_tensor(lines)] = reference[:, b][:, torch.as_tensor(lines)]
                 kc = torch.zeros(nvc, ny, nx, dtype=torch.complex64)
                 kc[:, cal] = calibration[b]
-                maps.append(torch.as_tensor(epi.full_resolution_maps(kl, kc, drawn[-1], "cpu")).reshape(kl.shape))
+                maps.append(torch.as_tensor(epi.full_resolution_maps(kl, kc, "cpu")).reshape(kl.shape))
             elif source in ("sbref", "sbref_nlinv"):     # nlinv on them (pulserver epi_nlinv_estimate)
                 maps.append(nlinv_variant(kb))
             elif source == "sbref_ecal":                 # ESPIRiT on them, MAPOPT crop=C (eigenvalue crop), soft=1 (Soft-SENSE)
@@ -367,20 +368,30 @@ def main(name, pattern, out):
         maps = (true_sens / true_sens.abs().square().sum(0).sqrt().clamp_min(1e-6)).to(torch.complex64)
     print(f"maps {time.time()-t:.0f} s", flush=True)
     full = bt.fft(single, (1,), unitary=True)                           # band axis encoded: partitions, noise-free
-    truth = epi.sense_combined(full, maps)
+    truth = epi.coil_combined(full, maps)
     extra = f", noise {noise:g}, {reps} replica(s), object x{over}{extra_crop}"
     mask = torch.zeros(mb, ny, nx, dtype=torch.bool)
     mask[torch.as_tensor(parts), torch.as_tensor(lines)] = True
     volume = full * mask[None]
-    weight = float(os.environ["WAV"]) if os.environ.get("WAV") else None     # unset: the production default (linear Tikhonov SENSE)
-    r = epi.EpiRecon(wavelet=weight, l2=float(os.environ["L2"]) if os.environ.get("L2") else None, iterations=int(os.environ["ITER"]) if os.environ.get("ITER") else None,
-                     start_iterations=int(os.environ["START"]) if os.environ.get("START") else None)
+    path = os.environ.get("RECON_PATH", "grappa")
+    r = epi.EpiRecon(l2=float(os.environ["L2"]) if os.environ.get("L2") else None, iterations=int(os.environ["ITER"]) if os.environ.get("ITER") else None)
+    if path == "grappa":                                 # the plugin's own state: slice calibrations and SBRefs per band position
+        positions = [float(z) for z in zs]
+        epi.plane_positions = lambda *args: positions
+        ycal = torch.zeros(ny, dtype=torch.bool); ycal[cal] = True
+        ylat = torch.zeros(ny, dtype=torch.bool); ylat[torch.as_tensor(lines)] = True
+        r.slice_calibrations = [(0, z, (calibration_k[:, b] * ycal[None, :, None]).numpy()) for b, z in enumerate(positions)]
+        r.single_band_kspace = [(epi.SBREF_SET, z, (reference[:, b] * ylat[None, :, None]).numpy()) for b, z in enumerate(positions)]
+        unit = types.SimpleNamespace(data=types.SimpleNamespace(reference=None, space=None), counters={"set": 0})
     device = os.environ.get("DEVICE") or None
     gpu = bool(device and device.startswith("cuda"))
     ctx = types.SimpleNamespace(device=device)
 
     def solve(k):
-        image = r._solved(k * mask[None], maps, ctx, reference=None, bands=True)
+        if path == "grappa":
+            image = epi.coil_combined(r._planes_grappa_filled(k * mask[None], unit, True, device), maps)
+        else:
+            image = r._solved(k * mask[None], maps, ctx, reference=None)
         if gpu:
             torch.cuda.synchronize()
         return image.cpu()
@@ -395,7 +406,7 @@ def main(name, pattern, out):
         print(f"peak VRAM {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB", flush=True)
     if changed is not None:
         moved = torch.stack([solve(k) for k in scans(changed, 1000)])
-        expected = epi.sense_combined(bt.fft(compress(changed), (1,), unitary=True), maps) - truth
+        expected = epi.coil_combined(bt.fft(compress(changed), (1,), unitary=True), maps) - truth
         response = (moved.abs().mean(0) - still.abs().mean(0)).abs()
         tsnr = still.abs().mean(0) / still.abs().std(0) if reps > 2 else None
         if tsnr is not None:
@@ -419,8 +430,8 @@ def main(name, pattern, out):
     print(f"textbook {t_book:.1f} s", flush=True)
     np.savez_compressed(out + ".npz", truth=truth.numpy(), production=production.numpy(), textbook=book.numpy(), slices=slices, zs=zs)
     render(name, p, group, slices, truth.abs().numpy(), production.abs().numpy(), book.abs().numpy(), out + ".png",
-           f"production: EpiRecon._solved(bands=True), {('wavelet %g' % weight) if weight is not None else ('linear Tikhonov SENSE l2 %g' % r.l2)}, PF phase from its own centre, "
-           f"PF fill {epi.PARTIAL_FOURIER_FILL}; textbook: split-slice GRAPPA (SBRef) + SPIRiT (calibration) + POCS PF + RSS")
+           f"production: {'split-slice + in-plane GRAPPA, coil_combined' if path == 'grappa' else 'linear Tikhonov SENSE l2 %g' % r.l2}, PF lines zero; "
+           f"textbook: split-slice GRAPPA (SBRef) + SPIRiT (calibration) + POCS PF + RSS")
 
 
 def response_render(name, p, slices, expected, response, disc, change, path, source, tsnr=None, truth=None, tmap=None):

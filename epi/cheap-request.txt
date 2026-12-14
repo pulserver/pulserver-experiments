@@ -1,3 +1,9 @@
-3d caipi2mm mc_none SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 NOISE=0 BARTORCH_REF=claude/nlinv-maps-crop-046
-3d caipi2mm mc_m0 SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 NOISE=0 MAPCROP=0.8 MAPMARGIN=0 BARTORCH_REF=claude/nlinv-maps-crop-046
-3d caipi2mm mc_m3 SHOTS=4 POSES=2,2 FRAMES=2 POSEMODE=jerk TEXTBOOK=0 NOISE=0 MAPCROP=0.8 MAPMARGIN=3 BARTORCH_REF=claude/nlinv-maps-crop-046
+# One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
+# Pruned EPI recon (one path per family, nlinv maps cropped): the close-out arms again.
+2d hcp pr_hcp MAPS=sbref_prod NOISE=0.002 TEXTBOOK=0 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+2d hcp pr_hcp_sense MAPS=sbref_prod NOISE=0.002 TEXTBOOK=0 RECON_PATH=sense PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d caipi2mm pr_caipi2mm TEXTBOOK=0 NOISE=0.002 RZ=4 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d lam3d pr_lam3d TEXTBOOK=0 NOISE=0.002 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d lam3d pr_lam3d_nf TEXTBOOK=0 NOISE=0 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d col32 pr_col32 TEXTBOOK=0 NOISE=0.002 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d col32 pr_col32_nf TEXTBOOK=0 NOISE=0 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
