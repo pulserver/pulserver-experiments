@@ -1,6 +1,5 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Columnar partition banding (both paths dip over 4 central partitions): noise-free, fitted vs true maps.
-3d col32 pr_g_col32_nf TEXTBOOK=0 NOISE=0 RECON_PATH=grappa PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
-3d col32 pr_g_col32_nf_true TEXTBOOK=0 NOISE=0 RECON_PATH=grappa TRUEMAPS=1 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
-3d col32 pr_col32_nf_true TEXTBOOK=0 NOISE=0 TRUEMAPS=1 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
-3d col32 pr_col32_nf_nocrop TEXTBOOK=0 NOISE=0 EPICONST=EPI_MAP_CROP=0.0 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+# Columnar partition dip: partial Fourier off, and the released recon (pulserver 0.4.72) on the same noise-free true-map arm.
+3d col32 pf_g_col32_nf_pf1 TEXTBOOK=0 NOISE=0 RECON_PATH=grappa PF=1 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d col32 pf_col32_nf_true_pf1 TEXTBOOK=0 NOISE=0 TRUEMAPS=1 RECON_PATH=sense PF=1 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d col32 rel_col32_nf_true TEXTBOOK=0 NOISE=0 TRUEMAPS=1 RECON_PATH=sense
