@@ -1,4 +1,10 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Columnar partition dip on the GRAPPA path: kernel Tikhonov weight near zero, and ten times lower.
-3d col32 gl_col32_nf_lam1e6 TEXTBOOK=0 NOISE=0 RECON_PATH=grappa EPICONST=EPI_GRAPPA_LAMBDA=1e-6 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
-3d col32 gl_col32_nf_lam1e4 TEXTBOOK=0 NOISE=0 RECON_PATH=grappa EPICONST=EPI_GRAPPA_LAMBDA=1e-4 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+# Gate after the 2D/3D handler split and the on-grid compression: the pr_* arms again.
+2d hcp sp_hcp MAPS=sbref_prod NOISE=0.002 TEXTBOOK=0 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+2d hcp sp_hcp_sense MAPS=sbref_prod NOISE=0.002 TEXTBOOK=0 RECON_PATH=sense PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d caipi2mm sp_caipi2mm TEXTBOOK=0 NOISE=0.002 RZ=4 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d caipi2mm sp_g_caipi2mm TEXTBOOK=0 NOISE=0.002 RZ=4 RECON_PATH=grappa PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d col32 sp_col32 TEXTBOOK=0 NOISE=0.002 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d col32 sp_g_col32 TEXTBOOK=0 NOISE=0.002 RECON_PATH=grappa PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d lam3d sp_g_lam3d TEXTBOOK=0 NOISE=0.002 RECON_PATH=grappa PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d lam3d sp_lam3d TEXTBOOK=0 NOISE=0.002 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
