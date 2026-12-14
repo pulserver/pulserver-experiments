@@ -17,12 +17,21 @@ env: FRAMES, ACT, ACTX, ACTY (activation series, see series()), RECON_PATH (grap
      NOISE (complex std relative to the 99th percentile coil-combined magnitude per k-space sample, 0),
      HELMET (helmet32.npz), THREADS, CGL2 (l2 floor of the CG start and PF fill), FIXSCALE=1 (every series frame solved with the first frame's data scalings, bartorch optim.data_scaling).
 """
-import json, os, sys, time, types
+import inspect, json, os, sys, time, types
 import numpy as np, torch
 from scipy import ndimage
 import bartorch as bt, blochsim as bs
 from pulserver import virtual
-from pulserver.recon.handlers import epi, pics
+from pulserver.recon.handlers import pics
+
+try:                                                       # the 3D handler of the split recon, else the released one
+    from pulserver.recon.handlers import epi3d as epi
+    EpiRecon = epi.Epi3dRecon
+except ImportError:
+    from pulserver.recon.handlers import epi
+    EpiRecon = epi.EpiRecon
+    if not hasattr(epi, "coil_combined"):                 # pulserver 0.4.72 names it sense_combined
+        epi.coil_combined = epi.sense_combined
 from pypulseqpp.sequences.sequence.epi3D_sequence import caipi_shift
 
 # fov_mm: (z, pe = physical x L-R, ro = physical y A-P); centre_mm: physical (x, y, z) of the FOV centre
@@ -153,6 +162,13 @@ def sampling(p):
     return torch.from_numpy(np.repeat(m[:, :, None], nx, axis=2))
 
 
+def _reference(r, truth, p):
+    """The ``reference`` keyword of the released handler's solve; the 3D handler of the split recon takes none."""
+    if "reference" not in inspect.signature(r._solved).parameters:
+        return {}
+    return {"reference": truth if p["pf"] < 1 else None}
+
+
 def main(name, out):
     p = dict(PROTOCOLS[name])
     for key in ("ry", "rz", "pf", "shots"):     # bisection overrides, e.g. PF=1 RZ=1
@@ -252,7 +268,7 @@ def main(name, out):
         from pulserver.recon.handlers import pics as _pics
         epi.CG_MIN_L2 = _pics.CG_MIN_L2 = float(os.environ["CGL2"])
         _pics.REAL_SOLVE_MIN_L2 = max(_pics.REAL_SOLVE_MIN_L2, float(os.environ["CGL2"]))
-    r = epi.EpiRecon(**options)
+    r = EpiRecon(**options)
     import logging                                         # cg_sense reports its steps at stop at DEBUG
     logging.basicConfig(format="%(name)s: %(message)s")
     logging.getLogger(epi.__name__).setLevel(logging.DEBUG)
@@ -269,7 +285,7 @@ def main(name, out):
     if os.environ.get("RECON_PATH") == "grappa":           # the single-shot slab path: lattice GRAPPA from the slab calibration, then coil_combined
         r.grappa_calibration = calregion.numpy()
         filled = r._grappa_filled(vol, device)
-    img = epi.coil_combined(filled, maps) if filled is not None else r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None)
+    img = epi.coil_combined(filled, maps) if filled is not None else r._solved(vol, maps, ctx, **_reference(r, truth, p))
     if device and device.startswith("cuda"):
         torch.cuda.synchronize()
         print(f"peak VRAM {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB", flush=True)
@@ -318,7 +334,7 @@ def series(name, p, out, r, ctx, obj, pos, first, k, sens_free, maps, mask, trut
             sc["i"] = 0
         t = time.time()
         kw = {"start_from": prev} if warm else {}
-        img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, **kw)
+        img = r._solved(vol, maps, ctx, **_reference(r, truth, p), **kw)
         if ctx.device and str(ctx.device).startswith("cuda"):
             torch.cuda.synchronize()
         times.append(time.time() - t); images.append(img); prev = img
@@ -573,7 +589,7 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
             g = torch.Generator().manual_seed(100 + f)
             vol = vol + (level / np.sqrt(2)) * torch.complex(torch.randn(vol.shape, generator=g), torch.randn(vol.shape, generator=g)) * mask[None]
         t = time.time()
-        img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None, motion=(masks, voxel) if joint_only else (masks, voxel, template))
+        img = r._solved(vol, maps, ctx, **_reference(r, truth, p), motion=(masks, voxel) if joint_only else (masks, voxel, template))
         dt = time.time() - t
         if template is None:
             template = img
@@ -584,7 +600,7 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
         print(f"frame {f}: solve {dt:.1f} s, {'joint fit (no template)' if f == 0 or joint else 'template = frame 0 image'}, cold", flush=True)
         if f == frames - 1:
             last_ideal = posed_ideal(rot, shift) if joint else None
-            rest = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None)   # same data, solved at rest
+            rest = r._solved(vol, maps, ctx, **_reference(r, truth, p))   # same data, solved at rest
     np.savez(out + "_motion.npz", played=np.array([np.concatenate([a.reshape(len(a), -1), b], 1) for a, b in played]),
              fitted=np.array([np.concatenate([a.reshape(len(a), -1), b], 1) if x is not None else np.full((p["shots"], 12), np.nan) for x in fitted for a, b in [x or (np.zeros((p["shots"], 3, 3)), np.zeros((p["shots"], 3)))]]),
              images=np.stack([i.abs().numpy() for i in images]), truth=truth.abs().numpy())

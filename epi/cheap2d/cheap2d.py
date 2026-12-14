@@ -43,7 +43,14 @@ import numpy as np, torch
 from scipy import ndimage
 import bartorch as bt, blochsim as bs
 from pulserver import virtual
-from pulserver.recon.handlers import epi
+try:                                                       # the 2D handler of the split recon, else the released one
+    from pulserver.recon.handlers import epi2d as epi
+    EpiRecon = epi.Epi2dRecon
+except ImportError:
+    from pulserver.recon.handlers import epi
+    EpiRecon = epi.EpiRecon
+    if not hasattr(epi, "coil_combined"):                 # pulserver 0.4.72 names it sense_combined
+        epi.coil_combined = epi.sense_combined
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -374,7 +381,7 @@ def main(name, pattern, out):
     mask[torch.as_tensor(parts), torch.as_tensor(lines)] = True
     volume = full * mask[None]
     path = os.environ.get("RECON_PATH", "grappa")
-    r = epi.EpiRecon(l2=float(os.environ["L2"]) if os.environ.get("L2") else None, iterations=int(os.environ["ITER"]) if os.environ.get("ITER") else None)
+    r = EpiRecon(l2=float(os.environ["L2"]) if os.environ.get("L2") else None, iterations=int(os.environ["ITER"]) if os.environ.get("ITER") else None)
     if path == "grappa":                                 # the plugin's own state: slice calibrations and SBRefs per band position
         positions = [float(z) for z in zs]
         epi.plane_positions = lambda *args: positions
