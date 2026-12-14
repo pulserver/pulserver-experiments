@@ -1,7 +1,5 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Pruned EPI recon: 3D arms again after the map-crop pass-through fix.
-3d caipi2mm pr_caipi2mm TEXTBOOK=0 NOISE=0.002 RZ=4 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
-3d lam3d pr_lam3d TEXTBOOK=0 NOISE=0.002 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
-3d lam3d pr_lam3d_nf TEXTBOOK=0 NOISE=0 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
-3d col32 pr_col32 TEXTBOOK=0 NOISE=0.002 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
-3d col32 pr_col32_nf TEXTBOOK=0 NOISE=0 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+# Pruned EPI recon: the single-shot 3D slab path (lattice GRAPPA + coil combination).
+3d caipi2mm pr_g_caipi2mm TEXTBOOK=0 NOISE=0.002 RZ=4 RECON_PATH=grappa PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d lam3d pr_g_lam3d TEXTBOOK=0 NOISE=0.002 RECON_PATH=grappa PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d col32 pr_g_col32 TEXTBOOK=0 NOISE=0.002 RECON_PATH=grappa PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5

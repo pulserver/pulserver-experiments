@@ -13,7 +13,7 @@ Each reduction is safe for that question because every removed effect enters thr
 solve this run exercises; the grid, coils, acceleration and solver are those of the full protocol.
 
 python cheap3d.py PROTOCOL OUT_PREFIX     PROTOCOL in caipi2mm, lam3d, col32
-env: FRAMES, ACT, ACTX, ACTY (activation series, see series()), DEVICE (cuda: solve on the GPU, reports peak VRAM), TRUEMAPS (solve with the compressed sensitivities that made the data instead of fitted maps), MAPCROP / MAPMARGIN (bartorch nlinv_maps crop and margin of the fitted maps), SLABCOV (share of FOVz excited, sharp edges; 0.9 as epi3D_sequence; 1 puts signal in the edge partitions), RY, RZ, PF, SHOTS override the protocol; WAV fixes the wavelet lambda (0: no wavelet solve); ITER the solve's iterations; START the conjugate-gradient start image's;
+env: FRAMES, ACT, ACTX, ACTY (activation series, see series()), RECON_PATH (grappa: lattice GRAPPA + coil_combined, the single-shot slab path; else the SENSE solve), DEVICE (cuda: solve on the GPU, reports peak VRAM), TRUEMAPS (solve with the compressed sensitivities that made the data instead of fitted maps), MAPCROP / MAPMARGIN (bartorch nlinv_maps crop and margin of the fitted maps), SLABCOV (share of FOVz excited, sharp edges; 0.9 as epi3D_sequence; 1 puts signal in the edge partitions), RY, RZ, PF, SHOTS override the protocol; WAV fixes the wavelet lambda (0: no wavelet solve); ITER the solve's iterations; START the conjugate-gradient start image's;
      NOISE (complex std relative to the 99th percentile coil-combined magnitude per k-space sample, 0),
      HELMET (helmet32.npz), THREADS, CGL2 (l2 floor of the CG start and PF fill), FIXSCALE=1 (every series frame solved with the first frame's data scalings, bartorch optim.data_scaling).
 """
@@ -197,6 +197,7 @@ def main(name, out):
         kcal = torch.zeros_like(k)
         nz, ny = k.shape[1:3]
         kcal[:, nz // 2 - cal // 2:nz // 2 + cal // 2, ny // 2 - cal // 2:ny // 2 + cal // 2] = k[:, nz // 2 - cal // 2:nz // 2 + cal // 2, ny // 2 - cal // 2:ny // 2 + cal // 2]
+    calregion = kcal[:, max(nz // 2 - cal // 2, 0):nz // 2 + cal // 2, ny // 2 - cal // 2:ny // 2 + cal // 2].clone() if cal else k.clone()
     if true_maps is not None:
         maps = true_maps
     elif os.environ.get("MAPCROP"):                       # the production fit (pics.CALIBRATION_LINES, EPI_SOBOLEV) cropped to its support, grown by MAPMARGIN voxels
@@ -264,7 +265,11 @@ def main(name, out):
         motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise)
         return
     t = time.time()
-    img = r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None)
+    filled = None
+    if os.environ.get("RECON_PATH") == "grappa":           # the single-shot slab path: lattice GRAPPA from the slab calibration, then coil_combined
+        r.grappa_calibration = calregion.numpy()
+        filled = r._grappa_filled(vol, device)
+    img = epi.coil_combined(filled, maps) if filled is not None else r._solved(vol, maps, ctx, reference=truth if p["pf"] < 1 else None)
     if device and device.startswith("cuda"):
         torch.cuda.synchronize()
         print(f"peak VRAM {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB", flush=True)
@@ -281,7 +286,7 @@ def main(name, out):
         print(f"textbook CG-SENSE {time.time()-t:.1f} s", flush=True)
     np.savez_compressed(out + ".npz", truth=truth.numpy(), recon=img.numpy(), obj=obj.numpy(), mask=mask[:, :, 0].numpy(),
                         voxel=np.array([p["fov"][i] / p["matrix"][i] for i in range(3)]))
-    solve = f"linear Tikhonov SENSE l2 {r.l2:g} (closed-form unfold where the lattice allows, else {r.iterations} CG steps), PF lines zero" + ("" if not os.environ.get("ITER") else " (not the production stop)")
+    solve = "lattice GRAPPA (slab calibration) + coil_combined, PF lines zero" if filled is not None else f"linear Tikhonov SENSE l2 {r.l2:g} (closed-form unfold where the lattice allows, else {r.iterations} CG steps), PF lines zero" + ("" if not os.environ.get("ITER") else " (not the production stop)")
     if os.environ.get("PHASE"):
         solve += f"; data phase c,a_z,a_pe = {os.environ['PHASE']} rad vs reference"
     render(name, p, obj.abs().numpy(), truth.abs().numpy(), img.abs().numpy(), out + ".png", solve,
