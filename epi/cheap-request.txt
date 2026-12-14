@@ -1,5 +1,6 @@
 # One run per line: 2d|3d PROTOCOL OUT [VAR=value ...] | v2d EFFECT OUT [VAR=value ...]; a push changing this file runs each line as its own parallel job (.github/workflows/epi-cheap.yml).
-# Pruned EPI recon: the single-shot 3D slab path (lattice GRAPPA + coil combination).
-3d caipi2mm pr_g_caipi2mm TEXTBOOK=0 NOISE=0.002 RZ=4 RECON_PATH=grappa PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
-3d lam3d pr_g_lam3d TEXTBOOK=0 NOISE=0.002 RECON_PATH=grappa PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
-3d col32 pr_g_col32 TEXTBOOK=0 NOISE=0.002 RECON_PATH=grappa PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+# Columnar partition banding (both paths dip over 4 central partitions): noise-free, fitted vs true maps.
+3d col32 pr_g_col32_nf TEXTBOOK=0 NOISE=0 RECON_PATH=grappa PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d col32 pr_g_col32_nf_true TEXTBOOK=0 NOISE=0 RECON_PATH=grappa TRUEMAPS=1 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d col32 pr_col32_nf_true TEXTBOOK=0 NOISE=0 TRUEMAPS=1 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
+3d col32 pr_col32_nf_nocrop TEXTBOOK=0 NOISE=0 EPICONST=EPI_MAP_CROP=0.0 PULSERVER_REF=claude/project-thread-9j1ew5 BARTORCH_REF=claude/project-thread-9j1ew5
