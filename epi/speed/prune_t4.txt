@@ -1,0 +1,32 @@
+Pruned EPI recon (pulserver PR 491, bartorch PR 221) under a T4-class budget on the aleatico2 A40, 14 Dec 2026.
+Stack: torch 2.14.1+cu130, bartorch[cu13] 0.0.55 + Python of bartorch claude/project-thread-9j1ew5 @ fc91233,
+pulserver 0.4.72 + Python of pulserver claude/project-thread-9j1ew5 @ 83c0198, blochsim 0.0.26, pypulseq 1.5.0.post1.
+Budget: torch.cuda.set_per_process_memory_fraction(16/48) before any CUDA allocation (cap 14.8 GiB of the A40),
+OPENBLAS_NUM_THREADS = OMP_NUM_THREADS = THREADS = 32. Harness env: DEVICE=cuda TEXTBOOK=0 NOISE=0.002;
+2D: hcp, MAPS=sbref_prod, REPS=5 (one band group of 5 bands, 12 virtual coils); 3D: one volume, each recon call
+repeated 3x on it (T4_REPEAT=3); caipi2mm with RZ=4. Script: epi/speed/prune_t4.py, queue epi/speed/run_t4.sh.
+
+build s      first call: GRAPPA = kernel fit + fill + coil_combined; SENSE = unfolding-cache build + solve
+vol s        per volume (one band group for 2D): median of the repeat calls (2D: calls 2-5; 3D: calls 2-3),
+             GRAPPA = fill + coil_combined; SENSE = _solved; torch.cuda.synchronize() around each call
+groups       band groups per volume: hcp 85 slices / MB5 = 17; vol total s = vol s x groups
+VRAM GiB     torch.cuda.max_memory_allocated over the recon phase (harness resets the peak before the solve)
+RSS recon    host peak RSS from the first recon call to exit (VmHWM reset via /proc/self/clear_refs at that call)
+RSS proc     host peak RSS of the whole run (object synthesis, 32 physical coils and compression dominate the 3D runs)
+
+run               path      build s    vol s groups vol total s  VRAM GiB RSS recon GiB RSS proc GiB  OOM
+hcp_grappa        grappa      0.697    0.035     17       0.594      0.56          1.56         1.56  no
+hcp_sense         sense       0.840    0.015     17       0.254      1.09          1.47         1.47  no
+caipi2mm_grappa   grappa      0.786    0.300      1       0.300      1.54          2.22         2.66  no
+caipi2mm_sense    sense       1.591    0.843      1       0.843      0.34          2.00         2.66  no
+lam3d_grappa      grappa      1.431    0.918      1       0.918      3.29          3.71         5.27  no
+lam3d_sense       sense       1.651    0.134      1       0.134      1.52          2.95         5.21  no
+col32_grappa      grappa      2.634    2.000      1       2.000      4.45          6.37         9.94  no
+col32_sense       sense       2.158    0.262      1       0.262      2.77          4.74        10.02  no
+
+Volume TR (excitations x shot TR, from the harness protocols): hcp 1.0 s; caipi2mm RZ 4: 23 partitions x 37 ms = 0.85 s;
+lam3d 20 x 60 ms = 1.2 s; col32 16 partitions x 3 shots x 60 ms = 2.88 s. Every path is under its TR, nothing ran out of
+memory under the cap. caipi2mm RZ 4 SENSE did not unfold in closed form (aliasing sets of 360 voxels, periods (90, 4, 1),
+exceed max_set 182) and fell back to CG. 3D GRAPPA kernel fits as logged by pulserver: caipi2mm 14 kernels (5,9,9) 0.46 s,
+lam3d 10 kernels (3,9,9) 0.48 s, col32 14 kernels (3,9,9) 0.65 s. coil_combined is about 2/3 of the col32 and lam3d
+GRAPPA per-volume time (1.33 s of 2.00 s; 0.57 s of 0.92 s).
