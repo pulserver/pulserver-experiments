@@ -21,9 +21,9 @@ import json, os, sys, time, types
 import numpy as np, torch
 from scipy import ndimage
 import bartorch as bt, blochsim as bs
+import pypulseqpp as pp
 from pulserver import virtual
 from pulserver.recon.handlers import epi
-from pypulseqpp.sequences.sequence.epi3D_sequence import caipi_shift
 
 # fov_mm: (z, pe = physical x L-R, ro = physical y A-P); centre_mm: physical (x, y, z) of the FOV centre
 PROTOCOLS = {
@@ -137,10 +137,10 @@ def coil_sensitivities(pos, path):
 
 def sampling(p):
     """(z, pe, ro) boolean pattern: the sequence's CAIPI lattice (epi3D_sequence: lattice through the centre line and
-    partition, shift ``caipi_shift``), lines from the partial-Fourier start, every readout point; shots interleave lines."""
+    partition, shift ``pp.calc_caipi_shift``), lines from the partial-Fourier start, every readout point; shots interleave lines."""
     nz, ny, nx = p["matrix"]
     ry, rz, pf = p["ry"], p["rz"], p["pf"]
-    shift = caipi_shift(ry, rz)
+    shift = pp.calc_caipi_shift(ry, rz)
     first = ny - int(round(pf * ny)) if pf < 1 else 0
     lines = np.arange(ny)
     lines = lines[(lines >= first) & ((lines - ny // 2) % ry == 0)]
