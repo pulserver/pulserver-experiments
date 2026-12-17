@@ -534,7 +534,7 @@ def played_poses(p, frame, frames):
 
 
 def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
-    """FRAMES volumes of a head moving inside fixed coils (bartorch tools.shot_sense: the object posed per shot by Fourier
+    """FRAMES volumes of a head moving inside fixed coils (bartorch.motion.ShotSense: the object posed per shot by Fourier
     shears, sensitivities at rest), solved by the production slab path: frame 0 with its poses fitted jointly with the image
     (no template), every later frame against frame 0's image as the template (pulserver EpiRecon._slab_template), each cold.
     The data are made by the encoding the solve poses with (same shear model; maps fitted, not the true ones). Renders the
@@ -544,21 +544,21 @@ def motion_series(name, p, out, r, ctx, obj, sens_c, maps, mask, truth, noise):
     frames = int(os.environ.get("FRAMES", 4))
     voxel = tuple(p["fov"][i] / p["matrix"][i] * 1e-3 for i in range(3))     # (z, y, x) metres
     masks = shot_masks(p, mask)
-    encoding = bt.tools.shot_sense(sens_c, masks, voxel)
+    encoding = bt.motion.ShotSense(sens_c, masks, voxel)
     level = noise * float(torch.quantile(obj.abs().flatten()[::97], 0.99)) if noise > 0 else 0.0
     images, played, fitted, rest = [], [], [], None
     template = None
     module = sys.modules[type(r).__module__]
     joint_only = not hasattr(module, "SHOT_POSE_FIT")      # a plugin with the joint fit alone takes motion=(masks, voxel)
     joint = joint_only or module.SHOT_POSE_FIT == "joint"  # every frame fitted on its own, relative to its first shot
-    still = bt.tools.shot_sense(torch.ones((1,) + tuple(obj.shape), dtype=torch.complex64), torch.ones((1,) + tuple(masks.shape[1:]), dtype=torch.bool), voxel)
+    still = bt.motion.ShotSense(torch.ones((1,) + tuple(obj.shape), dtype=torch.complex64), torch.ones((1,) + tuple(masks.shape[1:]), dtype=torch.bool), voxel)
     def posed_ideal(rot, shift):                           # the ideal posed as the frame's first shot: images of a joint fit sit there
         v = still.posed().H(still.posed(rot[:1], shift[:1])(truth.to(torch.complex64)))
         return v.reshape(truth.shape)
     for f in range(frames):
         rot, shift = played_poses(p, f, frames)
         if os.environ.get("POSEDATA") == "rigid":         # coils moving with the head (bartorch rigid_encoding), the pose fit's own model
-            vol = bt.tools.rigid_encoding(sens_c, masks, voxel, rot, shift)(obj.to(torch.complex64)) * mask[None]
+            vol = bt.motion.rigid_encoding(sens_c, masks, voxel, rot, shift)(obj.to(torch.complex64)) * mask[None]
         else:                                              # head moving in fixed coils
             vol = encoding.posed(rot, shift)(obj.to(torch.complex64)) * mask[None]
         if level > 0:
